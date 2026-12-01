@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Kuis MBTI Mobile</title>
+    <style>
+      :root {
+        --primary: #6366f1; /* Indigo 500 */
+        --primary-dark: #4f46e5;
+        --bg-color: #f8fafc;
+        --card-bg: #ffffff;
+        --text-main: #1e293b;
+        --text-muted: #64748b;
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+          Arial, sans-serif;
+        background-color: var(--bg-color);
+        margin: 0;
+        padding: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        overflow: hidden; /* Mencegah scroll pada body utama */
+      }
+
+      /* Container simulasi layar HP */
+      #app-container {
+        width: 100%;
+        max-width: 480px; /* Batas lebar agar tetap bagus di tablet/desktop */
+        height: 100%;
+        background-color: var(--card-bg);
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+      }
+
+      /* Header Progress Bar */
+      header {
+        padding: 20px 20px 10px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .progress-container {
+        height: 6px;
+        background-color: #e2e8f0;
+        border-radius: 3px;
+        overflow: hidden;
+      }
+
+      .progress-bar {
+        height: 100%;
+        background-color: var(--primary);
+        width: 0%;
+        transition: width 0.3s ease;
+      }
+
+      .step-indicator {
+        font-size: 12px;
+        color: var(--text-muted);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      /* Main Content Area */
+      main {
+        flex: 1;
+        padding: 20px;
+        overflow-y: auto; /* Scroll jika konten panjang di layar kecil */
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      /* Slide Styles */
+      .slide {
+        display: none;
+        flex-direction: column;
+        height: 100%;
+        animation: fadeIn 0.4s ease-out;
+      }
+
+      .slide.active {
+        display: flex;
+      }
+
+      /* Typography */
+      h1 {
+        font-size: 28px;
+        color: var(--text-main);
+        margin-bottom: 10px;
+        line-height: 1.2;
+      }
+
+      h2 {
+        font-size: 22px;
+        color: var(--text-main);
+        margin-bottom: 25px;
+        font-weight: 700;
+      }
+
+      p {
+        color: var(--text-muted);
+        line-height: 1.6;
+        margin-bottom: 30px;
+      }
+
+      /* Option Cards (Tombol Jawaban) */
+      .option-card {
+        background: #fff;
+        border: 2px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 16px;
+        cursor: pointer;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .option-card:active {
+        transform: scale(0.98);
+      }
+
+      .option-card.selected {
+        border-color: var(--primary);
+        background-color: #e0e7ff; /* Light Indigo */
+      }
+
+      .option-radio {
+        width: 20px;
+        height: 20px;
+        border: 2px solid #cbd5e1;
+        border-radius: 50%;
+        margin-right: 15px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .option-card.selected .option-radio {
+        border-color: var(--primary);
+        background-color: var(--primary);
+      }
+
+      .option-card.selected .option-radio::after {
+        content: "";
+        width: 8px;
+        height: 8px;
+        background: white;
+        border-radius: 50%;
+      }
+
+      .option-text {
+        font-size: 16px;
+        color: var(--text-main);
+        font-weight: 500;
+      }
+
+      /* Tombol Navigasi Bawah */
+      .footer-nav {
+        padding: 20px;
+        border-top: 1px solid #f1f5f9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: white;
+      }
+
+      .btn {
+        padding: 14px 28px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 16px;
+        border: none;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+
+      .btn-primary {
+        background-color: var(--primary);
+        color: white;
+        width: 100%;
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+      }
+
+      .btn-primary:disabled {
+        background-color: #cbd5e1;
+        box-shadow: none;
+        cursor: not-allowed;
+      }
+
+      .btn-text {
+        background: none;
+        color: var(--text-muted);
+        padding: 10px 0;
+      }
+
+      /* Halaman Hasil */
+      .result-code {
+        font-size: 64px;
+        font-weight: 800;
+        color: var(--primary);
+        text-align: center;
+        margin: 20px 0;
+        letter-spacing: 4px;
+      }
+
+      .result-badge {
+        display: inline-block;
+        background: #e0e7ff;
+        color: var(--primary-dark);
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+
+      /* Animations */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Helper Classes */
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app-container">
+      <!-- Header: Progress Bar (Hanya muncul saat kuis dimulai) -->
+      <header id="quiz-header" class="hidden">
+        <div class="step-indicator">
+          Pertanyaan <span id="current-step">1</span> dari 12
+        </div>
+        <div class="progress-container">
+          <div class="progress-bar" id="progress-bar"></div>
+        </div>
+      </header>
+
+      <main>
+        <!-- Slide 0: Welcome -->
+        <div id="slide-welcome" class="slide active">
+          <div style="text-align: center; margin-top: 40px">
+            <div style="font-size: 60px; margin-bottom: 20px">🧩</div>
+            <h1>Kuis Kepribadian MBTI</h1>
+            <p>Temukan tipe kepribadian Anda dalam 12 pertanyaan sederhana.</p>
+            <div
+              style="
+                background: #eff6ff;
+                padding: 15px;
+                border-radius: 12px;
+                text-align: left;
+                font-size: 14px;
+                color: #1e40af;
+                margin-bottom: 30px;
+              "
+            >
+              💡 <strong>Tips:</strong> Pilih jawaban yang paling menggambarkan
+              diri Anda secara alami, bukan seperti yang Anda inginkan.
+            </div>
+          </div>
+          <div style="margin-top: auto">
+            <button class="btn btn-primary" onclick="startQuiz()">
+              Mulai Kuis
+            </button>
+          </div>
+        </div>
+
+        <!-- Slide Template: Pertanyaan (Konten diisi via JS) -->
+        <div id="slide-question" class="slide">
+          <div class="result-badge" id="section-badge">Energi</div>
+          <h2 id="question-text">Pertanyaan akan muncul di sini...</h2>
+
+          <div id="options-container">
+            <!-- Opsi Jawaban akan di-generate di sini -->
+          </div>
+        </div>
+
+        <!-- Slide: Hasil -->
+        <div id="slide-result" class="slide">
+          <div
+            style="
+              text-align: center;
+              display: flex;
+              flex-direction: column;
+              height: 100%;
+              justify-content: center;
+            "
+          >
+            <p style="margin-bottom: 0">Tipe Kepribadian Anda:</p>
+            <div class="result-code" id="final-code">INTJ</div>
+            <h3 id="final-title" style="margin-bottom: 10px">Si Arsitek</h3>
+            <p id="final-desc" style="font-size: 15px">Deskripsi singkat...</p>
+
+            <div style="margin-top: 30px; width: 100%">
+              <button class="btn btn-primary" onclick="location.reload()">
+                Ulangi Tes
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Footer Navigasi (Hanya muncul saat kuis) -->
+      <footer id="quiz-footer" class="footer-nav hidden">
+        <button class="btn btn-text" id="btn-prev" onclick="prevQuestion()">
+          Kembali
+        </button>
+        <button
+          class="btn btn-primary"
+          id="btn-next"
+          style="width: auto; padding-left: 30px; padding-right: 30px"
+          disabled
+          onclick="nextQuestion()"
+        >
+          Lanjut
+        </button>
+      </footer>
+    </div>
+
+    <script>
+      // DATA PERTANYAAN
+      const questions = [
+        // Bagian 1: E vs I
+        {
+          section: "Bagian 1: Energi",
+          text: "Setelah minggu yang melelahkan, apa yang paling membuat Anda merasa segar kembali?",
+          options: [
+            {
+              val: "E",
+              text: "Pergi keluar bersama teman-teman atau acara sosial.",
+            },
+            {
+              val: "I",
+              text: "Menghabiskan waktu sendirian di rumah (buku, film, hobi).",
+            },
+          ],
+        },
+        {
+          section: "Bagian 1: Energi",
+          text: "Dalam sebuah pesta atau pertemuan besar, Anda biasanya...",
+          options: [
+            {
+              val: "E",
+              text: "Berinteraksi dengan banyak orang, termasuk yang belum dikenal.",
+            },
+            {
+              val: "I",
+              text: "Hanya mengobrol dengan beberapa orang yang sudah dikenal dekat.",
+            },
+          ],
+        },
+        {
+          section: "Bagian 1: Energi",
+          text: "Anda lebih suka dianggap sebagai orang yang...",
+          options: [
+            { val: "E", text: "Terbuka dan antusias." },
+            { val: "I", text: "Tenang dan pendiam." },
+          ],
+        },
+        // Bagian 2: S vs N
+        {
+          section: "Bagian 2: Informasi",
+          text: "Anda lebih tertarik pada...",
+          options: [
+            { val: "S", text: "Fakta, detail, dan realitas saat ini." },
+            { val: "N", text: "Ide, teori, dan kemungkinan masa depan." },
+          ],
+        },
+        {
+          section: "Bagian 2: Informasi",
+          text: "Ketika mendengarkan penjelasan, Anda lebih suka...",
+          options: [
+            { val: "S", text: "Penjelasan yang runtut, praktis, dan konkret." },
+            { val: "N", text: "Gambaran besar, metafora, dan makna tersirat." },
+          ],
+        },
+        {
+          section: "Bagian 2: Informasi",
+          text: "Anda lebih mempercayai...",
+          options: [
+            { val: "S", text: "Pengalaman yang sudah terbukti." },
+            { val: "N", text: "Firasat atau inspirasi tiba-tiba." },
+          ],
+        },
+        // Bagian 3: T vs F
+        {
+          section: "Bagian 3: Keputusan",
+          text: "Dalam mengambil keputusan penting, Anda lebih mengutamakan...",
+          options: [
+            { val: "T", text: "Logika, data, dan prinsip keadilan." },
+            {
+              val: "F",
+              text: "Perasaan, nilai pribadi, dan dampak pada orang lain.",
+            },
+          ],
+        },
+        {
+          section: "Bagian 3: Keputusan",
+          text: "Mana yang menurut Anda merupakan pujian yang lebih besar?",
+          options: [
+            { val: "T", text: '"Kamu sangat logis dan kompeten."' },
+            { val: "F", text: '"Kamu sangat empatik dan pengertian."' },
+          ],
+        },
+        {
+          section: "Bagian 3: Keputusan",
+          text: "Jika teman Anda bersedih, reaksi pertama Anda biasanya...",
+          options: [
+            { val: "T", text: "Menawarkan solusi praktis untuk masalahnya." },
+            {
+              val: "F",
+              text: "Memberikan dukungan emosional dan mendengarkan.",
+            },
+          ],
+        },
+        // Bagian 4: J vs P
+        {
+          section: "Bagian 4: Struktur",
+          text: "Bagaimana gaya kerja atau belajar Anda?",
+          options: [
+            {
+              val: "J",
+              text: "Terjadwal, daftar tugas, selesai sebelum tenggat.",
+            },
+            { val: "P", text: "Fleksibel, spontan, sistem kebut semalam." },
+          ],
+        },
+        {
+          section: "Bagian 4: Struktur",
+          text: "Ketika merencanakan liburan, Anda lebih suka...",
+          options: [
+            { val: "J", text: "Jadwal terinci, tujuan dan waktu jelas." },
+            { val: "P", text: "Pergi begitu saja, lihat situasi nanti." },
+          ],
+        },
+        {
+          section: "Bagian 4: Struktur",
+          text: "Anda lebih menyukai situasi yang...",
+          options: [
+            { val: "J", text: "Teratur, terstruktur, dan tuntas." },
+            { val: "P", text: "Terbuka, mengalir, dan penuh kejutan." },
+          ],
+        },
+      ];
+
+      const descriptions = {
+        ISTJ: "Si Pengawas: Bertanggung jawab, tulus, dan analitis.",
+        ISFJ: "Si Pelindung: Hangat, berdedikasi, dan pembela orang-orang terkasih.",
+        INFJ: "Si Penasihat: Idealistis, wawasan luas, dan menginspirasi.",
+        INTJ: "Si Arsitek: Pemikir strategis, imajinatif, dan punya rencana untuk segalanya.",
+        ISTP: "Si Pengrajin: Berani, praktis, dan ahli menggunakan segala jenis alat.",
+        ISFP: "Si Petualang: Seniman yang fleksibel dan menawan, selalu siap mencoba hal baru.",
+        INFP: "Si Mediator: Puitis, baik hati, dan selalu ingin membantu tujuan baik.",
+        INTP: "Si Pemikir: Penemu yang inovatif dengan dahaga akan pengetahuan.",
+        ESTP: "Si Pengusaha: Cerdas, berenergi, dan sangat tanggap.",
+        ESFP: "Si Penghibur: Spontan, bersemangat, dan antusias; hidup tidak pernah membosankan.",
+        ENFP: "Si Juru Kampanye: Antusias, kreatif, dan bebas bergaul, selalu bisa menemukan alasan untuk tersenyum.",
+        ENTP: "Si Pendebat: Pemikir yang cerdas dan penasaran yang tidak bisa menahan tantangan intelektual.",
+        ESTJ: "Si Eksekutif: Administrator ulung, tak tertandingi dalam mengelola sesuatu atau orang.",
+        ESFJ: "Si Konsul: Orang yang sangat peduli, sosial, dan populer, selalu ingin membantu.",
+        ENFJ: "Si Protagonis: Pemimpin yang karismatik dan menginspirasi, mampu memukau pendengarnya.",
+        ENTJ: "Si Komandan: Pemimpin yang berani, imajinatif, dan berkemauan kuat.",
+      };
+
+      // STATE VARIABLES
+      let currentQuestionIndex = 0;
+      let userAnswers = new Array(questions.length).fill(null);
+
+      // ELEMENTS
+      const header = document.getElementById("quiz-header");
+      const footer = document.getElementById("quiz-footer");
+      const welcomeSlide = document.getElementById("slide-welcome");
+      const questionSlide = document.getElementById("slide-question");
+      const resultSlide = document.getElementById("slide-result");
+      const progressBar = document.getElementById("progress-bar");
+      const currentStepLabel = document.getElementById("current-step");
+      const btnNext = document.getElementById("btn-next");
+      const btnPrev = document.getElementById("btn-prev");
+
+      function startQuiz() {
+        welcomeSlide.classList.remove("active");
+        questionSlide.classList.add("active");
+        header.classList.remove("hidden");
+        footer.classList.remove("hidden");
+        loadQuestion(0);
+      }
+
+      function loadQuestion(index) {
+        // Update UI Text
+        const q = questions[index];
+        document.getElementById("section-badge").innerText = q.section;
+        document.getElementById("question-text").innerText = q.text;
+        currentStepLabel.innerText = index + 1;
+
+        // Update Progress Bar
+        const progress = (index / questions.length) * 100;
+        progressBar.style.width = `${progress}%`;
+
+        // Generate Options
+        const container = document.getElementById("options-container");
+        container.innerHTML = ""; // Clear old options
+
+        q.options.forEach((opt, i) => {
+          const card = document.createElement("div");
+          card.className = "option-card";
+          if (userAnswers[index] === opt.val) {
+            card.classList.add("selected");
+          }
+
+          card.onclick = () => selectOption(opt.val, index, card);
+
+          card.innerHTML = `
+                <div class="option-radio"></div>
+                <div class="option-text">${opt.text}</div>
+            `;
+          container.appendChild(card);
+        });
+
+        // Button States
+        btnPrev.style.visibility = index === 0 ? "hidden" : "visible";
+        btnNext.innerText =
+          index === questions.length - 1 ? "Selesai" : "Lanjut";
+        btnNext.disabled = userAnswers[index] === null;
+      }
+
+      function selectOption(value, index, cardElement) {
+        userAnswers[index] = value;
+
+        // Visual feedback
+        const allCards = document.querySelectorAll(".option-card");
+        allCards.forEach((c) => c.classList.remove("selected"));
+        cardElement.classList.add("selected");
+
+        // Enable Next Button
+        btnNext.disabled = false;
+
+        // Auto advance delay (optional, UX choice)
+        // setTimeout(() => nextQuestion(), 300);
+      }
+
+      function nextQuestion() {
+        if (currentQuestionIndex < questions.length - 1) {
+          currentQuestionIndex++;
+          // Simple Animation Effect
+          questionSlide.style.opacity = 0;
+          setTimeout(() => {
+            loadQuestion(currentQuestionIndex);
+            questionSlide.style.opacity = 1;
+          }, 200);
+        } else {
+          showResults();
+        }
+      }
+
+      function prevQuestion() {
+        if (currentQuestionIndex > 0) {
+          currentQuestionIndex--;
+          loadQuestion(currentQuestionIndex);
+        }
+      }
+
+      function showResults() {
+        // Calculate Score
+        let counts = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+        userAnswers.forEach((ans) => counts[ans]++);
+
+        const type =
+          (counts.E >= counts.I ? "E" : "I") +
+          (counts.S >= counts.N ? "S" : "N") +
+          (counts.T >= counts.F ? "T" : "F") +
+          (counts.J >= counts.P ? "J" : "P");
+
+        // Hide Quiz UI
+        questionSlide.classList.remove("active");
+        header.classList.add("hidden");
+        footer.classList.add("hidden");
+
+        // Show Result
+        resultSlide.classList.add("active");
+        document.getElementById("final-code").innerText = type;
+
+        // Parse Title and Desc from the data string
+        const fullDesc = descriptions[type] || "Tipe Unik";
+        const splitIndex = fullDesc.indexOf(":");
+
+        if (splitIndex !== -1) {
+          document.getElementById("final-title").innerText = fullDesc.substring(
+            0,
+            splitIndex,
+          );
+          document.getElementById("final-desc").innerText = fullDesc
+            .substring(splitIndex + 1)
+            .trim();
+        } else {
+          document.getElementById("final-title").innerText = type;
+          document.getElementById("final-desc").innerText = fullDesc;
+        }
+      }
+    </script>
+
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>
