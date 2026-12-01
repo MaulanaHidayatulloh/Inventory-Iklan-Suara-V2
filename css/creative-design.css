@@ -1,0 +1,107 @@
+#creative .creative-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 1.25rem;
+  background: rgba(255, 255, 255, 0.09);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+  transition:
+    transform 0.25s ease,
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+#creative .creative-card:hover {
+  transform: translateY(-4px);
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 255, 255, 0.38);
+}
+#creative .creative-card-head {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+}
+#creative .creative-number {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: linear-gradient(120deg, #ef4444, #3b82f6);
+  font-size: 12px;
+  font-weight: 700;
+}
+#creative .creative-title {
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+#creative .creative-frame-wrap {
+  padding: 0 14px 14px;
+}
+#creative .creative-frame {
+  display: block;
+  width: 100%;
+  height: 640px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 13px;
+  background: #fff;
+}
+#creative .creative-frame--polling {
+  height: 600px;
+}
+#creative .creative-frame--game {
+  height: min(760px, 72vw);
+  min-height: 560px;
+}
+#creative .creative-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+#creative .creative-page-btn {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 9px 17px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.2s ease;
+}
+#creative .creative-page-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.22);
+}
+#creative .creative-page-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+#creative .creative-page-info {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.7);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 640px) {
+  #creative .creative-frame {
+    height: 620px;
+  }
+  #creative .creative-frame--polling {
+    height: 580px;
+  }
+  #creative .creative-frame--game {
+    height: 680px;
+    min-height: 580px;
+  }
+  #creative .creative-card-head {
+    min-height: 68px;
+    padding: 13px 14px;
+  }
+}
