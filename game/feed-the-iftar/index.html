@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=no"
+    />
+    <title>Feed the Iftar - Timing Game</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.55.2/phaser.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #1a1a3e 0%, #0f3460 100%);
+        font-family: "Arial", sans-serif;
+        overflow: hidden;
+      }
+      #game-container {
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        border-radius: 10px;
+        overflow: hidden;
+        max-width: 100vw;
+        max-height: 100vh;
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="game-container"></div>
+
+    <script>
+      const config = {
+        type: Phaser.AUTO,
+        width: 414,
+        height: 736,
+        parent: "game-container",
+        scene: {
+          preload: preload,
+          create: create,
+          update: update,
+        },
+        scale: {
+          mode: Phaser.Scale.FIT,
+          autoCenter: Phaser.Scale.CENTER_BOTH,
+        },
+      };
+
+      const game = new Phaser.Game(config);
+
+      let sun;
+      let timingBar;
+      let targetZone;
+      let pointer;
+      let scoreText;
+      let roundText;
+      let feedbackText;
+      let score = 0;
+      let round = 0;
+      let totalRounds = 10;
+      let sunSpeed = 1;
+      let gameStarted = false;
+      let gameOver = false;
+      let canServe = false;
+      let isMuted = false;
+      let backgroundMusic;
+      let serveSound;
+      let perfectSound;
+      let wrongSound;
+      let winSound;
+      let people = [];
+      let foods = [];
+      let currentSunAngle = 180; // Start at noon (top)
+      let targetAngle = 270; // Maghrib is at sunset (right side)
+      let perfectZoneStart = 265;
+      let perfectZoneEnd = 275;
+      let goodZoneStart = 260;
+      let goodZoneEnd = 280;
+
+      function preload() {
+        // Load sounds
+        this.load.audio("bgMusic", [
+          "assets/sounds/background.mp3",
+          "assets/sounds/background.ogg",
+        ]);
+        this.load.audio("serveSound", [
+          "assets/sounds/serve.mp3",
+          "assets/sounds/serve.ogg",
+        ]);
+        this.load.audio("perfectSound", [
+          "assets/sounds/perfect.mp3",
+          "assets/sounds/perfect.ogg",
+        ]);
+        this.load.audio("wrongSound", [
+          "assets/sounds/wrong.mp3",
+          "assets/sounds/wrong.ogg",
+        ]);
+        this.load.audio("winSound", [
+          "assets/sounds/win.mp3",
+          "assets/sounds/win.ogg",
+        ]);
+      }
+
+      function create() {
+        // Background gradient (day to evening)
+        const bg = this.add.graphics();
+        bg.fillGradientStyle(0x87ceeb, 0x87ceeb, 0xff6b35, 0xff6b35, 1);
+        bg.fillRect(0, 0, 414, 736);
+
+        // Title
+        this.add
+          .text(207, 30, "Feed the Iftar", {
+            fontSize: "28px",
+            fill: "#FFD700",
+            fontStyle: "bold",
+            stroke: "#000000",
+            strokeThickness: 5,
+          })
+          .setOrigin(0.5);
+
+        // Score and round
+        scoreText = this.add.text(20, 70, "Score: 0", {
+          fontSize: "20px",
+          fill: "#FFFFFF",
+          stroke: "#000000",
+          strokeThickness: 3,
+        });
+
+        roundText = this.add
+          .text(394, 70, "Round: 0/10", {
+            fontSize: "20px",
+            fill: "#FFFFFF",
+            stroke: "#000000",
+            strokeThickness: 3,
+          })
+          .setOrigin(1, 0);
+
+        // Mute button
+        const muteBtn = this.add
+          .text(380, 100, "🔊", {
+            fontSize: "24px",
+          })
+          .setInteractive();
+
+        muteBtn.on("pointerdown", () => {
+          isMuted = !isMuted;
+          muteBtn.setText(isMuted ? "🔇" : "🔊");
+          if (backgroundMusic) {
+            isMuted ? backgroundMusic.pause() : backgroundMusic.resume();
+          }
+        });
+
+        // Load sounds
+        try {
+          if (this.cache.audio.exists("bgMusic")) {
+            backgroundMusic = this.sound.add("bgMusic", {
+              loop: true,
+              volume: 0.2,
+            });
+          }
+          if (this.cache.audio.exists("serveSound")) {
+            serveSound = this.sound.add("serveSound", { volume: 0.4 });
+          }
+          if (this.cache.audio.exists("perfectSound")) {
+            perfectSound = this.sound.add("perfectSound", { volume: 0.5 });
+          }
+          if (this.cache.audio.exists("wrongSound")) {
+            wrongSound = this.sound.add("wrongSound", { volume: 0.4 });
+          }
+          if (this.cache.audio.exists("winSound")) {
+            winSound = this.sound.add("winSound", { volume: 0.5 });
+          }
+        } catch (e) {
+          console.error("Error loading sounds:", e);
+        }
+
+        // Create sun arc path
+        const centerX = 207;
+        const centerY = 400;
+        const radius = 150;
+
+        // Draw arc path
+        const arcPath = this.add.graphics();
+        arcPath.lineStyle(3, 0xffffff, 0.3);
+        arcPath.beginPath();
+        arcPath.arc(
+          centerX,
+          centerY,
+          radius,
+          Phaser.Math.DegToRad(180),
+          Phaser.Math.DegToRad(360),
+          false,
+        );
+        arcPath.strokePath();
+
+        // Create timing bar at bottom
+        const barY = 550;
+        const barWidth = 360;
+        const barHeight = 40;
+        const barX = (414 - barWidth) / 2;
+
+        // Timing bar background
+        const barBg = this.add.graphics();
+        barBg.fillStyle(0x333333, 0.8);
+        barBg.fillRoundedRect(barX, barY, barWidth, barHeight, 5);
+
+        // Target zone (good)
+        const goodZone = this.add.graphics();
+        goodZone.fillStyle(0xffd700, 0.5);
+        const goodZoneWidth = ((goodZoneEnd - goodZoneStart) / 180) * barWidth;
+        const goodZoneX = barX + ((goodZoneStart - 180) / 180) * barWidth;
+        goodZone.fillRoundedRect(goodZoneX, barY, goodZoneWidth, barHeight, 5);
+
+        // Target zone (perfect)
+        const perfectZone = this.add.graphics();
+        perfectZone.fillStyle(0x00ff00, 0.7);
+        const perfectZoneWidth =
+          ((perfectZoneEnd - perfectZoneStart) / 180) * barWidth;
+        const perfectZoneX = barX + ((perfectZoneStart - 180) / 180) * barWidth;
+        perfectZone.fillRoundedRect(
+          perfectZoneX,
+          barY,
+          perfectZoneWidth,
+          barHeight,
+          5,
+        );
+
+        // Maghrib marker
+        const maghribX = barX + ((targetAngle - 180) / 180) * barWidth;
+        const maghribMarker = this.add.graphics();
+        maghribMarker.lineStyle(3, 0xff0000, 1);
+        maghribMarker.lineBetween(
+          maghribX,
+          barY - 10,
+          maghribX,
+          barY + barHeight + 10,
+        );
+
+        this.add
+          .text(maghribX, barY - 20, "Maghrib", {
+            fontSize: "14px",
+            fill: "#FF0000",
+            fontStyle: "bold",
+            stroke: "#000000",
+            strokeThickness: 2,
+          })
+          .setOrigin(0.5);
+
+        // Moving pointer
+        pointer = this.add.graphics();
+        pointer.fillStyle(0xffffff, 1);
+        pointer.fillTriangle(0, 0, -8, 15, 8, 15);
+        pointer.x = barX;
+        pointer.y = barY - 5;
+
+        // Sun
+        sun = this.add.graphics();
+        sun.fillStyle(0xffff00, 1);
+        sun.fillCircle(0, 0, 25);
+        sun.lineStyle(3, 0xffa500, 1);
+        sun.strokeCircle(0, 0, 25);
+
+        // Sun rays
+        for (let i = 0; i < 8; i++) {
+          const angle = (i * Math.PI * 2) / 8;
+          const x1 = Math.cos(angle) * 30;
+          const y1 = Math.sin(angle) * 30;
+          const x2 = Math.cos(angle) * 40;
+          const y2 = Math.sin(angle) * 40;
+          sun.lineStyle(3, 0xffa500, 1);
+          sun.lineBetween(x1, y1, x2, y2);
+        }
+
+        // Draw people waiting for iftar
+        drawPeople.call(this);
+
+        // Draw table with food
+        drawTable.call(this);
+
+        // Feedback text
+        feedbackText = this.add
+          .text(207, 450, "", {
+            fontSize: "32px",
+            fill: "#FFD700",
+            fontStyle: "bold",
+            stroke: "#000000",
+            strokeThickness: 5,
+          })
+          .setOrigin(0.5)
+          .setAlpha(0);
+
+        // Serve button
+        const serveButton = this.add
+          .text(207, 650, "SERVE IFTAR", {
+            fontSize: "24px",
+            fill: "#FFFFFF",
+            backgroundColor: "#8B4513",
+            padding: { x: 30, y: 15 },
+          })
+          .setOrigin(0.5)
+          .setInteractive();
+
+        serveButton.on("pointerdown", () => {
+          if (canServe && !gameOver) {
+            serveIftar.call(this);
+          }
+        });
+
+        // Instructions
+        this.add
+          .text(207, 610, "Wait for the sun to set at Maghrib time!", {
+            fontSize: "14px",
+            fill: "#FFFFFF",
+            align: "center",
+            stroke: "#000000",
+            strokeThickness: 2,
+          })
+          .setOrigin(0.5);
+
+        // Store for animation
+        timingBar = { x: barX, y: barY, width: barWidth, height: barHeight };
+
+        // Start screen
+        showStartScreen.call(this);
+      }
+
+      function drawPeople() {
+        const peopleY = 320;
+        const spacing = 80;
+        const startX = 70;
+
+        for (let i = 0; i < 4; i++) {
+          const person = this.add.graphics();
+          const x = startX + i * spacing;
+
+          // Head
+          person.fillStyle(0xffdbb3, 1);
+          person.fillCircle(x, peopleY, 15);
+
+          // Body
+          person.fillStyle(0x4a90a4, 1);
+          person.fillTriangle(
+            x,
+            peopleY + 10,
+            x - 20,
+            peopleY + 50,
+            x + 20,
+            peopleY + 50,
+          );
+
+          // Arms (praying position)
+          person.lineStyle(5, 0xffdbb3, 1);
+          person.lineBetween(x - 15, peopleY + 20, x - 10, peopleY + 30);
+          person.lineBetween(x + 15, peopleY + 20, x + 10, peopleY + 30);
+
+          people.push(person);
+        }
+      }
+
+      function drawTable() {
+        // Table
+        const table = this.add.graphics();
+        table.fillStyle(0x8b4513, 1);
+        table.fillRect(80, 360, 254, 15);
+        table.fillRect(90, 375, 10, 30);
+        table.fillRect(314, 375, 10, 30);
+
+        // Food items
+        const foodItems = [
+          { x: 120, y: 350, color: 0x8b4513, type: "dates" },
+          { x: 180, y: 350, color: 0xffd700, type: "rice" },
+          { x: 240, y: 350, color: 0xff6b6b, type: "meat" },
+          { x: 300, y: 350, color: 0x4ecdc4, type: "water" },
+        ];
+
+        foodItems.forEach((item) => {
+          const food = this.add.graphics();
+
+          if (item.type === "dates") {
+            food.fillStyle(item.color, 1);
+            food.fillEllipse(item.x, item.y, 15, 20);
+          } else if (item.type === "water") {
+            food.fillStyle(item.color, 0.7);
+            food.fillRoundedRect(item.x - 8, item.y - 15, 16, 25, 3);
+          } else {
+            food.fillStyle(item.color, 1);
+            food.fillCircle(item.x, item.y, 12);
+          }
+
+          foods.push(food);
+        });
+      }
+
+      function showStartScreen() {
+        const startOverlay = this.add.graphics();
+        startOverlay.fillStyle(0x000000, 0.85);
+        startOverlay.fillRect(0, 0, 414, 736);
+        startOverlay.setDepth(100);
+
+        const startTitle = this.add
+          .text(207, 220, "Feed the Iftar", {
+            fontSize: "36px",
+            fill: "#FFD700",
+            fontStyle: "bold",
+            stroke: "#000000",
+            strokeThickness: 6,
+          })
+          .setOrigin(0.5)
+          .setDepth(101);
+
+        const startInstructions = this.add
+          .text(
+            207,
+            320,
+            "Watch the sun move across the sky.\n\nPress SERVE IFTAR at the perfect\nmoment when the sun sets at\nMaghrib time!\n\nPerfect timing = 100 points\nGood timing = 50 points\nWrong timing = 0 points\n\n10 rounds to win!",
+            {
+              fontSize: "16px",
+              fill: "#FFFFFF",
+              align: "center",
+              stroke: "#000000",
+              strokeThickness: 2,
+              lineSpacing: 8,
+            },
+          )
+          .setOrigin(0.5)
+          .setDepth(101);
+
+        const startButton = this.add
+          .text(207, 520, "START GAME", {
+            fontSize: "24px",
+            fill: "#FFFFFF",
+            backgroundColor: "#8B4513",
+            padding: { x: 30, y: 15 },
+          })
+          .setOrigin(0.5)
+          .setInteractive()
+          .setDepth(101);
+
+        startButton.on("pointerdown", () => {
+          gameStarted = true;
+
+          if (backgroundMusic && !isMuted) {
+            try {
+              backgroundMusic.play();
+            } catch (e) {
+              console.error("Error playing background music:", e);
+            }
+          }
+
+          startOverlay.destroy();
+          startTitle.destroy();
+          startInstructions.destroy();
+          startButton.destroy();
+
+          startRound.call(this);
+        });
+      }
+
+      function startRound() {
+        round++;
+        roundText.setText(`Round: ${round}/${totalRounds}`);
+        canServe = true;
+
+        // Reset sun position
+        currentSunAngle = 180;
+
+        // Increase speed as rounds progress
+        sunSpeed = 0.8 + round * 0.15;
+
+        // Randomize perfect zone slightly for variety
+        const offset = Phaser.Math.Between(-3, 3);
+        perfectZoneStart = 265 + offset;
+        perfectZoneEnd = 275 + offset;
+        goodZoneStart = 260 + offset;
+        goodZoneEnd = 280 + offset;
+      }
+
+      function serveIftar() {
+        if (!canServe) return;
+
+        canServe = false;
+
+        // Play serve sound
+        if (serveSound && !isMuted) {
+          serveSound.play();
+        }
+
+        // Calculate score based on timing
+        let points = 0;
+        let feedback = "";
+        let feedbackColor = "#FF0000";
+
+        if (
+          currentSunAngle >= perfectZoneStart &&
+          currentSunAngle <= perfectZoneEnd
+        ) {
+          points = 100;
+          feedback = "PERFECT!";
+          feedbackColor = "#00FF00";
+          if (perfectSound && !isMuted) {
+            perfectSound.play();
+          }
+        } else if (
+          currentSunAngle >= goodZoneStart &&
+          currentSunAngle <= goodZoneEnd
+        ) {
+          points = 50;
+          feedback = "GOOD!";
+          feedbackColor = "#FFD700";
+        } else {
+          points = 0;
+          feedback = "TOO EARLY/LATE!";
+          feedbackColor = "#FF0000";
+          if (wrongSound && !isMuted) {
+            wrongSound.play();
+          }
+        }
+
+        score += points;
+        scoreText.setText("Score: " + score);
+
+        // Show feedback
+        feedbackText.setText(feedback + "\n+" + points);
+        feedbackText.setColor(feedbackColor);
+        feedbackText.setAlpha(1);
+
+        this.tweens.add({
+          targets: feedbackText,
+          alpha: 0,
+          y: 420,
+          duration: 1500,
+          ease: "Power2",
+          onComplete: () => {
+            feedbackText.y = 450;
+          },
+        });
+
+        // Next round or end game
+        this.time.delayedCall(2000, () => {
+          if (round >= totalRounds) {
+            endGame.call(this);
+          } else {
+            startRound.call(this);
+          }
+        });
+      }
+
+      function endGame() {
+        gameOver = true;
+        gameStarted = false;
+
+        if (backgroundMusic) {
+          backgroundMusic.stop();
+        }
+
+        // Calculate if won (need average of 60+ points per round)
+        const avgScore = score / totalRounds;
+        const won = avgScore >= 60;
+
+        if (won && winSound && !isMuted) {
+          winSound.play();
+        }
+
+        const overlay = this.add.graphics();
+        overlay.fillStyle(0x000000, 0.85);
+        overlay.fillRect(0, 0, 414, 736);
+        overlay.setDepth(100);
+
+        const resultTitle = this.add
+          .text(
+            207,
+            220,
+            won ? "Ramadan Mubarak!\nExcellent Timing!" : "Good Try!",
+            {
+              fontSize: "32px",
+              fill: won ? "#00FF00" : "#FFD700",
+              fontStyle: "bold",
+              stroke: "#000000",
+              strokeThickness: 6,
+              align: "center",
+            },
+          )
+          .setOrigin(0.5)
+          .setDepth(101);
+
+        const scoreResult = this.add
+          .text(
+            207,
+            330,
+            `Total Score: ${score}\nAverage: ${avgScore.toFixed(1)} per round`,
+            {
+              fontSize: "24px",
+              fill: "#FFFFFF",
+              align: "center",
+              stroke: "#000000",
+              strokeThickness: 4,
+            },
+          )
+          .setOrigin(0.5)
+          .setDepth(101);
+
+        let message = "";
+        if (avgScore >= 80) message = "Perfect timing! Mashallah!";
+        else if (avgScore >= 60) message = "Great job!";
+        else message = "Keep practicing your timing!";
+
+        this.add
+          .text(207, 420, message, {
+            fontSize: "18px",
+            fill: "#FFD700",
+            stroke: "#000000",
+            strokeThickness: 3,
+          })
+          .setOrigin(0.5)
+          .setDepth(101);
+
+        if (won) {
+          const redirectText = this.add
+            .text(207, 500, "Redirecting...", {
+              fontSize: "20px",
+              fill: "#FFFFFF",
+              backgroundColor: "#28a745",
+              padding: { x: 25, y: 12 },
+            })
+            .setOrigin(0.5)
+            .setDepth(101);
+
+          this.time.delayedCall(3000, () => {
+            window.location.href = "https://example.com/ramadan-stuff";
+          });
+        } else {
+          const retryButton = this.add
+            .text(207, 500, "TRY AGAIN", {
+              fontSize: "22px",
+              fill: "#FFFFFF",
+              backgroundColor: "#8B4513",
+              padding: { x: 30, y: 12 },
+            })
+            .setOrigin(0.5)
+            .setInteractive()
+            .setDepth(101);
+
+          retryButton.on("pointerdown", () => {
+            this.scene.restart();
+            score = 0;
+            round = 0;
+            gameOver = false;
+            gameStarted = false;
+            currentSunAngle = 180;
+            sunSpeed = 1;
+          });
+        }
+      }
+
+      function update() {
+        if (!gameStarted || !canServe || gameOver) return;
+
+        // Move sun across the arc
+        currentSunAngle += sunSpeed;
+
+        // Update sun position on arc
+        const centerX = 207;
+        const centerY = 400;
+        const radius = 150;
+        const radian = Phaser.Math.DegToRad(currentSunAngle);
+
+        sun.x = centerX + Math.cos(radian) * radius;
+        sun.y = centerY + Math.sin(radian) * radius;
+
+        // Update pointer on timing bar
+        const progress = (currentSunAngle - 180) / 180;
+        pointer.x = timingBar.x + progress * timingBar.width;
+
+        // Auto-serve if sun goes too far
+        if (currentSunAngle >= 360) {
+          serveIftar.call(this);
+        }
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

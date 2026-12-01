@@ -239,11 +239,16 @@
   const creativePages = { quiz: 1 };
 
   function creativeTitle(path) {
-    const filename = path
-      .split("/")
-      .pop()
-      .replace(/\.html?$/i, "");
+    const parts = path.split("/").filter(Boolean);
+    let filename = parts[parts.length - 1];
+
+    // Jika nama file index.html, ambil nama folder induknya
+    if (/^index\.html?$/i.test(filename)) {
+      filename = parts[parts.length - 2] || filename;
+    }
+
     return filename
+      .replace(/\.html?$/i, "")
       .replace(/[_-]+/g, " ")
       .replace(/\b\w/g, (letter) => letter.toUpperCase())
       .replace(/\s+/g, " ")
@@ -251,7 +256,7 @@
   }
 
   function creativeCard(item, index, category) {
-    const url = CREATIVE_BUCKET_URL + "/" + item.path; // contoh: ./quiz/Kuis_MBTI_20_Januari_2026.html
+    const url = CREATIVE_BUCKET_URL + "/" + item.path;
     const title = creativeTitle(item.path);
     const safeTitle = title.replace(
       /[&<>"']/g,
@@ -286,23 +291,35 @@
   function renderCreativeCategory(category) {
     const items = CREATIVE_ITEMS[category] || [];
     const currentPage = creativePages[category] || 1;
+
     const start = (currentPage - 1) * CREATIVE_PAGE_SIZE;
+
     const visibleItems =
       category === "quiz"
         ? items.slice(start, start + CREATIVE_PAGE_SIZE)
         : items;
 
     const cards = document.getElementById(`creative-${category}-cards`);
+
     const count = document.getElementById(`creative-${category}-count`);
+
     const pagination = document.getElementById(
       `creative-${category}-pagination`,
     );
-    if (!cards || !count) return;
+
+    if (!cards || !count) {
+      console.warn(`Creative ${category}: container tidak ditemukan.`);
+      return;
+    }
 
     count.textContent = `${items.length} konten`;
+
     cards.innerHTML = visibleItems
       .map((item, index) => creativeCard(item, start + index, category))
       .join("");
+
+    // Pagination hanya digunakan untuk Quiz.
+    if (!pagination) return;
 
     if (category !== "quiz" || items.length <= CREATIVE_PAGE_SIZE) {
       pagination.innerHTML = "";
@@ -310,11 +327,31 @@
     }
 
     const totalPages = Math.ceil(items.length / CREATIVE_PAGE_SIZE);
+
     pagination.innerHTML = `
-            <button class="creative-page-btn" type="button" data-page="${currentPage - 1}" ${currentPage === 1 ? "disabled" : ""}>← Sebelumnya</button>
-            <span class="creative-page-info">Halaman ${currentPage} dari ${totalPages}</span>
-            <button class="creative-page-btn" type="button" data-page="${currentPage + 1}" ${currentPage === totalPages ? "disabled" : ""}>Selanjutnya →</button>
-          `;
+    <button
+      class="creative-page-btn"
+      type="button"
+      data-page="${currentPage - 1}"
+      ${currentPage === 1 ? "disabled" : ""}
+    >
+      ← Sebelumnya
+    </button>
+
+    <span class="creative-page-info">
+      Halaman ${currentPage} dari ${totalPages}
+    </span>
+
+    <button
+      class="creative-page-btn"
+      type="button"
+      data-page="${currentPage + 1}"
+      ${currentPage === totalPages ? "disabled" : ""}
+    >
+      Selanjutnya →
+    </button>
+  `;
+
     pagination.querySelectorAll("[data-page]").forEach((button) => {
       button.addEventListener("click", () => {
         creativePages[category] = Number(button.dataset.page);
