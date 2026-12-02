@@ -49,7 +49,7 @@ function updateNavBarState() {
   navList.classList.toggle("bg-white/20", !scrolled);
   navList.classList.toggle("text-white", !scrolled);
   navList.classList.toggle("bg-white/70", scrolled);
-  navList.classList.toggle("text-black", scrolled);
+  navList.classList.toggle("text-item", scrolled);
   navList.classList.toggle("shadow-md", scrolled);
   navList.classList.toggle("shadow-xl", !scrolled);
 

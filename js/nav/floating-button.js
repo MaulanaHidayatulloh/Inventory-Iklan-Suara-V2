@@ -11,19 +11,19 @@ window.addEventListener("scroll", () => {
     floatingMenuBtn.classList.add("bg-white/70");
 
     menuText.classList.remove("text-white");
-    menuText.classList.add("text-black");
+    menuText.classList.add("text-item");
 
     menuIcon.classList.remove("text-white");
-    menuIcon.classList.add("text-black");
+    menuIcon.classList.add("text-item");
   } else {
     // Kembali ke posisi paling atas
     floatingMenuBtn.classList.remove("bg-white/70");
     floatingMenuBtn.classList.add("bg-white/20");
 
-    menuText.classList.remove("text-black");
+    menuText.classList.remove("text-item");
     menuText.classList.add("text-white");
 
-    menuIcon.classList.remove("text-black");
+    menuIcon.classList.remove("text-item");
     menuIcon.classList.add("text-white");
   }
 });

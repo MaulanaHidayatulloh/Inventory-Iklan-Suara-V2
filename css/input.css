@@ -3,6 +3,7 @@
 @theme {
   --color-biru: #41227a;
   --color-merah: #e82724;
+  --color-item: #272829;
   --font-sans: "Plus Jakarta Sans", sans-serif;
 }
 
@@ -26,4 +27,23 @@
 
 .highlight-animate {
   animation: highlightPulse 0.8s ease-out;
+}
+
+#dropdown-btn.is-active {
+  color: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+  background-image: linear-gradient(
+    to right,
+    var(--color-merah),
+    var(--color-biru)
+  );
+}
+
+#dropdown-menu a.is-active-item {
+  color: #fff;
+  background-image: linear-gradient(
+    to right,
+    var(--color-merah),
+    var(--color-biru)
+  );
 }
