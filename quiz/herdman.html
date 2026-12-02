@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Polling John Herdman</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body {
+        background: linear-gradient(135deg, #b91c1c 0%, #7f1d1d 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Inter", sans-serif;
+      }
+      .glass-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+      }
+    </style>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+      import {
+        getDatabase,
+        ref,
+        onValue,
+        runTransaction,
+      } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyAzP34Z3cZ1_9DmtPi65I5wq7ZY7sSL2Dk",
+        authDomain: "chat-38361.firebaseapp.com",
+        databaseURL: "https://chat-38361.firebaseio.com",
+        projectId: "chat-38361",
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+      const pollId = "polling_john_herdman";
+
+      const options = {
+        A: "Ya, bakal seperti Shin Tae-yong",
+        B: "Ya, bakal seperti Patrick Kluivert",
+        C: "Tidak, bakal sesuai kontrak dua tahun",
+        D: "Tidak, bakal dapat perpanjangan kontrak",
+      };
+
+      const pollContainer = document.getElementById("poll-options");
+      const statusMsg = document.getElementById("status-msg");
+
+      let hasVoted = localStorage.getItem(`voted_${pollId}`);
+
+      function renderOptions() {
+        pollContainer.innerHTML = "";
+        Object.keys(options).forEach((key) => {
+          const el = document.createElement("div");
+          el.className = "mb-4";
+          el.innerHTML = `
+      <button class="w-full text-left p-4 rounded-2xl border-2 border-black-100 hover:border-red-600 hover:bg-red-50 transition-all font-medium text-gray-700">
+        <span class="font-semibold text-black tracking-wide">${options[key]}</span>
+      </button>
+    `;
+          el.querySelector("button").onclick = () => vote(key);
+          pollContainer.appendChild(el);
+        });
+        statusMsg.textContent = "Pilih untuk melihat hasil";
+      }
+
+      function renderResults(votes) {
+        const total = Object.values(votes).reduce((a, b) => a + b, 0);
+        pollContainer.innerHTML = "";
+        Object.keys(options).forEach((key) => {
+          const count = votes[key] || 0;
+          const percent = total ? Math.round((count / total) * 100) : 0;
+          const el = document.createElement("div");
+          el.className = "mb-5";
+          el.innerHTML = `
+    <div class="relative w-full p-4 rounded-xl bg-white/10 border border-black/20 overflow-hidden shadow-sm">
+        <div class="absolute left-0 top-0 h-full bg-red-600/60 transition-all duration-1000" style="width:${percent}%"></div>
+        
+        <div class="relative flex justify-between items-center z-10">
+        <span class="text-black font-semibold drop-shadow-md">${options[key]}</span>
+        <span class="text-black font-black drop-shadow-lg">${percent}%</span>
+        </div>
+    </div>
+    <p class="text-[10px] text-black/60 mt-1 ml-1 tracking-widest uppercase font-bold">
+        ${count} Suara Terkumpul
+    </p>
+    `;
+          pollContainer.appendChild(el);
+        });
+        statusMsg.innerHTML = "✨ Terimakasih! Semoga 2026 berpihak padamu ✨";
+      }
+
+      onValue(ref(db, `polls/${pollId}/votes`), (snapshot) => {
+        const votes = snapshot.val() || { A: 0, B: 0, C: 0 };
+        hasVoted ? renderResults(votes) : renderOptions();
+      });
+
+      async function vote(option) {
+        if (hasVoted) return;
+        hasVoted = true;
+        localStorage.setItem(`voted_${pollId}`, "true");
+        await runTransaction(
+          ref(db, `polls/${pollId}/votes/${option}`),
+          (c) => (c || 0) + 1,
+        );
+      }
+    </script>
+  </head>
+
+  <body
+    class="min-h-screen flex items-center justify-center p-6 text-white font-sans"
+  >
+    <div
+      class="glass-card p-8 md:p-10 rounded-[2.5rem] w-full max-w-md shadow-2xl border border-white/20 my-10"
+    >
+      <div class="relative w-48 h-48 mx-auto mb-6">
+        <div
+          class="absolute inset-0 bg-red-600 rounded-2xl animate-pulse opacity-20 scale-105"
+        ></div>
+
+        <img
+          src="https://media.suara.com/pictures/653x366/2026/01/09/87376-john-herdman.jpg"
+          alt="John Herdman"
+          class="w-full h-full object-cover rounded-2xl border-4 border-red-600 shadow-2xl relative z-10"
+        />
+      </div>
+
+      <div class="text-center mb-10">
+        <h2
+          class="text-red-600 font-bold tracking-[0.3em] text-xs uppercase mb-2"
+        >
+          Polling Eksklusif
+        </h2>
+        <h1 class="text-2xl font-black text-gray-900 leading-tight">
+          Apakah John Herdman Bakal Senasib Seperti Patrick Kluivert & STY?
+        </h1>
+        <div class="w-12 h-1 bg-red-600 mx-auto mt-4 rounded-full"></div>
+      </div>
+
+      <div id="poll-options"></div>
+
+      <div
+        id="status-msg"
+        class="text-center mt-8 text-sm font-medium text-white/50 italic"
+      ></div>
+    </div>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

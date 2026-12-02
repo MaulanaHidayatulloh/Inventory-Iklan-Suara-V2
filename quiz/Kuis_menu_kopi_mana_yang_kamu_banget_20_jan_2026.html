@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Kepribadian Kopi</title>
+    <style>
+      :root {
+        --coffee-dark: #2c1e1a;
+        --coffee-medium: #6f4e37;
+        --coffee-light: #f5f5f5;
+        --coffee-accent: #a67b5b;
+        --white: #ffffff;
+        --black: #1a1a1a;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--coffee-light);
+        color: var(--black);
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        line-height: 1.6;
+      }
+
+      #quiz-container {
+        background-color: var(--white);
+        width: 90%;
+        max-width: 500px;
+        padding: 2rem;
+        border-radius: 15px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        border-top: 8px solid var(--coffee-dark);
+        min-height: 400px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      h1 {
+        color: var(--coffee-dark);
+        font-size: 1.8rem;
+        margin-bottom: 0.5rem;
+      }
+
+      p.subtitle {
+        font-size: 1rem;
+        color: var(--coffee-medium);
+        margin-bottom: 2rem;
+      }
+
+      .progress-bar {
+        width: 100%;
+        height: 6px;
+        background-color: #e0e0e0;
+        border-radius: 3px;
+        margin-bottom: 2rem;
+        overflow: hidden;
+        display: none; /* Sembunyikan saat di start screen */
+      }
+
+      .progress-fill {
+        height: 100%;
+        background-color: var(--coffee-accent);
+        width: 0%;
+        transition: width 0.3s ease;
+      }
+
+      .question {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        text-align: left;
+      }
+
+      .options {
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+      }
+
+      .option-btn {
+        background-color: var(--white);
+        border: 2px solid var(--coffee-light);
+        padding: 1rem;
+        border-radius: 8px;
+        cursor: pointer;
+        text-align: left;
+        transition: all 0.2s ease;
+        font-size: 0.95rem;
+      }
+
+      .option-btn:hover {
+        border-color: var(--coffee-accent);
+        background-color: #fcf9f7;
+      }
+
+      .option-btn:active {
+        transform: scale(0.98);
+      }
+
+      #start-screen {
+        display: block;
+      }
+
+      #question-area,
+      #result-container {
+        display: none;
+      }
+
+      .result-icon,
+      .start-icon {
+        font-size: 4.5rem;
+        margin-bottom: 1rem;
+      }
+
+      .result-title {
+        font-size: 1.8rem;
+        font-weight: bold;
+        color: var(--coffee-dark);
+        margin-bottom: 1rem;
+      }
+
+      .result-desc {
+        font-size: 1rem;
+        color: #444;
+        margin-bottom: 2rem;
+        text-align: justify;
+      }
+
+      .primary-btn {
+        background-color: var(--coffee-dark);
+        color: var(--white);
+        border: none;
+        padding: 1rem 2.5rem;
+        border-radius: 30px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 10px rgba(44, 30, 26, 0.3);
+      }
+
+      .primary-btn:hover {
+        background-color: var(--black);
+        transform: translateY(-2px);
+      }
+
+      @media (max-width: 480px) {
+        #quiz-container {
+          padding: 1.5rem;
+          width: 95%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="quiz-container">
+      <!-- Halaman Pembuka -->
+      <div id="start-screen">
+        <div class="start-icon">☕</div>
+        <h1>Menu Kopi Mana yang "Kamu Banget"?</h1>
+        <p class="subtitle">
+          Jawab 7 pertanyaan simpel buat tahu kepribadian kamu dari secangkir
+          kopi!
+        </p>
+        <button class="primary-btn" onclick="startQuiz()">Mulai Kuis</button>
+      </div>
+
+      <!-- Area Pertanyaan -->
+      <div id="question-area">
+        <div class="progress-bar" id="pb-container" style="display: block">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <div id="question-text" class="question">Memuat pertanyaan...</div>
+        <div id="options-area" class="options"></div>
+      </div>
+
+      <!-- Halaman Hasil -->
+      <div id="result-container">
+        <div class="result-icon" id="result-emoji">☕</div>
+        <div class="result-title" id="result-name">Jenis Kopi</div>
+        <div class="result-desc" id="result-text">
+          Deskripsi kepribadian kamu...
+        </div>
+        <button class="primary-btn" onclick="resetQuiz()">Ulangi Kuis</button>
+      </div>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          q: "Lagi ada masalah mendadak yang muncul, biasanya reaksi pertama kamu gimana?",
+          options: [
+            {
+              text: "Gas pol! Langsung ke intinya dan beresin saat itu juga.",
+              type: "A",
+            },
+            {
+              text: "Tetap tenang, pikirin logikanya, dan beresin sendiri.",
+              type: "B",
+            },
+            { text: "Cari tempat aman dulu buat nenangin diri.", type: "C" },
+            {
+              text: "Langsung telepon atau ajak teman ngobrol buat cari ide.",
+              type: "D",
+            },
+            {
+              text: "Dibawa asik aja, pasti ada celah unik buat nyelesaiinnya.",
+              type: "E",
+            },
+            {
+              text: "Santai, jangan dibawa drama, nanti juga ketemu jalan praktisnya.",
+              type: "F",
+            },
+          ],
+        },
+        {
+          q: "Weekend tiba! Apa kegiatan yang bikin baterai sosial kamu penuh lagi?",
+          options: [
+            {
+              text: "Organizing sesuatu yang produktif buat minggu depan.",
+              type: "A",
+            },
+            {
+              text: "Fokus ke hobi yang lagi ditekuni atau quality time sendirian.",
+              type: "B",
+            },
+            {
+              text: "Nge-chill di rumah, scrolling film, sambil rebahan nyaman.",
+              type: "C",
+            },
+            {
+              text: "Nongkrong di tempat baru yang lagi hits bareng teman.",
+              type: "D",
+            },
+            {
+              text: "Jalan-jalan ke tempat yang nggak biasa buat cari inspirasi.",
+              type: "E",
+            },
+            {
+              text: "Spontanitas aja! Mau diajak ke mana pun hayuk.",
+              type: "F",
+            },
+          ],
+        },
+        {
+          q: "Kalau teman-teman kamu disuruh deskripsiin kamu, mereka bakal bilang...",
+          options: [
+            { text: "Si Tegas yang punya jiwa pemimpin.", type: "A" },
+            {
+              text: "Si Paling Jujur, efisien, dan nggak neko-neko.",
+              type: "B",
+            },
+            {
+              text: "Si Good Listener yang ramah dan perhatian banget.",
+              type: "C",
+            },
+            {
+              text: "Si Social Butterfly yang kreatif dan selalu optimis.",
+              type: "D",
+            },
+            {
+              text: "Si Unik yang berani tampil beda dan selalu ceria.",
+              type: "E",
+            },
+            { text: "Si Eksploratif yang praktis dan anti-drama.", type: "F" },
+          ],
+        },
+        {
+          q: "Gimana sih vibes gaya berpakaian kamu sehari-hari?",
+          options: [
+            {
+              text: "Rapi, bold, dan nunjukin kalau kamu percaya diri.",
+              type: "A",
+            },
+            {
+              text: "Simpel, fungsional, dan nggak peduli sama tren.",
+              type: "B",
+            },
+            {
+              text: "Comfy banget, tipe baju yang enak dipakai pelukan.",
+              type: "C",
+            },
+            {
+              text: "Stylish dan berani eksperimen sama model baru.",
+              type: "D",
+            },
+            {
+              text: "Unik, ada ciri khas sendiri yang bikin orang nengok.",
+              type: "E",
+            },
+            {
+              text: "Kasual, berjiwa muda, dan nyaman dipakai gerak.",
+              type: "F",
+            },
+          ],
+        },
+        {
+          q: "Cara kamu kalau lagi ngobrol sama orang lain biasanya gimana?",
+          options: [
+            {
+              text: "To the point, nggak suka basa-basi yang nggak penting.",
+              type: "A",
+            },
+            {
+              text: "Apa adanya, jujur, dan kalau ngomong selalu masuk akal.",
+              type: "B",
+            },
+            {
+              text: "Lembut dan sebisa mungkin nggak bikin orang tersinggung.",
+              type: "C",
+            },
+            {
+              text: "Seru banget, banyak cerita, dan gampang nyambung.",
+              type: "D",
+            },
+            { text: "Penuh kejutan, suka kasih ide-ide segar.", type: "E" },
+            {
+              text: "Santai, banyak becanda, dan pembawaannya ringan.",
+              type: "F",
+            },
+          ],
+        },
+        {
+          q: "Hal apa sih yang paling bikin kamu malas atau pengen kamu hindari?",
+          options: [
+            { text: "Sesuatu yang nggak teratur dan buang waktu.", type: "A" },
+            {
+              text: "Hal-hal ribet yang sebenarnya bisa dibikin simpel.",
+              type: "B",
+            },
+            {
+              text: "Konflik panas atau perdebatan yang nggak perlu.",
+              type: "C",
+            },
+            {
+              text: "Rutinitas yang itu-itu aja sampai bikin mati gaya.",
+              type: "D",
+            },
+            {
+              text: "Jadi 'sama' kayak kebanyakan orang (membosankan!).",
+              type: "E",
+            },
+            { text: "Drama nggak jelas yang bikin pusing kepala.", type: "F" },
+          ],
+        },
+        {
+          q: "Kalau hidup kamu punya satu tagline, mana yang paling cocok?",
+          options: [
+            {
+              text: "Kerja keras, main keras, dan pimpin segalanya.",
+              type: "A",
+            },
+            { text: "Sederhana itu efisien, jujur itu kunci.", type: "B" },
+            {
+              text: "Nyaman adalah bentuk kebahagiaan paling mewah.",
+              type: "C",
+            },
+            { text: "Hidup cuma sekali, bikin jadi penuh warna!", type: "D" },
+            {
+              text: "Nikmatin hal kecil dan berani beda itu keren.",
+              type: "E",
+            },
+            {
+              text: "Bawa santai aja, hidup nggak perlu banyak drama.",
+              type: "F",
+            },
+          ],
+        },
+      ];
+
+      const results = {
+        A: {
+          name: "Espresso",
+          emoji: "☕🔥",
+          desc: "Kamu adalah pribadi yang tegas, percaya diri, dan punya jiwa leader. Kamu nggak suka buang waktu buat hal nggak penting. Langsung ke inti adalah prinsip hidup kamu!",
+        },
+        B: {
+          name: "Americano",
+          emoji: "☕🖤",
+          desc: "Kamu orangnya mandiri, logis, dan disiplin. Kamu suka kejujuran dan hal-hal yang simpel tapi bermakna. Nggak butuh banyak hiasan buat jadi keren.",
+        },
+        C: {
+          name: "Latte",
+          emoji: "☕🥛",
+          desc: "Kamu adalah pemberi kehangatan. Kamu ramah, perhatian, dan selalu jadi tempat curhat yang nyaman. Kamu lebih suka ketenangan daripada keributan.",
+        },
+        D: {
+          name: "Cappucino",
+          emoji: "☕✨",
+          desc: "Kamu si Social Butterfly! Kreatif, optimis, dan suka banget bersosialisasi. Hidup kamu nggak boleh monoton karena kamu haus akan pengalaman baru.",
+        },
+        E: {
+          name: "Magic",
+          emoji: "☕🪄",
+          desc: "Kamu unik dan ceria! Kamu nggak takut buat tampil beda dari orang lain. Kamu tahu cara menikmati momen-momen kecil yang menyegarkan dalam hidup.",
+        },
+        F: {
+          name: "Kopi Susu Gula Aren",
+          emoji: "☕🍯",
+          desc: "Kamu berjiwa muda, eksploratif, dan yang paling penting: ANTI DRAMA. Kamu praktis banget dalam menghadapi hidup dan selalu punya cara asik buat menikmati hari.",
+        },
+      };
+
+      let currentQuestion = 0;
+      let scores = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0 };
+
+      function startQuiz() {
+        document.getElementById("start-screen").style.display = "none";
+        document.getElementById("question-area").style.display = "block";
+        loadQuestion();
+      }
+
+      function loadQuestion() {
+        const q = questions[currentQuestion];
+        document.getElementById("question-text").innerText =
+          `${currentQuestion + 1}. ${q.q}`;
+        const optionsArea = document.getElementById("options-area");
+        optionsArea.innerHTML = "";
+
+        q.options.forEach((option) => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn";
+          btn.innerText = option.text;
+          btn.onclick = () => selectOption(option.type);
+          optionsArea.appendChild(btn);
+        });
+
+        const progress = (currentQuestion / questions.length) * 100;
+        document.getElementById("progress-fill").style.width = `${progress}%`;
+      }
+
+      function selectOption(type) {
+        scores[type]++;
+        currentQuestion++;
+
+        if (currentQuestion < questions.length) {
+          loadQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("progress-fill").style.width = `100%`;
+        document.getElementById("question-area").style.display = "none";
+        document.getElementById("result-container").style.display = "block";
+
+        let maxScore = 0;
+        let winner = "F";
+
+        for (const type in scores) {
+          if (scores[type] > maxScore) {
+            maxScore = scores[type];
+            winner = type;
+          }
+        }
+
+        const result = results[winner];
+        document.getElementById("result-emoji").innerText = result.emoji;
+        document.getElementById("result-name").innerText = result.name;
+        document.getElementById("result-text").innerText = result.desc;
+      }
+
+      function resetQuiz() {
+        currentQuestion = 0;
+        scores = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0 };
+        document.getElementById("result-container").style.display = "none";
+        document.getElementById("start-screen").style.display = "block";
+      }
+    </script>
+
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

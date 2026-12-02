@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis iPhone Rose Gold - AI Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --rose-gold: #e5b3a8;
+        --rose-gold-light: #f4dcd6;
+        --iphone-frame: #d1a399;
+        --dynamic-island: #000000;
+      }
+
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background: #fdf6f4;
+        color: #4a3a37;
+        overflow-x: hidden;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .bg-gradient {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: -1;
+        background: radial-gradient(
+          circle at 50% 50%,
+          var(--rose-gold-light) 0%,
+          #ffffff 100%
+        );
+        opacity: 0.8;
+      }
+
+      .iphone-device {
+        width: 380px;
+        height: 780px;
+        background: var(--iphone-frame);
+        border-radius: 60px;
+        padding: 12px;
+        box-shadow:
+          0 40px 80px -20px rgba(229, 179, 168, 0.4),
+          inset 0 0 4px 2px rgba(255, 255, 255, 0.3);
+        position: relative;
+        border: 4px solid #eecbc4;
+      }
+
+      .iphone-screen {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(180deg, #ffffff 0%, #fef8f7 100%);
+        border-radius: 48px;
+        position: relative;
+        overflow-y: auto;
+        scrollbar-width: none;
+        display: flex;
+        flex-direction: column;
+      }
+      .iphone-screen::-webkit-scrollbar {
+        display: none;
+      }
+
+      /* Status Bar Style */
+      .status-bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 44px;
+        padding: 0 32px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 60;
+        font-size: 12px;
+        font-weight: 600;
+        color: #333;
+      }
+
+      .status-icons {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .battery-icon {
+        width: 22px;
+        height: 11px;
+        border: 1px solid #333;
+        border-radius: 3px;
+        position: relative;
+        padding: 1px;
+      }
+      .battery-icon::after {
+        content: "";
+        position: absolute;
+        right: -3px;
+        top: 3px;
+        width: 2px;
+        height: 4px;
+        background: #333;
+        border-radius: 0 1px 1px 0;
+      }
+      .battery-level {
+        width: 100%;
+        height: 100%;
+        background: #333;
+        border-radius: 1px;
+      }
+
+      .dynamic-island-container {
+        position: absolute;
+        top: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 55;
+        pointer-events: none;
+      }
+
+      .dynamic-island {
+        width: 110px;
+        height: 35px;
+        background: var(--dynamic-island);
+        border-radius: 20px;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 10px;
+        font-weight: bold;
+        overflow: hidden;
+        padding: 0 10px;
+      }
+
+      .island-expand {
+        width: 280px;
+        height: 80px;
+        border-radius: 35px;
+      }
+
+      .iphone-card {
+        padding: 24px;
+        padding-top: 60px;
+        text-align: center;
+        flex-grow: 1;
+      }
+
+      .option-btn {
+        background: #fff;
+        border: 1px solid rgba(229, 179, 168, 0.3);
+        color: #4a3a37;
+        padding: 16px;
+        border-radius: 20px;
+        width: 100%;
+        text-align: left;
+        margin-bottom: 12px;
+        transition: all 0.3s ease;
+        font-size: 14px;
+      }
+
+      .option-btn:hover {
+        background: #fdf6f4;
+        border-color: #d1a399;
+        transform: translateY(-2px);
+      }
+
+      .progress-bar {
+        height: 6px;
+        background: #f1e4e1;
+        border-radius: 10px;
+        margin: 20px 0;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: #d1a399;
+        width: 0%;
+        transition: width 0.5s ease;
+        border-radius: 10px;
+      }
+
+      .titanium-text {
+        background: linear-gradient(180deg, #d1a399 0%, #b07c72 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .fade-in {
+        animation: fadeIn 0.3s ease-out forwards;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-gradient"></div>
+
+    <div class="iphone-device">
+      <div class="dynamic-island-container">
+        <div id="island" class="dynamic-island">
+          <span id="island-content"></span>
+        </div>
+      </div>
+
+      <div class="iphone-screen">
+        <div class="status-bar">
+          <div id="status-time">09:41</div>
+          <div class="status-icons">
+            <svg
+              width="17"
+              height="12"
+              viewBox="0 0 17 12"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <rect x="0" y="8" width="3" height="4" rx="1" fill="#333" />
+              <rect x="4" y="5.5" width="3" height="6.5" rx="1" fill="#333" />
+              <rect x="8" y="3" width="3" height="9" rx="1" fill="#333" />
+              <rect x="12" y="0" width="3" height="12" rx="1" fill="#333" />
+            </svg>
+            <svg
+              width="16"
+              height="12"
+              viewBox="0 0 16 12"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M8 12C9.5 12 10.5 11.5 11.5 10.5M8 12C6.5 12 5.5 11.5 4.5 10.5M8 0C3 0 0 3 0 3L8 12L16 3C16 3 13 0 8 0Z"
+                fill="#333"
+              />
+            </svg>
+            <div class="battery-icon">
+              <div class="battery-level"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Halaman Start -->
+        <div id="start-page" class="iphone-card pt-32 fade-in">
+          <h1 class="text-3xl font-extrabold mb-6 titanium-text leading-tight">
+            iPhone Seri Berapa yang Bisa Kamu Beli Sesuai Gaji?
+          </h1>
+          <p class="text-gray-500 mb-12 text-sm px-4 leading-relaxed">
+            Jangan sampai gaya elit tapi ekonomi sulit. Cek kecocokan
+            finansialmu berdasarkan data gaji terupdate.
+          </p>
+          <div class="px-4">
+            <button
+              onclick="startQuiz()"
+              class="w-full bg-[#d1a399] text-white py-4 rounded-2xl font-extrabold text-sm shadow-lg hover:brightness-110 transition-all"
+            >
+              FIND MY IPHONE 📱
+            </button>
+          </div>
+        </div>
+
+        <!-- Halaman Kuis -->
+        <div id="quiz-page" class="iphone-card pt-16 hidden">
+          <div class="flex justify-between items-center px-2">
+            <span
+              id="question-counter"
+              class="text-[10px] font-bold text-gray-400"
+              >Q1 / 10</span
+            >
+          </div>
+          <div class="progress-bar">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+          <h2
+            id="question-text"
+            class="text-lg font-bold mb-8 text-left text-gray-700 min-h-[60px]"
+          >
+            Memuat...
+          </h2>
+          <div id="options-container" class="space-y-1 pb-10"></div>
+        </div>
+
+        <!-- Halaman Hasil -->
+        <div id="result-page" class="iphone-card pt-16 hidden">
+          <div id="result-emoji" class="text-6xl mb-4">🏆</div>
+          <h3
+            id="result-category"
+            class="text-gray-400 text-xs font-bold uppercase mb-1"
+          >
+            Tipe User
+          </h3>
+          <h2
+            id="result-recommendation"
+            class="text-2xl font-extrabold mb-4 titanium-text"
+          >
+            iPhone Recommendation
+          </h2>
+
+          <div class="text-left space-y-4">
+            <div
+              class="bg-rose-50 border border-rose-100 p-4 rounded-3xl shadow-sm"
+            >
+              <p
+                id="result-description"
+                class="text-gray-600 text-xs leading-relaxed"
+              ></p>
+            </div>
+
+            <button
+              onclick="location.reload()"
+              class="w-full bg-[#d1a399] text-white py-3 rounded-2xl font-bold text-xs mt-4 shadow-md hover:brightness-105 transition-all"
+            >
+              🔄 COBA LAGI
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function updateTime() {
+        const now = new Date();
+        const hours = String(now.getHours()).padStart(2, "0");
+        const minutes = String(now.getMinutes()).padStart(2, "0");
+        const timeEl = document.getElementById("status-time");
+        if (timeEl) timeEl.textContent = `${hours}:${minutes}`;
+      }
+      setInterval(updateTime, 1000);
+      updateTime();
+
+      const questions = [
+        {
+          q: "Berapa kisaran gaji bulanan bersih (take home pay) kamu saat ini? 💰",
+          options: [
+            { text: "Di bawah Rp 3.000.000", score: 1 },
+            { text: "Rp 3.000.000 - Rp 7.000.000", score: 2 },
+            { text: "Rp 8.000.000 - Rp 15.000.000", score: 3 },
+            { text: "Rp 16.000.000 - Rp 25.000.000", score: 4 },
+            { text: "Di atas Rp 25.000.000", score: 5 },
+          ],
+        },
+        {
+          q: "Berapa anggaran maksimal yang rela kamu sisihkan setiap bulan? 💳",
+          options: [
+            { text: "Maksimal Rp 500.000", score: 1 },
+            { text: "Rp 500.000 - Rp 1.200.000", score: 2 },
+            { text: "Rp 1.300.000 - Rp 2.500.000", score: 3 },
+            { text: "Sanggup bayar tunai", score: 4 },
+          ],
+        },
+        {
+          q: "Apa prioritas utama kamu dalam memiliki sebuah iPhone? 🎯",
+          options: [
+            { text: "Lancar dan awet", score: 1 },
+            { text: "Kamera sosial media", score: 2 },
+            { text: "Baterai awet & Layar besar", score: 3 },
+            { text: "Fitur Pro terbaru", score: 4 },
+          ],
+        },
+        {
+          q: "Berapa lama kamu berencana menggunakan iPhone ini? ⏳",
+          options: [
+            { text: "Sampai rusak (4-5 thn)", score: 1 },
+            { text: "Sekitar 3 tahun", score: 2 },
+            { text: "1-2 tahun saja", score: 3 },
+            { text: "Ganti tiap model baru", score: 4 },
+          ],
+        },
+        {
+          q: "Bagaimana kondisi dana darurat kamu saat ini? 🛡️",
+          options: [
+            { text: "Belum punya", score: 1 },
+            { text: "Ada, tapi sedikit", score: 2 },
+            { text: "Sudah aman (3-6 bln)", score: 3 },
+            { text: "Sangat mapan", score: 4 },
+          ],
+        },
+        {
+          q: "Beli iPhone model lama, tetapi kondisi baru? 🔄",
+          options: [
+            { text: "Setuju, hemat original", score: 1 },
+            { text: "Boleh jika relevan", score: 2 },
+            { text: "Lebih baik seri standar baru", score: 3 },
+            { text: "Harus kasta tertinggi", score: 4 },
+          ],
+        },
+        {
+          q: "Memori penyimpanan mana yang paling kamu butuhkan? 💾",
+          options: [
+            { text: "128 GB (Aplikasi dasar)", score: 1 },
+            { text: "256 GB (Foto & Video)", score: 2 },
+            { text: "512 GB (Kerja/Konten)", score: 3 },
+            { text: "1 TB (Simpan semua)", score: 4 },
+          ],
+        },
+        {
+          q: "Apakah kamu memiliki cicilan lain yang berjalan? 📉",
+          options: [
+            { text: "Ada, cukup berat", score: 1 },
+            { text: "Ada, tapi ringan", score: 2 },
+            { text: "Tidak ada cicilan", score: 3 },
+            { text: "Saya anti-cicilan", score: 4 },
+          ],
+        },
+        {
+          q: "Berapa besar pengeluaran gaya hidup kamu sebulan? ☕",
+          options: [
+            { text: "Sangat hemat", score: 1 },
+            { text: "Cukup terkontrol", score: 2 },
+            { text: "Lumayan tinggi", score: 3 },
+            { text: "Menikmati hasil kerja", score: 4 },
+          ],
+        },
+        {
+          q: "Seberapa penting 'Gengsi' bagi kamu? 😎",
+          options: [
+            { text: "Tidak penting", score: 1 },
+            { text: "Sedikit agar profesional", score: 2 },
+            { text: "Cukup penting", score: 3 },
+            { text: "Sangat penting (Trensetter)", score: 4 },
+          ],
+        },
+      ];
+
+      let currentQ = 0;
+      let score = 0;
+
+      function updateIsland(text, active = false) {
+        const island = document.getElementById("island");
+        const content = document.getElementById("island-content");
+        if (active) {
+          island.classList.add("island-expand");
+          content.innerText = text;
+          content.style.opacity = "1";
+        } else {
+          island.classList.remove("island-expand");
+          content.innerText = "";
+          content.style.opacity = "0";
+        }
+      }
+
+      function startQuiz() {
+        // Langsung pindah halaman tanpa animasi delay island
+        document.getElementById("start-page").classList.add("hidden");
+        document.getElementById("quiz-page").classList.remove("hidden");
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        const question = questions[currentQ];
+        document.getElementById("question-counter").innerText =
+          `Q${currentQ + 1} / ${questions.length}`;
+        document.getElementById("question-text").innerText = question.q;
+        document.getElementById("progress-fill").style.width =
+          `${((currentQ + 1) / questions.length) * 100}%`;
+
+        const container = document.getElementById("options-container");
+        container.innerHTML = "";
+
+        question.options.forEach((opt, index) => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn fade-in";
+          btn.style.animationDelay = `${index * 0.02}s`; // Dipercepat
+          btn.innerHTML = `<span>${opt.text}</span>`;
+          btn.onclick = () => handleAnswer(opt.score);
+          container.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(pts) {
+        score += pts;
+
+        if (currentQ < questions.length - 1) {
+          // Transisi antar pertanyaan dibuat instan
+          currentQ++;
+          renderQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("quiz-page").classList.add("hidden");
+        document.getElementById("result-page").classList.remove("hidden");
+
+        let res = {};
+        if (score <= 15) {
+          res = {
+            emoji: "🧘‍♂️",
+            cat: "Practical Minimalist",
+            rec: "iPhone SE 3 / Seri 13 Second",
+            desc: "Realistis adalah kuncinya. Fokus ke fungsi utama daripada gengsi.",
+          };
+        } else if (score <= 23) {
+          res = {
+            emoji: "🏹",
+            cat: "Value Hunter",
+            rec: "iPhone 13 atau 14 (Baru)",
+            desc: "Kamu mencari titik tengah antara performa dan harga yang stabil.",
+          };
+        } else if (score <= 31) {
+          res = {
+            emoji: "🏙️",
+            cat: "Modern Lifestyle",
+            rec: "iPhone 15 atau 16 Standard",
+            desc: "Gayamu mapan, cukup aman untuk menikmati teknologi terbaru.",
+          };
+        } else if (score <= 38) {
+          res = {
+            emoji: "💼",
+            cat: "Pro Enthusiast",
+            rec: "iPhone 16 Pro / 15 Pro Max",
+            desc: "Profesional yang butuh alat kerja terbaik untuk produktivitas.",
+          };
+        } else {
+          res = {
+            emoji: "👑",
+            cat: "Ultimate Sultan",
+            rec: "iPhone 17 Pro Max (Latest)",
+            desc: "Uang bukan hambatan, kamu menginginkan yang terbaik saat ini.",
+          };
+        }
+
+        document.getElementById("result-emoji").innerText = res.emoji;
+        document.getElementById("result-category").innerText = res.cat;
+        document.getElementById("result-recommendation").innerText = res.rec;
+        document.getElementById("result-description").innerText = res.desc;
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

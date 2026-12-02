@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Interaktif Game of Thrones</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Quicksand:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --gold: #c1a461;
+        --fire: #e25822;
+        --blood: #880808;
+        --dark: #0a0a0a;
+      }
+
+      body {
+        background-color: var(--dark);
+        color: #e5e5e5;
+        font-family: "Quicksand", sans-serif;
+        overflow-x: hidden;
+      }
+
+      h1,
+      h2,
+      h3,
+      .font-got {
+        font-family: "Cinzel", serif;
+      }
+
+      .bg-iron {
+        background: linear-gradient(135deg, #1a1a1a 0%, #000000 100%);
+        border: 1px solid rgba(193, 164, 97, 0.3);
+      }
+
+      .btn-targaryen {
+        background: linear-gradient(to right, #880808, #4a0404);
+        border: 1px solid var(--gold);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .btn-targaryen:hover {
+        box-shadow: 0 0 15px var(--fire);
+        transform: translateY(-2px);
+      }
+
+      .option-card {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(193, 164, 97, 0.2);
+        transition: all 0.2s ease;
+        cursor: pointer;
+      }
+
+      .option-card:hover {
+        background: rgba(193, 164, 97, 0.1);
+        border-color: var(--gold);
+      }
+
+      .option-card.selected {
+        background: var(--blood);
+        border-color: var(--gold);
+      }
+
+      /* Naga Animation Background */
+      .dragon-bg {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        opacity: 0.15;
+        pointer-events: none;
+        background: url("https://www.transparenttextures.com/patterns/carbon-fibre.png");
+      }
+
+      .fire-effect {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(
+          circle at 50% 50%,
+          transparent,
+          var(--dark)
+        );
+        z-index: -1;
+      }
+
+      #dragon-silhouette {
+        position: absolute;
+        width: 300px;
+        opacity: 0.2;
+        animation: fly 20s linear infinite;
+      }
+
+      @keyframes fly {
+        0% {
+          transform: translate(-100%, 100%) rotate(20deg);
+        }
+        100% {
+          transform: translate(400%, -100%) rotate(20deg);
+        }
+      }
+
+      .progress-bar {
+        height: 4px;
+        background: rgba(193, 164, 97, 0.1);
+        border-radius: 2px;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--gold), var(--fire));
+        transition: width 0.5s ease;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex items-center justify-center p-4">
+    <div class="dragon-bg">
+      <svg id="dragon-silhouette" viewBox="0 0 100 100" fill="white">
+        <path d="M10,50 Q25,25 50,50 T90,50 L85,55 Q50,70 10,50 Z" />
+      </svg>
+      <div class="fire-effect"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div
+      id="quiz-container"
+      class="max-w-2xl w-full bg-iron rounded-lg shadow-2xl p-8 relative overflow-hidden"
+    >
+      <!-- Start Screen -->
+      <div id="start-screen" class="text-center">
+        <h1
+          class="text-3xl md:text-4xl font-bold mb-6 text-yellow-500 uppercase tracking-widest"
+        >
+          Seberapa Tahu Kamu Tentang Game of Thrones?
+        </h1>
+        <div class="mb-8 overflow-hidden rounded-lg border-2 border-yellow-700">
+          <img
+            src="https://media.suara.com/pictures/653x366/2024/11/02/80524-serial-game-of-thrones-hbo.jpg"
+            alt="Game of Thrones"
+            class="w-full hover:scale-105 transition-transform duration-700"
+          />
+        </div>
+        <p class="mb-8 text-gray-300 italic">
+          "In the game of thrones, you win or you die."
+        </p>
+        <button
+          onclick="startQuiz()"
+          class="btn-targaryen px-10 py-4 rounded-full font-bold text-lg uppercase tracking-widest"
+        >
+          Mulai Kuis
+        </button>
+      </div>
+
+      <!-- Question Screen (Hidden Initially) -->
+      <div id="question-screen" class="hidden">
+        <div class="flex justify-between items-center mb-4">
+          <span
+            class="text-sm font-got text-yellow-600 tracking-tighter"
+            id="question-number"
+            >PERtanyaan 1/10</span
+          >
+          <span class="text-sm font-got text-yellow-600" id="current-score"
+            >Skor: 0</span
+          >
+        </div>
+        <div class="progress-bar mb-8">
+          <div
+            id="progress-fill"
+            class="progress-fill"
+            style="width: 10%"
+          ></div>
+        </div>
+
+        <h2
+          id="question-text"
+          class="text-xl md:text-2xl font-semibold mb-8 text-white leading-relaxed"
+        >
+          Pertanyaan Sedang Memuat...
+        </h2>
+
+        <div id="options-container" class="space-y-4">
+          <!-- Options will be injected here -->
+        </div>
+
+        <div class="mt-10 flex justify-end">
+          <button
+            id="next-btn"
+            onclick="nextQuestion()"
+            disabled
+            class="opacity-50 btn-targaryen px-8 py-3 rounded text-sm font-bold uppercase tracking-widest cursor-not-allowed"
+          >
+            Selanjutnya
+          </button>
+        </div>
+      </div>
+
+      <!-- Result Screen (Hidden Initially) -->
+      <div id="result-screen" class="hidden text-center">
+        <h2 class="text-2xl font-got text-yellow-500 mb-2">
+          Hasil Akhir Pengetahuanmu
+        </h2>
+        <div id="score-display" class="text-6xl font-bold my-6 text-white">
+          0/10
+        </div>
+
+        <div
+          id="rank-card"
+          class="bg-black bg-opacity-40 p-6 rounded-lg border border-yellow-900 mb-8"
+        >
+          <h3 id="rank-title" class="text-2xl font-bold text-red-500 mb-2">
+            TINGKATAN
+          </h3>
+          <p id="rank-desc" class="text-gray-300"></p>
+        </div>
+
+        <button
+          onclick="restartQuiz()"
+          class="btn-targaryen px-8 py-3 rounded-full font-bold text-sm uppercase tracking-widest"
+        >
+          Coba Lagi
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          q: "Tahu nggak, produser film ini baru dikasih izin sama penulisnya setelah mereka berhasil nebak siapa ibu kandung dari...",
+          options: [
+            "Daenerys Targaryen",
+            "Jon Snow",
+            "Tyrion Lannister",
+            "Gendry Baratheon",
+          ],
+          correct: 1,
+        },
+        {
+          q: "Di antara semua aktor, cuma satu orang nih yang dipilih langsung tanpa audisi karena dianggap paling pas. Siapa dia?",
+          options: [
+            "Kit Harington",
+            "Peter Dinklage",
+            "Emilia Clarke",
+            "Lena Headey",
+          ],
+          correct: 1,
+        },
+        {
+          q: "Maester Aemon kan diceritakan buta ya. Ternyata, aktor Peter Vaughan di dunia nyata kondisinya juga sama, yaitu...",
+          options: [
+            "Kakinya sulit jalan",
+            "Pendengarannya kurang",
+            "Memang buta secara medis",
+            "Sering lupa ingatan",
+          ],
+          correct: 2,
+        },
+        {
+          q: "Pas episode pertama tayang, Jack Gleeson (pemeran Joffrey) dapat surat dari penulisnya. Isinya kocak banget, yaitu...",
+          options: [
+            "'Kamu aktor paling favorit saya!'",
+            "'Hati-hati ya di jalan, banyak yang incer kamu.'",
+            "'Selamat ya, sekarang semua orang benci kamu!'",
+            "'Jangan lupa makan biar kuat syuting.'",
+          ],
+          correct: 2,
+        },
+        {
+          q: "Iwan Rheon sebenarnya pengen banget jadi Jon Snow, eh tapi malah kepilih jadi karakter psikopat yang hobi nyiksa. Siapa?",
+          options: [
+            "Ramsay Bolton",
+            "Theon Greyjoy",
+            "Petyr Baelish",
+            "Joffrey Baratheon",
+          ],
+          correct: 0,
+        },
+        {
+          q: "Sophie Turner (Sansa) ternyata saking sayangnya sama anjing pemeran Direwolf-nya yang mati di film, dia sampai...",
+          options: [
+            "Bikin patungnya",
+            "Kasih nama anaknya sama",
+            "Ngadopsi anjingnya ke rumah",
+            "Nangis tujuh hari tujuh malam",
+          ],
+          correct: 2,
+        },
+        {
+          q: "Si 'Egg' dari prekuel yang lagi tayang tahun 2026 ini ternyata kalau ditarik garis keturunan adalah kakek buyutnya...",
+          options: [
+            "Ned Stark",
+            "Daenerys Targaryen",
+            "Tywin Lannister",
+            "Robert Baratheon",
+          ],
+          correct: 1,
+        },
+        {
+          q: "Kenapa sih mata Daenerys di TV nggak warna ungu kayak di buku?",
+          options: [
+            "Tim kostumnya kelupaan",
+            "Lensa kontaknya ganggu Emilia Clarke pas akting",
+            "Penulisnya tiba-tiba nggak setuju",
+            "Biaya edit matanya kemahalan",
+          ],
+          correct: 1,
+        },
+        {
+          q: "Hodor itu kan cuma bisa ngomong satu kata, tapi sebenarnya dia punya nama asli lho. Siapa nama aslinya?",
+          options: ["Wylis atau Walder", "Benjen", "Arthur", "Howland"],
+          correct: 0,
+        },
+        {
+          q: "Charles Dance (Tywin) itu aslinya baik banget. Dia sering minta maaf ke Peter Dinklage (Tyrion) gara-gara...",
+          options: [
+            "Sering nggak sengaja mukul",
+            "Karakternya jahat banget pas lagi ngehina Tyrion",
+            "Dia sering lupa teks dialog",
+            "Pernah telat datang ke lokasi",
+          ],
+          correct: 1,
+        },
+      ];
+
+      let currentQuestionIndex = 0;
+      let score = 0;
+      let selectedOption = null;
+
+      function startQuiz() {
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("question-screen").classList.remove("hidden");
+        loadQuestion();
+      }
+
+      function loadQuestion() {
+        const q = questions[currentQuestionIndex];
+        document.getElementById("question-text").innerText = q.q;
+        document.getElementById("question-number").innerText =
+          `PERTANYAAN ${currentQuestionIndex + 1}/10`;
+        document.getElementById("progress-fill").style.width =
+          `${(currentQuestionIndex + 1) * 10}%`;
+
+        const optionsContainer = document.getElementById("options-container");
+        optionsContainer.innerHTML = "";
+
+        q.options.forEach((opt, index) => {
+          const div = document.createElement("div");
+          div.className = "option-card p-4 rounded-lg text-left";
+          div.innerText = opt;
+          div.onclick = () => selectOption(index, div);
+          optionsContainer.appendChild(div);
+        });
+
+        selectedOption = null;
+        document.getElementById("next-btn").disabled = true;
+        document
+          .getElementById("next-btn")
+          .classList.add("opacity-50", "cursor-not-allowed");
+      }
+
+      function selectOption(index, element) {
+        selectedOption = index;
+
+        // UI Update
+        const options = document.querySelectorAll(".option-card");
+        options.forEach((opt) => opt.classList.remove("selected"));
+        element.classList.add("selected");
+
+        document.getElementById("next-btn").disabled = false;
+        document
+          .getElementById("next-btn")
+          .classList.remove("opacity-50", "cursor-not-allowed");
+      }
+
+      function nextQuestion() {
+        if (selectedOption === questions[currentQuestionIndex].correct) {
+          score++;
+          document.getElementById("current-score").innerText = `Skor: ${score}`;
+        }
+
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+          loadQuestion();
+        } else {
+          showResults();
+        }
+      }
+
+      function showResults() {
+        document.getElementById("question-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+        document.getElementById("score-display").innerText = `${score}/10`;
+
+        const rankTitle = document.getElementById("rank-title");
+        const rankDesc = document.getElementById("rank-desc");
+
+        if (score <= 2) {
+          rankTitle.innerText = "The FOMO";
+          rankDesc.innerText =
+            "Kamu mungkin cuma ikut-ikutan tren atau baru mulai menonton. Westeros masih sangat asing bagimu.";
+          rankTitle.style.color = "#9ca3af";
+        } else if (score <= 4) {
+          rankTitle.innerText = "The Smallfolk";
+          rankDesc.innerText =
+            "Warga biasa yang cuma tahu gosip-gosip tipis dari pasar King's Landing.";
+          rankTitle.style.color = "#4ade80";
+        } else if (score <= 6) {
+          rankTitle.innerText = "The Squire";
+          rankDesc.innerText =
+            "Lumayan nih, sudah cocok jadi asisten ksatria! Selangkah lagi dapet gelar 'Ser'.";
+          rankTitle.style.color = "#3b82f6";
+        } else if (score <= 8) {
+          rankTitle.innerText = "The Maester";
+          rankDesc.innerText =
+            "Keren! Kamu calon penasihat pintar di Citadel. Pengetahuanmu diakui kerajaan.";
+          rankTitle.style.color = "#c1a461";
+        } else {
+          rankTitle.innerText = "The Three-Eyed Raven";
+          rankDesc.innerText =
+            "Gokil! Kamu melihat segalanya. Masa lalu dan masa depan bukan rahasia bagimu!";
+          rankTitle.style.color = "#ef4444";
+        }
+      }
+
+      function restartQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        document.getElementById("current-score").innerText = `Skor: 0`;
+        document.getElementById("result-screen").classList.add("hidden");
+        document.getElementById("start-screen").classList.remove("hidden");
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

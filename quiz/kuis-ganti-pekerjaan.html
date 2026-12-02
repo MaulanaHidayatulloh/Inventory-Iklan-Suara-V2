@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis: Profesi yang Pas Buat Kamu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      /* Menggunakan Helvetica sebagai font utama */
+      body {
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        background-color: #0f0f0f;
+        color: #ffffff;
+        overflow-x: hidden;
+        margin: 0;
+        padding: 0;
+        background-image:
+          radial-gradient(
+            circle at 10% 20%,
+            rgba(250, 204, 21, 0.05) 0%,
+            transparent 20%
+          ),
+          radial-gradient(
+            circle at 90% 80%,
+            rgba(250, 204, 21, 0.05) 0%,
+            transparent 20%
+          );
+      }
+
+      /* Override font komik sebelumnya menjadi Helvetica bold */
+      .font-header {
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font-weight: 900;
+      }
+
+      .yellow-accent {
+        color: #facc15;
+      }
+      .bg-yellow-accent {
+        background-color: #facc15;
+      }
+
+      /* Card Styling */
+      .quiz-card {
+        background: rgba(30, 30, 30, 0.8);
+        backdrop-filter: blur(10px);
+        border: 2px solid rgba(250, 204, 21, 0.3);
+        box-shadow:
+          0 20px 50px rgba(0, 0, 0, 0.5),
+          8px 8px 0px #facc15;
+        border-radius: 30px;
+      }
+
+      /* Option Buttons */
+      .option-btn {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .option-btn:hover {
+        background: rgba(250, 204, 21, 0.1);
+        border-color: #facc15;
+        transform: translateY(-2px);
+      }
+
+      .option-label {
+        background: #2d2d2d;
+        color: #facc15;
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        font-weight: 900;
+        margin-right: 14px;
+        transition: all 0.3s;
+        box-shadow: 2px 2px 0px rgba(250, 204, 21, 0.5);
+      }
+
+      .option-btn:hover .option-label {
+        background: #facc15;
+        color: #000;
+        transform: scale(1.1) rotate(-5deg);
+      }
+
+      /* Ornamen Melayang */
+      .floating-ornament {
+        position: absolute;
+        z-index: 0;
+        pointer-events: none;
+        color: #facc15;
+        opacity: 0.1;
+        filter: blur(1px);
+      }
+
+      @keyframes float-diag {
+        0% {
+          transform: translate(0, 0) rotate(0deg);
+        }
+        50% {
+          transform: translate(15px, -15px) rotate(10deg);
+        }
+        100% {
+          transform: translate(0, 0) rotate(0deg);
+        }
+      }
+
+      .animate-float {
+        animation: float-diag 8s ease-in-out infinite;
+      }
+
+      /* Progress Bar */
+      .progress-container {
+        height: 8px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #facc15, #fbbf24);
+        box-shadow: 0 0 15px rgba(250, 204, 21, 0.5);
+        border-radius: 10px;
+        width: 0%;
+        transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateY(20px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .animate-slide {
+        animation: slideIn 0.5s ease-out forwards;
+      }
+
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #121212;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #333;
+        border-radius: 10px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #facc15;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex items-center justify-center p-4">
+    <!-- Ornamen Latar Belakang -->
+    <i
+      class="fas fa-coins floating-ornament text-6xl animate-float top-[10%] left-[5%]"
+    ></i>
+    <i
+      class="fas fa-wallet floating-ornament text-7xl animate-float top-[70%] left-[8%]"
+      style="animation-delay: 2s"
+    ></i>
+    <i
+      class="fas fa-briefcase floating-ornament text-8xl animate-float top-[15%] right-[10%]"
+      style="animation-delay: 1s"
+    ></i>
+    <i
+      class="fas fa-chart-line floating-ornament text-6xl animate-float bottom-[15%] right-[12%]"
+      style="animation-delay: 3s"
+    ></i>
+    <i
+      class="fas fa-money-bill-wave floating-ornament text-5xl animate-float top-1/2 left-[2%]"
+      style="animation-delay: 4s"
+    ></i>
+    <i
+      class="fas fa-laptop-code floating-ornament text-5xl animate-float top-1/2 right-[2%]"
+      style="animation-delay: 5s"
+    ></i>
+
+    <div id="app" class="w-full max-w-lg z-10">
+      <!-- Halaman Awal -->
+      <div id="start-screen" class="text-center space-y-8 animate-slide">
+        <div class="relative inline-block">
+          <div
+            class="absolute -inset-4 bg-yellow-accent opacity-20 blur-xl rounded-full animate-pulse"
+          ></div>
+          <div
+            class="relative bg-neutral-800 p-8 rounded-[40px] border-2 border-yellow-accent shadow-2xl rotate-2"
+          >
+            <i class="fas fa-id-badge text-7xl yellow-accent"></i>
+          </div>
+        </div>
+
+        <h1
+          class="text-4xl md:text-5xl font-header leading-tight px-2 text-white drop-shadow-lg uppercase tracking-tight"
+        >
+          Pekerjaan paling cocok untuk aku
+        </h1>
+
+        <button
+          onclick="startQuiz()"
+          class="group relative w-full sm:w-auto overflow-hidden bg-yellow-accent text-black px-14 py-6 rounded-2xl font-black text-2xl transition-all hover:scale-105 active:scale-95 shadow-[0_10px_20px_rgba(250,204,21,0.3),6px_6px_0px_#ffffff]"
+        >
+          <span class="relative z-10"
+            >MULAI SEKARANG
+            <i
+              class="fas fa-chevron-right ml-2 group-hover:translate-x-1 transition-transform"
+            ></i
+          ></span>
+        </button>
+      </div>
+
+      <!-- Halaman Kuis -->
+      <div id="quiz-screen" class="hidden space-y-6">
+        <div
+          class="bg-black/40 backdrop-blur-sm p-4 rounded-2xl flex flex-col gap-3"
+        >
+          <div class="flex justify-between items-center px-1">
+            <span
+              class="text-xs font-black yellow-accent uppercase tracking-tighter"
+              >Progres Karir</span
+            >
+            <span
+              class="text-xs font-bold text-gray-400 uppercase tracking-tighter"
+              ><span id="current-index" class="text-white">1</span> / 15</span
+            >
+          </div>
+          <div class="progress-container">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="quiz-card p-6 md:p-10 animate-slide">
+          <h2
+            id="question-text"
+            class="text-2xl md:text-3xl font-bold mb-8 leading-tight text-white border-l-4 border-yellow-accent pl-4"
+          >
+            Memuat...
+          </h2>
+          <div id="options-container" class="flex flex-col gap-4">
+            <!-- Opsi jawaban muncul di sini -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Halaman Hasil -->
+      <div id="result-screen" class="hidden animate-slide">
+        <div class="quiz-card overflow-hidden">
+          <div class="bg-yellow-accent p-6 text-black text-center">
+            <i class="fas fa-trophy text-4xl mb-2"></i>
+            <h3 class="font-black uppercase tracking-tighter text-sm">
+              Analisis Selesai
+            </h3>
+          </div>
+
+          <div class="p-8 text-center space-y-6">
+            <div>
+              <p
+                class="text-gray-500 font-bold uppercase text-[10px] tracking-[0.2em] mb-2"
+              >
+                Pekerjaan Ideal Kamu:
+              </p>
+              <h2
+                id="result-title"
+                class="text-4xl md:text-5xl font-header yellow-accent leading-none uppercase tracking-tighter"
+              >
+                HASIL
+              </h2>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4">
+              <div class="bg-white/5 border border-white/10 p-4 rounded-2xl">
+                <p class="text-gray-500 text-[10px] uppercase font-bold mb-1">
+                  Estimasi Gaji
+                </p>
+                <p id="result-salary" class="text-2xl font-black text-white">
+                  Rp -
+                </p>
+              </div>
+            </div>
+
+            <div class="relative">
+              <p
+                id="result-desc"
+                class="text-gray-300 text-lg leading-relaxed italic px-4"
+              >
+                Deskripsi.
+              </p>
+            </div>
+
+            <div class="pt-4">
+              <button
+                onclick="location.reload()"
+                class="w-full bg-yellow-accent text-black py-5 rounded-2xl font-black text-xl hover:bg-white transition-all shadow-lg active:scale-95 flex items-center justify-center gap-2"
+              >
+                <i class="fas fa-redo"></i> COBA LAGI
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          q: "Apa yang paling bikin kamu semangat saat baru bangun tidur?",
+          options: [
+            {
+              text: "Mencari inspirasi atau hal-hal baru yang seru",
+              score: "A",
+            },
+            { text: "Bisa menolong orang lain yang kesulitan", score: "B" },
+            {
+              text: "Melihat hasil karya atau barang yang aku buat",
+              score: "F",
+            },
+            {
+              text: "Melihat tanaman atau hewan peliharaanku tumbuh",
+              score: "D",
+            },
+            { text: "Bisa berbagi ilmu atau cerita ke orang lain", score: "G" },
+          ],
+        },
+        {
+          q: "Gimana caramu menghadapi orang yang lagi emosi?",
+          options: [
+            {
+              text: "Beri tahu mereka tenang, lalu cek 'aura' ruangannya",
+              score: "A",
+            },
+            {
+              text: "Tetap tenang dan siapkan solusi praktis secepatnya",
+              score: "B",
+            },
+            { text: "Hadapi saja dengan tegas, nggak perlu baper", score: "C" },
+            {
+              text: "Dengarkan dulu dengan sabar sampai mereka lega",
+              score: "E",
+            },
+            {
+              text: "Ajak mereka bicara secara logika dan berurutan",
+              score: "G",
+            },
+          ],
+        },
+        {
+          q: "Di sekolah dulu, kamu lebih suka pelajaran apa?",
+          options: [
+            { text: "Seni, sejarah, atau hal-hal berbau budaya", score: "A" },
+            { text: "Biologi atau ilmu tentang tubuh manusia", score: "B" },
+            { text: "Fisika, mesin, atau prakarya tangan", score: "F" },
+            { text: "Geografi atau pengolahan hasil bumi", score: "D" },
+            { text: "Bahasa atau cara berkomunikasi", score: "G" },
+          ],
+        },
+        {
+          q: "Apa kegiatan favoritmu di akhir pekan?",
+          options: [
+            { text: "Meditasi atau membaca buku ramalan/nasib", score: "A" },
+            { text: "Olahraga atau jaga kebersihan rumah", score: "B" },
+            { text: "Jalan-jalan ke gunung atau tempat liar", score: "C" },
+            { text: "Berkebun atau masak bahan makanan segar", score: "D" },
+            {
+              text: "Bermain dengan kucing, anjing, atau hewan lain",
+              score: "E",
+            },
+          ],
+        },
+        {
+          q: "Kalau kerja kelompok, kamu biasanya jadi bagian apa?",
+          options: [
+            { text: "Pemberi ide-ide kreatif dan arah tujuan", score: "A" },
+            {
+              text: "Ketua yang ambil keputusan cepat saat genting",
+              score: "B",
+            },
+            { text: "Anggota yang eksekusi pekerjaan di lapangan", score: "F" },
+            { text: "Pengelola biaya dan stok kebutuhan kelompok", score: "D" },
+            { text: "Pendengar yang baik agar tim tetap rukun", score: "E" },
+          ],
+        },
+        {
+          q: "Apa yang bikin kamu paling stres dalam pekerjaan?",
+          options: [
+            {
+              text: "Lingkungan yang berantakan dan nggak harmonis",
+              score: "A",
+            },
+            { text: "Kesalahan kecil yang berakibat fatal", score: "B" },
+            { text: "Harus duduk diam di kantor seharian", score: "C" },
+            { text: "Sistem yang lemot dan nggak produktif", score: "D" },
+            {
+              text: "Melihat orang lain sedih tapi nggak bisa bantu",
+              score: "E",
+            },
+          ],
+        },
+        {
+          q: "Seberapa penting teknologi buat kamu?",
+          options: [
+            {
+              text: "Penting, tapi intuisi manusia tetap nomor satu",
+              score: "A",
+            },
+            { text: "Sangat penting untuk akurasi data", score: "B" },
+            {
+              text: "Hanya alat bantu untuk menyelesaikan tugas fisik",
+              score: "F",
+            },
+            { text: "Sangat penting untuk memajukan hasil bumi", score: "D" },
+            { text: "Penting untuk sarana belajar yang menarik", score: "G" },
+          ],
+        },
+        {
+          q: "Gimana caramu melihat uang?",
+          options: [
+            {
+              text: "Energi yang akan datang kalau kita sudah harmoni",
+              score: "A",
+            },
+            { text: "Hasil dari kerja keras dan ilmu yang tinggi", score: "B" },
+            { text: "Alat untuk membiayai petualangan hidup", score: "C" },
+            { text: "Investasi untuk masa depan yang lebih baik", score: "D" },
+            { text: "Cara untuk membahagiakan orang terdekat", score: "E" },
+          ],
+        },
+        {
+          q: "Jenis film apa yang paling kamu suka?",
+          options: [
+            { text: "Film misteri, sejarah, atau fantasi", score: "A" },
+            { text: "Film drama medis atau dokumenter nyata", score: "B" },
+            { text: "Film aksi, petualangan, atau survival", score: "C" },
+            {
+              text: "Film tentang kesuksesan bisnis atau teknologi",
+              score: "D",
+            },
+            { text: "Film tentang persahabatan manusia dan hewan", score: "E" },
+          ],
+        },
+        {
+          q: "Kalau disuruh pindah negara, kamu pilih mana?",
+          options: [
+            { text: "Cina atau Jepang yang kental budayanya", score: "A" },
+            { text: "Singapura yang fasilitas kesehatannya hebat", score: "B" },
+            { text: "Afrika yang alam liarnya sangat luas", score: "C" },
+            { text: "Eropa yang sistem pertaniannya modern", score: "D" },
+            { text: "Luksemburg atau Swiss yang hidupnya teratur", score: "G" },
+          ],
+        },
+        {
+          q: "Apa benda yang wajib ada di tasmu?",
+          options: [
+            { text: "Batu keberuntungan atau buku catatan", score: "A" },
+            { text: "Hand sanitizer atau kotak P3K kecil", score: "B" },
+            { text: "Pisau lipat atau alat multifungsi", score: "F" },
+            { text: "Gawai (gadget) terbaru untuk pantau berita", score: "D" },
+            { text: "Snack/makanan kecil untuk berbagi", score: "E" },
+          ],
+        },
+        {
+          q: "Kamu lebih bangga dikenal sebagai orang yang...",
+          options: [
+            {
+              text: "Bijaksana dan punya jawaban buat semua masalah",
+              score: "A",
+            },
+            { text: "Pintar dan bisa menyelamatkan orang lain", score: "B" },
+            { text: "Berani dan nggak takut tantangan apapun", score: "C" },
+            { text: "Sukses membangun sesuatu dari nol", score: "D" },
+            { text: "Sabar dan sangat penyayang", score: "E" },
+          ],
+        },
+        {
+          q: "Kalau harus kerja malam, apa alasanmu?",
+          options: [
+            { text: "Mencari ketenangan buat berpikir dalam", score: "A" },
+            { text: "Ada pasien darurat yang butuh aku sekarang", score: "B" },
+            { text: "Menjaga keamanan atau mengawasi proyek", score: "C" },
+            { text: "Menunggu waktu panen atau pengiriman barang", score: "D" },
+            { text: "Mengajar atau belajar kelas internasional", score: "G" },
+          ],
+        },
+        {
+          q: "Apa rahasia sukses menurut versimu?",
+          options: [
+            { text: "Ikuti aliran nasib dan tetap positif", score: "A" },
+            { text: "Belajar setinggi-tingginya dan disiplin", score: "B" },
+            { text: "Jangan pernah mundur dari rasa takut", score: "C" },
+            { text: "Gunakan teknologi buat mempermudah kerja", score: "D" },
+            { text: "Tulus dalam setiap tindakan", score: "E" },
+          ],
+        },
+        {
+          q: "Terakhir, apa impian terbesarmu saat ini?",
+          options: [
+            { text: "Punya ketenangan batin dan hidup damai", score: "A" },
+            { text: "Bisa memberikan kesehatan bagi banyak orang", score: "B" },
+            { text: "Menjelajahi tempat-tempat ekstrem di dunia", score: "C" },
+            {
+              text: "Jadi pengusaha sukses yang bantu ekonomi desa",
+              score: "D",
+            },
+            { text: "Dikelilingi oleh cinta dan kebaikan", score: "E" },
+          ],
+        },
+      ];
+
+      const results = {
+        A: {
+          title: "Konsultan Feng Shui",
+          salary: "Rp10–30 Juta",
+          desc: "Intuisi tajammu adalah aset berharga. Kamu mampu menyelaraskan energi lingkungan dengan keberuntungan seseorang. Dunia butuh bimbingan bijakmu!",
+        },
+        B: {
+          title: "Dokter Kandungan",
+          salary: "Rp25–60 Juta",
+          desc: "Ketelitian dan rasa kemanusiaanmu sangat tinggi. Membantu kelahiran kehidupan baru adalah panggilan jiwa yang paling pas untuk karakter bajamu.",
+        },
+        C: {
+          title: "Pawang Harimau",
+          salary: "Rp6–15 Juta",
+          desc: "Keberanianmu di atas rata-rata! Kamu lebih cocok mengendalikan kekuatan alam liar daripada sekadar duduk di depan meja kantor.",
+        },
+        D: {
+          title: "Petani Milenial",
+          salary: "Rp5–20 Juta",
+          desc: "Kamu visioner yang melihat potensi di tanah. Dengan bantuan teknologi, kamu akan menjadi pahlawan pangan masa kini!",
+        },
+        E: {
+          title: "Psikolog Hewan",
+          salary: "Rp7–18 Juta",
+          desc: "Empati yang kamu miliki sangat dalam. Kamu bisa berkomunikasi dengan makhluk hidup yang tidak bicara, sebuah bakat yang sangat langka.",
+        },
+        F: {
+          title: "Operator Alat Berat",
+          salary: "Rp8–25 Juta",
+          desc: "Suka hasil kerja yang terlihat nyata? Mengendalikan mesin raksasa untuk pembangunan infrastruktur adalah keahlian teknismu.",
+        },
+        G: {
+          title: "Guru di Luksemburg",
+          salary: "Rp60–90 Juta",
+          desc: "Bakat mengajar dan keinginanmu untuk hidup teratur membawamu ke salah satu negara dengan standar hidup tertinggi. Selamat menikmati karir elit!",
+        },
+      };
+
+      let currentQuestion = 0;
+      let scores = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0, G: 0 };
+      const letters = ["A", "B", "C", "D", "E"];
+
+      function startQuiz() {
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const q = questions[currentQuestion];
+        document.getElementById("question-text").innerText = q.q;
+        document.getElementById("current-index").innerText =
+          currentQuestion + 1;
+        document.getElementById("progress-fill").style.width =
+          `${((currentQuestion + 1) / questions.length) * 100}%`;
+
+        const container = document.getElementById("options-container");
+        container.innerHTML = "";
+
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.className =
+            "option-btn p-5 rounded-2xl text-left flex items-center group font-bold text-sm md:text-base";
+          btn.innerHTML = `
+                    <div class="option-label">${letters[idx]}</div>
+                    <div class="flex-1">${opt.text}</div>
+                `;
+          btn.onclick = () => selectOption(opt.score);
+          container.appendChild(btn);
+        });
+      }
+
+      function selectOption(score) {
+        scores[score]++;
+        currentQuestion++;
+        if (currentQuestion < questions.length) {
+          showQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+
+        let winner = "A";
+        let max = -1;
+        for (let s in scores) {
+          if (scores[s] > max) {
+            max = scores[s];
+            winner = s;
+          }
+        }
+
+        const res = results[winner];
+        document.getElementById("result-title").innerText = res.title;
+        document.getElementById("result-salary").innerText = res.salary;
+        document.getElementById("result-desc").innerText = res.desc;
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

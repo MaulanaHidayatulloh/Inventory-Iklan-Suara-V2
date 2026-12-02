@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Life Path Number</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --peach: #ffccac;
+        --orange-main: #f08a5d;
+        --custard: #fff4e0;
+        --deep-rust: #4b3621;
+        --slate-warm: #6b5b4b;
+      }
+
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: var(--peach);
+        color: var(--deep-rust);
+        margin: 0;
+        overflow-x: hidden;
+        min-height: 100vh;
+      }
+
+      .serif {
+        font-family: "Playfair Display", serif;
+      }
+
+      /* Background Animasi Partikel Oranye/Peach */
+      #bg-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        background: radial-gradient(
+          circle at center,
+          var(--custard) 0%,
+          var(--peach) 100%
+        );
+      }
+
+      /* Ornamen Garis Kehidupan Minimalis */
+      .life-line {
+        position: absolute;
+        border: 1px solid rgba(240, 138, 93, 0.2);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .glass-container {
+        background: rgba(255, 244, 224, 0.85);
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(240, 138, 93, 0.2);
+        box-shadow: 0 25px 50px -12px rgba(107, 91, 75, 0.3);
+      }
+
+      .input-premium {
+        background: rgba(255, 255, 255, 0.7);
+        border: 1px solid rgba(240, 138, 93, 0.4);
+        color: var(--deep-rust);
+        transition: all 0.3s ease;
+      }
+
+      .input-premium:focus {
+        border-color: var(--orange-main);
+        background: rgba(255, 255, 255, 1);
+        outline: none;
+        box-shadow: 0 0 10px rgba(240, 138, 93, 0.2);
+      }
+
+      .btn-action {
+        background: var(--orange-main);
+        color: white;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+      }
+
+      .btn-action:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(240, 138, 93, 0.3);
+        filter: brightness(1.1);
+      }
+
+      .section-box {
+        background: rgba(240, 138, 93, 0.05);
+        border-left: 2px solid var(--orange-main);
+        padding: 1.25rem;
+        border-radius: 0 0.75rem 0.75rem 0;
+      }
+
+      .figure-box {
+        background: linear-gradient(
+          135deg,
+          rgba(240, 138, 93, 0.1) 0%,
+          rgba(240, 138, 93, 0.02) 100%
+        );
+        border: 1px solid rgba(240, 138, 93, 0.2);
+        padding: 1rem;
+        border-radius: 1rem;
+      }
+
+      .number-badge {
+        font-size: 5rem;
+        background: linear-gradient(
+          to bottom,
+          var(--orange-main),
+          var(--deep-rust)
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        line-height: 1;
+      }
+
+      @keyframes float {
+        0% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-15px);
+        }
+        100% {
+          transform: translateY(0px);
+        }
+      }
+
+      .floating {
+        animation: float 5s ease-in-out infinite;
+      }
+
+      select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23f08a5d'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        background-size: 1em;
+      }
+    </style>
+  </head>
+  <body class="p-4 md:p-8 flex justify-center items-center">
+    <!-- Canvas Background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Dekorasi Garis -->
+    <div
+      class="life-line"
+      style="width: 600px; height: 600px; top: -150px; left: -150px"
+    ></div>
+    <div
+      class="life-line"
+      style="width: 400px; height: 400px; bottom: -100px; right: -100px"
+    ></div>
+
+    <div
+      id="app-wrapper"
+      class="max-w-4xl w-full glass-container rounded-[2rem] p-6 md:p-12 relative z-10 transition-all duration-500"
+    >
+      <!-- Screen 1: Input -->
+      <div id="input-screen" class="space-y-8">
+        <div class="text-center space-y-4">
+          <div
+            class="inline-block px-3 py-1 border border-orange-400/30 rounded-full text-[10px] tracking-[0.3em] text-orange-600 uppercase font-medium"
+          >
+            Analisis Numerologi Personal
+          </div>
+          <h1 class="serif text-4xl md:text-5xl text-gray-800">
+            Life Path Number
+          </h1>
+          <p class="text-gray-600 max-w-lg mx-auto text-sm leading-relaxed">
+            Temukan karakter dan arah hidup Anda.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-6 max-w-lg mx-auto">
+          <div>
+            <label
+              class="text-[10px] uppercase tracking-widest text-orange-700 mb-1.5 block font-semibold"
+              >Nama Lengkap</label
+            >
+            <input
+              type="text"
+              id="name"
+              placeholder="Siapa nama Anda?"
+              class="w-full input-premium p-3.5 rounded-xl text-sm"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label
+                class="text-[10px] uppercase tracking-widest text-orange-700 mb-1.5 block font-semibold"
+                >Tanggal</label
+              >
+              <select
+                id="day"
+                class="w-full input-premium p-3.5 rounded-xl text-sm appearance-none cursor-pointer"
+              ></select>
+            </div>
+            <div>
+              <label
+                class="text-[10px] uppercase tracking-widest text-orange-700 mb-1.5 block font-semibold"
+                >Bulan</label
+              >
+              <select
+                id="month"
+                class="w-full input-premium p-3.5 rounded-xl text-sm appearance-none cursor-pointer"
+              >
+                <option value="1">Januari</option>
+                <option value="2">Februari</option>
+                <option value="3">Maret</option>
+                <option value="4">April</option>
+                <option value="5">Mei</option>
+                <option value="6">Juni</option>
+                <option value="7">Juli</option>
+                <option value="8">Agustus</option>
+                <option value="9">September</option>
+                <option value="10">Oktober</option>
+                <option value="11">November</option>
+                <option value="12">Desember</option>
+              </select>
+            </div>
+            <div>
+              <label
+                class="text-[10px] uppercase tracking-widest text-orange-700 mb-1.5 block font-semibold"
+                >Tahun</label
+              >
+              <input
+                type="number"
+                id="year"
+                placeholder="19XX"
+                class="w-full input-premium p-3.5 rounded-xl text-sm"
+              />
+            </div>
+          </div>
+
+          <button
+            onclick="calculate()"
+            class="btn-action w-full p-4 rounded-xl text-sm shadow-lg mt-2"
+          >
+            Analisis Sekarang
+          </button>
+        </div>
+      </div>
+
+      <!-- Screen 2: Result -->
+      <div id="result-screen" class="hidden space-y-8">
+        <div
+          class="flex flex-col md:flex-row items-center justify-between gap-6 border-b border-orange-200 pb-8"
+        >
+          <div class="text-center md:text-left">
+            <p
+              class="text-orange-600 text-[10px] uppercase tracking-[0.3em] font-bold mb-1"
+            >
+              Hasil Perhitungan Untuk
+            </p>
+            <h2 id="res-name" class="serif text-3xl text-gray-800">--</h2>
+            <h3
+              id="res-title"
+              class="text-lg text-orange-700 mt-1 font-light italic"
+            >
+              --
+            </h3>
+          </div>
+          <div class="text-center">
+            <div id="res-number" class="serif number-badge floating">0</div>
+            <p
+              class="text-[9px] tracking-[0.4em] uppercase text-orange-600 font-bold"
+            >
+              Life Path Number
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="section-box">
+            <h4
+              class="text-orange-800 text-[10px] uppercase tracking-widest font-bold mb-2"
+            >
+              Karakter Dasar
+            </h4>
+            <p
+              id="res-personality"
+              class="text-xs text-gray-700 leading-relaxed"
+            ></p>
+          </div>
+          <div class="section-box">
+            <h4
+              class="text-orange-800 text-[10px] uppercase tracking-widest font-bold mb-2"
+            >
+              Bakat & Potensi
+            </h4>
+            <p
+              id="res-talents"
+              class="text-xs text-gray-700 leading-relaxed"
+            ></p>
+          </div>
+          <div class="section-box">
+            <h4
+              class="text-orange-800 text-[10px] uppercase tracking-widest font-bold mb-2"
+            >
+              Tantangan Hidup
+            </h4>
+            <p
+              id="res-challenges"
+              class="text-xs text-gray-700 leading-relaxed"
+            ></p>
+          </div>
+          <div class="section-box">
+            <h4
+              class="text-orange-800 text-[10px] uppercase tracking-widest font-bold mb-2"
+            >
+              Karier Ideal
+            </h4>
+            <p
+              id="res-career"
+              class="text-xs text-gray-700 leading-relaxed"
+            ></p>
+          </div>
+
+          <!-- Figur Publik -->
+          <div class="md:col-span-2 figure-box">
+            <h4
+              class="text-orange-900 text-[10px] uppercase tracking-widest font-bold mb-3 flex items-center gap-2"
+            >
+              <span class="w-4 h-[1px] bg-orange-400"></span> Tokoh Ber-Life
+              Path Sama
+            </h4>
+            <p id="res-figures" class="text-sm text-gray-800 font-medium"></p>
+          </div>
+
+          <div
+            class="section-box md:col-span-2 bg-orange-50 border-l-orange-500"
+          >
+            <h4
+              class="text-orange-900 text-[10px] uppercase tracking-widest font-bold mb-2"
+            >
+              Prediksi Nasib di 2026
+            </h4>
+            <p
+              id="res-2026"
+              class="text-md text-orange-800 italic font-normal leading-relaxed"
+            ></p>
+          </div>
+        </div>
+
+        <div class="text-center pt-4">
+          <button
+            onclick="location.reload()"
+            class="text-orange-600 hover:text-orange-800 uppercase text-[9px] tracking-[0.3em] transition border-b border-transparent hover:border-orange-600"
+          >
+            ← Kembali ke Menu Utama
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // --- LOGIC PERHITUNGAN ---
+      const daySelect = document.getElementById("day");
+      for (let i = 1; i <= 31; i++) {
+        let opt = document.createElement("option");
+        opt.value = i;
+        opt.innerText = i;
+        daySelect.appendChild(opt);
+      }
+
+      const dataNumerologi = {
+        1: {
+          title: "Si Pemimpin Mandiri & Pelopor",
+          personality:
+            "Anda adalah individu yang memiliki dorongan kuat untuk menjadi nomor satu. Karakter dasar Anda adalah kemandirian, ambisi, dan keberanian. Anda cenderung tidak suka diatur dan lebih suka menciptakan jalan sendiri daripada mengikuti jejak orang lain.",
+          talents:
+            "Kepemimpinan alami, orisinalitas ide, daya juang tinggi, dan kemampuan untuk memulai proyek dari nol tanpa bantuan orang lain.",
+          challenges:
+            "Sifat sombong, ketidaksabaran terhadap orang yang lebih lambat, dan kecenderungan untuk menjadi egois atau mendominasi dalam hubungan.",
+          career:
+            "CEO, Wirausahawan, Manajer tingkat atas, Pilot, Inovator, atau Konsultan independen.",
+          figures: "Steve Jobs, Walt Disney, Tom Cruise, George Lucas.",
+          p2026:
+            "Tahun 2026 bagi angka 1 adalah tahun 'Tindakan Strategis'. Momentum karier akan melonjak drastis antara bulan Mei-Agustus. Anda akan dihadapkan pada tawaran kepemimpinan baru yang membutuhkan keberanian ekstra. Secara finansial, ini adalah tahun untuk investasi berisiko tinggi namun terukur.",
+        },
+        2: {
+          title: "Si Diplomat Harmonis & Empati",
+          personality:
+            "Anda adalah perekat dalam setiap kelompok. Lembut, penuh kasih, dan sangat intuitif. Anda memiliki kemampuan untuk melihat kedua sisi dari setiap argumen, menjadikan Anda penengah yang luar biasa.",
+          talents:
+            "Diplomasi, mendengarkan aktif, detail-oriented, dan kemampuan bekerja sama dalam tim untuk mencapai tujuan besar.",
+          challenges:
+            "Terlalu sensitif terhadap kritik, sulit berkata 'tidak', dan kecenderungan untuk mengorbankan diri sendiri demi kebahagiaan orang lain.",
+          career:
+            "Diplomat, Psikolog, Konselor, Perawat, Akuntan, atau Mediator bisnis.",
+          figures: "Barack Obama, Madonna, Jennifer Aniston, Tony Blair.",
+          p2026:
+            "Tahun 2026 adalah tahun 'Kemitraan Emas'. Anda tidak disarankan berjalan sendiri. Kesuksesan finansial datang melalui kolaborasi. Dalam hubungan, tahun ini membawa kedamaian dan kemungkinan komitmen jangka panjang (pernikahan) yang kuat di akhir tahun.",
+        },
+        3: {
+          title: "Si Kreatif Komunikatif",
+          personality:
+            "Anda adalah sinar matahari bagi lingkungan sekitar. Karakter Anda ceria, ekspresif, dan penuh imajinasi. Anda memiliki bakat alami untuk menghibur dan memberikan inspirasi bagi orang banyak.",
+          talents:
+            "Seni bicara, penulisan kreatif, akting, menyanyi, dan kemampuan untuk memotivasi orang melalui kata-kata.",
+          challenges:
+            "Kurangnya fokus, sering membuang energi pada banyak hal sekaligus, dan ketidakmampuan untuk menangani urusan praktis atau finansial secara serius.",
+          career:
+            "Public Relations, Artis, Penulis, Motivator, Pemasaran, atau Desainer Grafis.",
+          figures:
+            "Celine Dion, Salvador Dali, Christina Aguilera, Hillary Clinton.",
+          p2026:
+            "Tahun 2026 adalah panggung Anda. 'Ekspresi Diri' adalah kunci. Proyek kreatif yang Anda tunda akan meledak di pertengahan tahun. Namun, waspadai pengeluaran impulsif di bulan Oktober. Nasib baik datang dari relasi baru yang Anda bangun lewat acara sosial.",
+        },
+        4: {
+          title: "Si Pembangun Stabil & Disiplin",
+          personality:
+            "Praktis, jujur, dan sangat berdedikasi. Anda adalah tipe orang yang menghargai kerja keras dan struktur. Keandalan adalah nama tengah Anda; orang selalu bisa mengandalkan Anda dalam situasi sulit.",
+          talents:
+            "Manajemen sistem, organisasi, ketahanan fisik/mental, dan kemampuan untuk mewujudkan ide abstrak menjadi kenyataan fisik.",
+          challenges:
+            "Keras kepala, terlalu kaku dalam aturan, dan ketakutan berlebihan terhadap perubahan atau risiko.",
+          career:
+            "Arsitek, Insinyur, Analis Keuangan, Pengacara, Manajer Operasional, atau Ilmuwan.",
+          figures:
+            "Bill Gates, Oprah Winfrey, Arnold Schwarzenegger, Clint Eastwood.",
+          p2026:
+            "Tahun 2026 adalah tahun 'Panen Stabilitas'. Setelah bertahun-tahun menanam, Anda akan melihat pondasi keuangan Anda menguat. Ini tahun yang tepat untuk membeli properti atau aset jangka panjang. Waspadai kesehatan punggung dan stres karena beban kerja yang meningkat.",
+        },
+        5: {
+          title: "Si Petualang Bebas & Dinamis",
+          personality:
+            "Anda adalah pencari kebebasan sejati. Tidak suka terkekang oleh aturan yang membosankan dan selalu haus akan variasi serta pengalaman baru di berbagai belahan dunia.",
+          talents:
+            "Adaptasi cepat, kecakapan bahasa, komunikasi persuasif, dan keberanian untuk mengubah haluan hidup dalam sekejap.",
+          challenges:
+            "Kurang komitmen, kegelisahan batin, dan kecenderungan untuk terjerumus dalam kesenangan sesaat yang merugikan kesehatan.",
+          career:
+            "Jurnalis, Travel Blogger, Pramugari, Salesman, Event Organizer, atau Pelaku Industri Hiburan.",
+          figures:
+            "Abraham Lincoln, Vincent van Gogh, Angelina Jolie, Steven Spielberg.",
+          p2026:
+            "Tahun 2026 adalah tahun 'Ekspansi Luar Biasa'. Anda akan banyak bepergian atau berpindah tempat tinggal/kantor. Nasib membawa Anda pada peluang internasional. Secara finansial, uang datang dengan cepat namun juga keluar dengan cepat—kendalikan pengeluaran untuk hiburan.",
+        },
+        6: {
+          title: "Si Pengasuh Bertanggung Jawab",
+          personality:
+            "Karakter Anda dipenuhi dengan rasa cinta dan kewajiban. Anda adalah pelindung bagi keluarga dan teman-teman. Keindahan, harmoni, dan kenyamanan rumah adalah prioritas utama Anda.",
+          talents:
+            "Penyembuhan, pengajaran, desain interior, pengasuhan emosional, dan kemampuan untuk menyatukan keluarga yang tercerai-berai.",
+          challenges:
+            "Sifat ikut campur urusan orang lain (meski niatnya baik), perfeksionisme ekstrem, dan sering merasa bersalah tanpa alasan.",
+          career:
+            "Dokter, Guru, Desainer, Seniman, Pemilik Restoran, atau Human Resources (HR).",
+          figures:
+            "Albert Einstein, John Lennon, Robert De Niro, Michael Jackson.",
+          p2026:
+            "Tahun 2026 adalah tahun 'Harmoni Domestik'. Fokus Anda akan terserap sepenuhnya pada urusan rumah tangga atau renovasi besar. Dalam aspek nasib, Anda mungkin akan mendapatkan warisan atau dukungan finansial dari keluarga. Keberuntungan datang saat Anda melayani orang lain.",
+        },
+        7: {
+          title: "Si Pencari Kebenaran & Spiritual",
+          personality:
+            "Anda adalah pemikir dalam. Anda memiliki rasa ingin tahu yang besar terhadap misteri kehidupan, sains, atau spiritualitas. Anda lebih suka menyendiri untuk merenung daripada berada di keramaian.",
+          talents:
+            "Analisis logis, intuisi spiritual, penelitian mendalam, dan kemampuan untuk memahami konsep-konsep rumit yang tidak dipahami orang lain.",
+          challenges:
+            "Sifat antisosial, terlalu curiga pada orang lain, dan kecenderungan untuk hidup dalam dunia pikiran sendiri sehingga mengabaikan realitas.",
+          career:
+            "Ilmuwan, Detektif, Analis IT, Teolog, Astronom, atau Penulis buku filosofi.",
+          figures: "Elon Musk, Stephen Hawking, Julia Roberts, Marilyn Monroe.",
+          p2026:
+            "Tahun 2026 adalah tahun 'Pencerahan'. Anda akan menemukan 'guru' atau metode baru yang mengubah cara pandang hidup Anda. Nasib baik tidak datang dalam bentuk uang tunai langsung, melainkan ide atau paten yang akan bernilai tinggi di masa depan. Luangkan waktu untuk meditasi.",
+        },
+        8: {
+          title: "Si Eksekutif & Manifestor Kekuasaan",
+          personality:
+            "Anda lahir untuk mengelola dunia material. Fokus Anda adalah pada otoritas, efisiensi, dan pencapaian finansial. Anda memiliki ambisi besar untuk meninggalkan warisan yang nyata secara fisik.",
+          talents:
+            "Kepemimpinan bisnis, manajemen uang, penilaian karakter orang yang akurat, dan kemampuan untuk bangkit dari kegagalan total.",
+          challenges:
+            "Sifat materialistis yang berlebihan, penyalahgunaan kekuasaan, dan pengabaian terhadap aspek emosional atau spiritual hidup.",
+          career:
+            "Banker, Pengusaha Properti, Pengacara Korporat, Direktur Keuangan, atau Politisi.",
+          figures:
+            "Nelson Mandela, Neil Armstrong, Martha Stewart, Pablo Picasso.",
+          p2026:
+            "Tahun 2026 adalah tahun 'Otoritas & Kekuasaan'. Ini adalah tahun puncak bagi karier Anda. Promosi besar atau ekspansi bisnis skala besar akan terjadi. Secara nasib, 2026 adalah tahun 'Karma'—apa yang Anda tabur di masa lalu akan kembali berkali-kali lipat baiknya tahun ini.",
+        },
+        9: {
+          title: "Si Humanis Universal",
+          personality:
+            "Anda adalah jiwa tua yang penuh kebijaksanaan. Anda memiliki kasih sayang global yang melampaui batas negara atau ras. Anda merasa paling hidup saat berkontribusi untuk kebaikan umat manusia.",
+          talents:
+            "Seni tanpa batas, pengajaran inspiratif, filantropi, dan kemampuan untuk melihat gambaran besar dalam setiap masalah dunia.",
+          challenges:
+            "Kekecewaan mendalam terhadap realitas dunia yang kejam, sulit melepaskan masa lalu, dan kecenderungan untuk menjadi martir.",
+          career:
+            "Aktivis Sosial, Seniman, Pemimpin Spiritual, Fotografer Dokumenter, atau Pekerja di organisasi dunia (LSM).",
+          figures: "Mahatma Gandhi, Bob Marley, Mother Teresa, Morgan Freeman.",
+          p2026:
+            "Tahun 2026 adalah tahun 'Transisi Agung'. Anda akan menyelesaikan siklus 9 tahunan hidup Anda. Banyak hal yang akan berakhir untuk memberikan ruang bagi yang baru. Nasib membawa Anda pada pengakuan publik atas dedikasi Anda selama ini. Fokuslah pada penyembuhan batin.",
+        },
+        11: {
+          title: "Si Master Intuisi & Inspirator",
+          personality:
+            "Angka master ini memberikan Anda sensitivitas luar biasa. Anda sering merasa memiliki misi khusus di dunia. Anda bertindak sebagai jembatan antara dunia ide dan realitas.",
+          talents:
+            "Visi futuristik, intuisi tajam (psikis), kemampuan persuasi massa, dan bakat untuk menginspirasi orang lain untuk berubah.",
+          challenges:
+            "Kecemasan ekstrem, merasa tidak cocok dengan dunia normal, dan beban mental karena ekspektasi diri yang terlalu tinggi.",
+          career:
+            "Motivator, Inovator Teknologi, Konselor Spiritual, atau Pemimpin Gerakan Massa.",
+          figures: "Barack Obama, Tony Robbins, Prince Charles.",
+          p2026:
+            "Tahun 2026 adalah tahun 'Manifestasi Visi'. Apa yang sebelumnya hanya ada di kepala Anda akan mulai diakui dunia. Nasib membawa Anda pada pertemuan dengan orang-orang berpengaruh yang akan mendukung ide gila Anda menjadi nyata.",
+        },
+        22: {
+          title: "Si Master Builder (Pembangun Agung)",
+          personality:
+            "Anda memiliki potensi untuk mewujudkan perubahan skala global. Anda menggabungkan idealisme angka 11 dengan kepraktisan angka 4. Tidak ada tugas yang terlalu besar bagi Anda.",
+          talents:
+            "Perencanaan strategis makro, kepemimpinan organisasi besar, dan kemampuan untuk melihat potensi keuntungan dalam setiap krisis.",
+          challenges:
+            "Ketakutan akan kegagalan besar yang bisa menghancurkan reputasi, dan kecenderungan untuk menjadi gila kerja total.",
+          career:
+            "Tokoh Dunia, Arsitek Sistem Pemerintahan, Inovator Global, atau Pemimpin Industri Raksasa.",
+          figures: "Bill Gates, Paul McCartney, Frank Sinatra.",
+          p2026:
+            "Tahun 2026 adalah tahun 'Legacy'. Anda akan memulai proyek yang akan bertahan hingga 10-20 tahun ke depan. Nasib finansial sangat kuat, namun Anda harus berhati-hati dalam memilih mitra kepercayaan agar tidak terjadi sengketa hukum.",
+        },
+      };
+
+      function reduce(n) {
+        if (n === 11 || n === 22) return n;
+        while (n > 9) {
+          n = n
+            .toString()
+            .split("")
+            .reduce((a, b) => parseInt(a) + parseInt(b), 0);
+          if (n === 11 || n === 22) return n;
+        }
+        return n;
+      }
+
+      function calculate() {
+        const name = document.getElementById("name").value;
+        const d = parseInt(document.getElementById("day").value);
+        const m = parseInt(document.getElementById("month").value);
+        const y = parseInt(document.getElementById("year").value);
+
+        if (!y || y < 1900 || y > 2100) {
+          alert("Mohon masukkan tahun yang valid.");
+          return;
+        }
+
+        const redD = reduce(d);
+        const redM = reduce(m);
+        const yearDigitsSum = y
+          .toString()
+          .split("")
+          .reduce((a, b) => parseInt(a) + parseInt(b), 0);
+        const redY = reduce(yearDigitsSum);
+
+        let total = redD + redM + redY;
+        let final = reduce(total);
+
+        const data = dataNumerologi[final] || dataNumerologi[reduce(final)];
+
+        document.getElementById("input-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+
+        document.getElementById("res-name").innerText = name || "Sobat Cosmic";
+        document.getElementById("res-number").innerText = final;
+        document.getElementById("res-title").innerText = data.title;
+        document.getElementById("res-personality").innerText = data.personality;
+        document.getElementById("res-talents").innerText = data.talents;
+        document.getElementById("res-challenges").innerText = data.challenges;
+        document.getElementById("res-career").innerText = data.career;
+        document.getElementById("res-figures").innerText = data.figures;
+        document.getElementById("res-2026").innerText = data.p2026;
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // --- BACKGROUND ANIMATION ---
+      const canvas = document.getElementById("bg-canvas");
+      const ctx = canvas.getContext("2d");
+      let particles = [];
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      class Particle {
+        constructor() {
+          this.reset();
+        }
+        reset() {
+          this.x = Math.random() * canvas.width;
+          this.y = Math.random() * canvas.height;
+          this.size = Math.random() * 15 + 8;
+          this.text = Math.floor(Math.random() * 9) + 1;
+          this.speedY = Math.random() * 0.3 + 0.1;
+          this.opacity = Math.random() * 0.3;
+        }
+        update() {
+          this.y -= this.speedY;
+          if (this.y < -20) this.reset();
+        }
+        draw() {
+          ctx.fillStyle = `rgba(240, 138, 93, ${this.opacity})`;
+          ctx.font = `${this.size}px sans-serif`;
+          ctx.fillText(this.text, this.x, this.y);
+        }
+      }
+
+      function initParticles() {
+        particles = [];
+        for (let i = 0; i < 35; i++) particles.push(new Particle());
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach((p) => {
+          p.update();
+          p.draw();
+        });
+        requestAnimationFrame(animate);
+      }
+
+      window.addEventListener("resize", resize);
+      resize();
+      initParticles();
+      animate();
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

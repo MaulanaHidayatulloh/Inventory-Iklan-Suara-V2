@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>
+      Kuis: Seberapa Kenal Kamu dengan Karakter Kim Seon-ho & Go Youn-jung?
+    </title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap");
+
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background: linear-gradient(135deg, #fdf2f8 0%, #eff6ff 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+        padding: 12px;
+      }
+
+      .quiz-card {
+        background: rgba(255, 255, 255, 0.98);
+        border-radius: 20px;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+        width: 100%;
+        max-width: 480px; /* Lebar maksimal untuk kenyamanan di mobile & tablet */
+        margin: auto;
+      }
+
+      /* Tombol jawaban dioptimalkan untuk sentuhan jari */
+      .option-btn {
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 2px solid #f1f5f9;
+        min-height: 56px; /* Tinggi minimum agar mudah ditekan */
+        display: flex;
+        align-items: center;
+        padding: 12px 16px;
+      }
+
+      .option-btn:active {
+        transform: scale(0.98);
+      }
+
+      .option-btn:hover {
+        border-color: #f472b6;
+        background-color: #fdf2f8;
+      }
+
+      .option-btn.correct {
+        background-color: #f0fdf4;
+        border-color: #22c55e;
+        color: #166534;
+      }
+
+      .option-btn.wrong {
+        background-color: #fef2f2;
+        border-color: #ef4444;
+        color: #991b1b;
+      }
+
+      .progress-bar {
+        transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      .poster-container {
+        width: 100%;
+        background-color: #f8fafc;
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 20px;
+        border: 1px solid #e2e8f0;
+      }
+
+      .poster-img {
+        width: 100%;
+        height: auto;
+        max-height: 240px;
+        object-fit: contain;
+        display: block;
+      }
+
+      /* Mencegah scroll horizontal dan teks yang terlalu besar di layar kecil */
+      @media (max-width: 380px) {
+        h1 {
+          font-size: 1.25rem !important;
+        }
+        h2 {
+          font-size: 1.1rem !important;
+        }
+        .quiz-card {
+          padding: 16px !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="quiz-container" class="quiz-card p-5 md:p-8">
+      <!-- Start Screen -->
+      <div id="start-screen" class="text-center">
+        <div class="poster-container">
+          <img
+            src="https://media.suara.com/pictures/653x366/2026/01/04/40413-can-this-love-be-translated-xcom.jpg"
+            alt="Poster Drama Can This Love be Translated"
+            class="poster-img"
+            onerror="this.parentElement.style.display = 'none'"
+          />
+        </div>
+
+        <h1 class="text-xl md:text-2xl font-bold text-slate-800 mb-3 px-2">
+          Seberapa Kenal Kamu dengan Karakter Kim Seon-ho & Go Youn-jung?
+        </h1>
+        <p
+          class="text-slate-500 mb-8 text-sm md:text-base leading-relaxed px-2"
+        >
+          Uji pengetahuanmu tentang drama terbaru "Can This Love be
+          Translated?"!
+        </p>
+
+        <button
+          onclick="startQuiz()"
+          class="w-full bg-gradient-to-r from-pink-500 to-blue-500 text-white font-bold py-4 px-8 rounded-xl shadow-lg active:opacity-90"
+        >
+          Mulai Kuis
+        </button>
+      </div>
+
+      <!-- Quiz Screen -->
+      <div id="quiz-screen" class="hidden">
+        <div class="flex justify-between items-center mb-4">
+          <div class="flex flex-col">
+            <span
+              class="text-pink-500 font-bold text-[10px] uppercase tracking-widest"
+              >Kuis Drama</span
+            >
+            <h3
+              id="question-number"
+              class="text-slate-800 font-extrabold text-base"
+            >
+              Pertanyaan 1/7
+            </h3>
+          </div>
+          <span
+            id="score-display"
+            class="bg-blue-50 text-blue-600 px-3 py-1 rounded-full text-xs font-bold border border-blue-100"
+            >Skor: 0</span
+          >
+        </div>
+
+        <div class="w-full bg-slate-100 rounded-full h-1.5 mb-6">
+          <div
+            id="progress"
+            class="bg-gradient-to-r from-pink-400 to-blue-400 h-1.5 rounded-full progress-bar"
+            style="width: 14%"
+          ></div>
+        </div>
+
+        <h2
+          id="question-text"
+          class="text-base md:text-lg font-semibold text-slate-800 mb-6 leading-snug"
+        >
+          Memuat pertanyaan...
+        </h2>
+
+        <div id="options-container" class="grid grid-cols-1 gap-2.5">
+          <!-- Options injected here -->
+        </div>
+
+        <div id="feedback" class="mt-5 p-4 rounded-xl border hidden">
+          <p
+            id="feedback-text"
+            class="text-xs md:text-sm font-medium leading-relaxed"
+          ></p>
+        </div>
+
+        <button
+          id="next-btn"
+          onclick="nextQuestion()"
+          class="mt-6 w-full bg-slate-800 text-white font-bold py-4 px-6 rounded-xl hidden shadow-md active:bg-slate-700"
+        >
+          Lanjutkan
+        </button>
+      </div>
+
+      <!-- Result Screen -->
+      <div id="result-screen" class="hidden text-center py-2">
+        <h2 class="text-2xl font-black text-slate-800 mb-6">Kuis Selesai!</h2>
+
+        <div class="relative inline-block mb-6">
+          <svg class="w-28 h-28 transform -rotate-90">
+            <circle
+              cx="56"
+              cy="56"
+              r="50"
+              stroke="currentColor"
+              stroke-width="8"
+              fill="transparent"
+              class="text-slate-100"
+            />
+            <circle
+              cx="56"
+              cy="56"
+              r="50"
+              stroke="currentColor"
+              stroke-width="8"
+              fill="transparent"
+              stroke-dasharray="314.16"
+              id="score-circle-fill"
+              class="text-pink-500"
+              style="
+                stroke-dashoffset: 314.16;
+                transition: stroke-dashoffset 1s ease-out;
+              "
+            />
+          </svg>
+          <div class="absolute inset-0 flex items-center justify-center">
+            <span
+              id="final-score-text"
+              class="text-2xl font-bold text-slate-800"
+              >0</span
+            >
+          </div>
+        </div>
+
+        <p
+          id="result-message"
+          class="text-slate-600 mb-8 px-2 text-sm md:text-base font-medium leading-relaxed"
+        ></p>
+
+        <button
+          onclick="location.reload()"
+          class="w-full bg-gradient-to-r from-pink-500 to-blue-500 text-white font-bold py-4 px-8 rounded-xl shadow-lg active:opacity-90"
+        >
+          Main Lagi
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const quizData = [
+        {
+          question:
+            "Apa profesi karakter Joo Ho-jin yang diperankan oleh Kim Seon-ho dalam drama ini?",
+          options: [
+            "Agen Rahasia",
+            "Penerjemah Multibahasa",
+            "Manajer Artis",
+            "Fotografer",
+          ],
+          correct: 1,
+          explanation:
+            "Joo Ho-jin adalah seorang penerjemah jenius yang menguasai banyak bahasa.",
+        },
+        {
+          question:
+            "Apa profesi karakter Cha Mu-hee yang diperankan oleh Go Youn-jung?",
+          options: [
+            "Model Brand Mewah",
+            "Aktris Papan Atas (Top Star)",
+            "Penulis Naskah",
+            "Sutradara",
+          ],
+          correct: 1,
+          explanation:
+            "Cha Mu-hee digambarkan sebagai selebriti populer atau Top Star.",
+        },
+        {
+          question:
+            "Drama apa yang sebelumnya melambungkan nama Kim Seon-ho melalui peran ikonik sebagai 'Good Boy'?",
+          options: [
+            "Hometown Cha-Cha-Cha",
+            "Start-Up",
+            "Welcome to Waikiki 2",
+            "Strongest Deliveryman",
+          ],
+          correct: 1,
+          explanation:
+            "Peran Han Ji-pyeong di drama Start-Up memberinya julukan 'Good Boy'.",
+        },
+        {
+          question:
+            "Siapa nama 'kepribadian lain' yang muncul akibat manifestasi trauma Cha Mu-hee?",
+          options: ["Nak-su", "Jang Hui-soo", "Do Ra-mi", "Bu-yeon"],
+          correct: 2,
+          explanation:
+            "Do Ra-mi adalah identitas yang muncul berkaitan dengan trauma masa lalu Cha Mu-hee.",
+        },
+        {
+          question:
+            "Siapakah sebenarnya sosok asli di balik figur 'Do Ra-mi' dalam trauma Cha Mu-hee?",
+          options: [
+            "Sahabat Kecilnya",
+            "Sang Ibu",
+            "Saudara Kembarnya",
+            "Musuh Bebuyutannya",
+          ],
+          correct: 1,
+          explanation:
+            "Sosok Do Ra-mi merupakan manifestasi dari ingatan atau figur ibunya.",
+        },
+        {
+          question:
+            "Di negara mana sajakah lokasi syuting drama 'Can This Love be Translated?' ini dilakukan?",
+          options: [
+            "Korea, Jepang, Kanada, Italia",
+            "Korea, Prancis, Amerika, Inggris",
+            "Korea, Swiss, Jerman, Belanda",
+            "Korea, Thailand, Jepang, Australia",
+          ],
+          correct: 0,
+          explanation:
+            "Drama ini melakukan syuting internasional di Jepang, Kanada, dan Italia selain Korea Selatan.",
+        },
+        {
+          question:
+            "Apa konflik utama yang menyatukan Joo Ho-jin dan Cha Mu-hee dalam drama ini?",
+          options: [
+            "Kasus kriminal misterius",
+            "Kesalahpahaman bahasa cinta",
+            "Persaingan posisi agensi",
+            "Perjodohan keluarga",
+          ],
+          correct: 1,
+          explanation:
+            "Cerita berfokus pada bagaimana mereka salah mengartikan 'bahasa cinta' masing-masing.",
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+      let answered = false;
+
+      function startQuiz() {
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const question = quizData[currentQuestion];
+        document.getElementById("question-number").innerText =
+          `Pertanyaan ${currentQuestion + 1}/${quizData.length}`;
+        document.getElementById("question-text").innerText = question.question;
+        document.getElementById("progress").style.width =
+          `${((currentQuestion + 1) / quizData.length) * 100}%`;
+
+        const optionsContainer = document.getElementById("options-container");
+        optionsContainer.innerHTML = "";
+
+        question.options.forEach((option, index) => {
+          const button = document.createElement("button");
+          button.className =
+            "option-btn w-full text-left rounded-xl font-semibold text-slate-700 bg-white shadow-sm text-sm";
+          button.innerText = `${String.fromCharCode(65 + index)}. ${option}`;
+          button.onclick = () => checkAnswer(index);
+          optionsContainer.appendChild(button);
+        });
+
+        document.getElementById("feedback").classList.add("hidden");
+        document.getElementById("next-btn").classList.add("hidden");
+        answered = false;
+      }
+
+      function checkAnswer(selectedIndex) {
+        if (answered) return;
+        answered = true;
+
+        const question = quizData[currentQuestion];
+        const options = document.querySelectorAll(".option-btn");
+        const feedback = document.getElementById("feedback");
+        const feedbackText = document.getElementById("feedback-text");
+        const scoreDisplay = document.getElementById("score-display");
+
+        if (selectedIndex === question.correct) {
+          options[selectedIndex].classList.add("correct");
+          score += 10;
+          feedback.className =
+            "mt-5 p-4 rounded-xl bg-green-50 text-green-800 border-green-100";
+          feedbackText.innerHTML = "✨ <b>Benar!</b> " + question.explanation;
+        } else {
+          options[selectedIndex].classList.add("wrong");
+          options[question.correct].classList.add("correct");
+          feedback.className =
+            "mt-5 p-4 rounded-xl bg-red-50 text-red-800 border-red-100";
+          feedbackText.innerHTML = "😔 <b>Oops!</b> " + question.explanation;
+        }
+
+        scoreDisplay.innerText = `Skor: ${score}`;
+        feedback.classList.remove("hidden");
+        document.getElementById("next-btn").classList.remove("hidden");
+
+        if (currentQuestion === quizData.length - 1) {
+          document.getElementById("next-btn").innerText = "Lihat Hasil";
+        }
+      }
+
+      function nextQuestion() {
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+          showQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+
+        const totalMaxScore = quizData.length * 10;
+        const actualScore = Math.round((score / totalMaxScore) * 100);
+
+        document.getElementById("final-score-text").innerText = actualScore;
+
+        const circle = document.getElementById("score-circle-fill");
+        const circumference = 314.16; // 2 * pi * 50
+        const offset = circumference - (actualScore / 100) * circumference;
+        setTimeout(() => {
+          circle.style.strokeDashoffset = offset;
+        }, 100);
+
+        let message = "";
+        if (actualScore === 100)
+          message =
+            "Luar biasa! Kamu fans garis keras Seon-ho & Youn-jung! Pengetahuanmu sempurna! 🌟";
+        else if (actualScore >= 70)
+          message =
+            "Keren! Kamu sudah sangat mengenal karakter mereka di drama ini. 👏";
+        else if (actualScore >= 40)
+          message =
+            "Lumayan! Sepertinya kamu perlu menonton trailernya lagi. 📺";
+        else
+          message =
+            "Wah, ayo cari tahu lebih banyak soal drama mereka sebelum tayang! 🧐";
+
+        document.getElementById("result-message").innerText = message;
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Polling Strategi Mudik 2026 Agar THR Aman</title>
+    <!-- Memuat Font Nunito dari Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        /* Palette Warna: Tetap menggunakan kontras tinggi tapi lebih lembut di mata */
+        --retro-bg: #fdf6e3;
+        --retro-dark: #2d3436;
+        --retro-accent: #ff7675;
+        --retro-teal: #81ecec;
+        --retro-yellow: #fdcb6e;
+        --border-width: 3px;
+        --hard-shadow: 6px 6px 0px var(--retro-dark);
+        /* Font Variable */
+        --font-main: "Nunito", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background-color: var(--retro-bg);
+        background-image: radial-gradient(
+          var(--retro-dark) 0.5px,
+          transparent 0.5px
+        );
+        background-size: 24px 24px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 20px;
+        font-family: var(--font-main);
+      }
+
+      .poll-container {
+        background: #fff;
+        width: 100%;
+        max-width: 500px;
+        border: var(--border-width) solid var(--retro-dark);
+        box-shadow: var(--hard-shadow);
+        padding: 35px 25px;
+        position: relative;
+        border-radius: 12px; /* Sedikit lengkungan agar serasi dengan font Nunito */
+      }
+
+      .poll-header {
+        text-align: center;
+        border-bottom: var(--border-width) solid var(--retro-dark);
+        margin-bottom: 25px;
+        padding-bottom: 20px;
+      }
+
+      .poll-tag {
+        display: inline-block;
+        background: var(--retro-yellow);
+        color: var(--retro-dark);
+        font-weight: 900;
+        font-size: 13px;
+        padding: 6px 16px;
+        border: 2px solid var(--retro-dark);
+        margin-bottom: 15px;
+        transform: rotate(-2deg);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-radius: 6px;
+      }
+
+      .poll-title {
+        font-size: 1.8rem;
+        color: var(--retro-dark);
+        font-weight: 800;
+        line-height: 1.2;
+        margin-bottom: 12px;
+        letter-spacing: -0.02em;
+      }
+
+      .poll-question {
+        font-weight: 600;
+        font-size: 0.95rem;
+        color: var(--retro-dark);
+        background: var(--retro-teal);
+        padding: 6px 12px;
+        border: 2px solid var(--retro-dark);
+        display: inline-block;
+        border-radius: 4px;
+      }
+
+      .poll-options {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        margin-bottom: 25px;
+      }
+
+      .option-btn {
+        appearance: none;
+        background: #fff;
+        border: var(--border-width) solid var(--retro-dark);
+        padding: 16px;
+        border-radius: 10px;
+        text-align: left;
+        font-family: var(--font-main);
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--retro-dark);
+        cursor: pointer;
+        transition: all 0.15s ease;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        box-shadow: 4px 4px 0px var(--retro-dark);
+      }
+
+      .option-btn:hover:not(:disabled) {
+        transform: translate(-2px, -2px);
+        box-shadow: 6px 6px 0px var(--retro-dark);
+        background: var(--retro-yellow);
+      }
+
+      .option-btn:active:not(:disabled) {
+        transform: translate(2px, 2px);
+        box-shadow: 0px 0px 0px var(--retro-dark);
+      }
+
+      .option-btn.voted {
+        pointer-events: none;
+        background: #fff;
+      }
+
+      .progress-bar {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        background: var(--retro-accent);
+        z-index: 0;
+        border-right: 2px solid var(--retro-dark);
+        transition: width 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+
+      .option-text {
+        position: relative;
+        z-index: 1;
+        flex: 1;
+      }
+
+      .option-percent {
+        position: relative;
+        z-index: 1;
+        font-weight: 900;
+        font-size: 1.1rem;
+        background: var(--retro-dark);
+        color: #fff;
+        padding: 2px 8px;
+        margin-left: 10px;
+        display: none;
+        border-radius: 4px;
+      }
+
+      .voted .option-percent {
+        display: block;
+      }
+
+      .poll-footer {
+        text-align: center;
+        font-weight: 800;
+        font-size: 0.85rem;
+        color: var(--retro-dark);
+        background: var(--retro-yellow);
+        padding: 12px;
+        border: var(--border-width) solid var(--retro-dark);
+        text-transform: uppercase;
+        border-radius: 8px;
+        margin-bottom: 15px;
+      }
+
+      .share-container {
+        text-align: center;
+      }
+
+      .share-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: #25d366; /* WhatsApp Green */
+        color: white;
+        border: var(--border-width) solid var(--retro-dark);
+        padding: 12px 24px;
+        border-radius: 10px;
+        font-weight: 800;
+        font-size: 0.9rem;
+        text-decoration: none;
+        box-shadow: 4px 4px 0px var(--retro-dark);
+        transition: all 0.15s ease;
+        cursor: pointer;
+        width: 100%;
+      }
+
+      .share-btn:hover {
+        transform: translate(-2px, -2px);
+        box-shadow: 6px 6px 0px var(--retro-dark);
+        filter: brightness(1.1);
+      }
+
+      .share-btn:active {
+        transform: translate(2px, 2px);
+        box-shadow: 0px 0px 0px var(--retro-dark);
+      }
+
+      #message-box {
+        display: none;
+        margin-top: 15px;
+        padding: 12px;
+        border: 2px solid var(--retro-dark);
+        background: var(--retro-accent);
+        color: #fff;
+        text-align: center;
+        font-weight: 700;
+        border-radius: 8px;
+        box-shadow: 4px 4px 0px var(--retro-dark);
+        margin-bottom: 15px;
+      }
+
+      @media (max-width: 480px) {
+        .poll-container {
+          padding: 20px 15px;
+        }
+        .poll-title {
+          font-size: 1.4rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="poll-container">
+      <div class="poll-header">
+        <span class="poll-tag">Polling</span>
+        <h1 class="poll-title">Strategi Mudik 2026 Biar THR Tidak Amblas!</h1>
+        <p class="poll-question">
+          Ekonomi lagi seru, apa rencana kamu agar tetap bisa pulang kampung
+          lebaran tahun ini?
+        </p>
+      </div>
+
+      <div id="poll-options" class="poll-options">
+        <!-- Content via JS -->
+      </div>
+
+      <div id="message-box"></div>
+
+      <div class="poll-footer">
+        Total Partisipasi: <span id="total-votes">0</span> Suara
+      </div>
+
+      <div class="share-container">
+        <a id="wa-share" class="share-btn" href="#" target="_blank">
+          Bagikan ke WhatsApp
+        </a>
+      </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <script>
+      const firebaseConfig = {
+        apiKey: "AIzaSyAzP34Z3cZ1_9DmtPi65I5wq7ZY7sSL2Dk",
+        authDomain: "chat-38361.firebaseapp.com",
+        databaseURL: "https://chat-38361.firebaseio.com",
+        projectId: "chat-38361",
+      };
+
+      firebase.initializeApp(firebaseConfig);
+      const database = firebase.database();
+
+      const POLL_ID = "strategi_mudik_2026";
+
+      // const pollData = [
+      //     { id: 1, text: "Ikut Program Mudik Gratis", votes: 342 },
+      //     { id: 2, text: "Pakai Bus/Kereta (Turun Kasta dari Pesawat)", votes: 215 },
+      //     { id: 3, text: "Skip Jajan/Tidur di Rumah Saudara", votes: 128 },
+      //     { id: 4, text: "No Angpao & Oleh-Oleh", votes: 289 },
+      //     { id: 5, text: "Mudik Singkat (Sehari Cukup)", votes: 94 },
+      //     { id: 6, text: "Patungan Bensin/Nebeng Teman", votes: 172 }
+      // ];
+
+      const pollData = [
+        { id: "1", text: "Ikut Program Mudik Gratis", votes: 0 },
+        {
+          id: "2",
+          text: "Pakai Bus/Kereta (Turun Kasta dari Pesawat)",
+          votes: 0,
+        },
+        { id: "3", text: "Skip Jajan/Tidur di Rumah Saudara", votes: 0 },
+        { id: "4", text: "No Angpao & Oleh-Oleh", votes: 0 },
+        { id: "5", text: "Mudik Singkat (Sehari Cukup)", votes: 0 },
+        { id: "6", text: "Patungan Bensin/Nebeng Teman", votes: 0 },
+      ];
+
+      const STORAGE_KEY = "mudik_poll_nunito_voted";
+      const optionsContainer = document.getElementById("poll-options");
+      const totalVotesElem = document.getElementById("total-votes");
+      const messageBox = document.getElementById("message-box");
+      const waShareBtn = document.getElementById("wa-share");
+
+      function checkVoteStatus() {
+        return localStorage.getItem(STORAGE_KEY) === new Date().toDateString();
+      }
+
+      function updateShareLink() {
+        const currentUrl = window.location.href;
+        const targetUrl = "https://www.suara.com/tag/polling";
+        const text = encodeURIComponent(
+          `Halo! Ikutan polling "Strategi Mudik 2026" yuk. Apa rencanamu biar THR tetap aman? Cek hasil sementara di: ${currentUrl}\n\nLihat polling menarik lainnya di: ${targetUrl}`,
+        );
+        waShareBtn.href = `https://wa.me/?text=${text}`;
+      }
+
+      function renderPoll(showResults = false) {
+        const totalVotes = pollData.reduce((acc, curr) => acc + curr.votes, 0);
+        totalVotesElem.innerText = totalVotes.toLocaleString("id-ID");
+
+        optionsContainer.innerHTML = "";
+
+        pollData.forEach((option) => {
+          const percent =
+            totalVotes === 0
+              ? 0
+              : Math.round((option.votes / totalVotes) * 100);
+
+          const btn = document.createElement("button");
+          btn.className = `option-btn ${showResults ? "voted" : ""}`;
+          btn.onclick = () => handleVote(option.id);
+
+          if (showResults) {
+            const progress = document.createElement("div");
+            progress.className = "progress-bar";
+            progress.style.width = "0%";
+            btn.appendChild(progress);
+
+            setTimeout(() => {
+              progress.style.width = percent + "%";
+            }, 100);
+          }
+
+          const textSpan = document.createElement("span");
+          textSpan.className = "option-text";
+          textSpan.innerText = option.text;
+
+          const percentSpan = document.createElement("span");
+          percentSpan.className = "option-percent";
+          percentSpan.innerText = percent + "%";
+
+          btn.appendChild(textSpan);
+          btn.appendChild(percentSpan);
+          optionsContainer.appendChild(btn);
+        });
+
+        updateShareLink();
+      }
+
+      function handleVote(id) {
+        if (checkVoteStatus()) {
+          messageBox.innerText = "Sabar! Kamu sudah memilih untuk hari ini.";
+          messageBox.style.display = "block";
+          return;
+        }
+
+        localStorage.setItem(STORAGE_KEY, new Date().toDateString());
+
+        database
+          .ref(`polls/${POLL_ID}/votes/${id}`)
+          .transaction((v) => (v || 0) + 1);
+      }
+
+      function initPollRealtime() {
+        database.ref(`polls/${POLL_ID}/votes`).on("value", (snapshot) => {
+          snapshot.forEach((child) => {
+            const option = pollData.find((o) => o.id === child.key);
+            if (option) {
+              option.votes = child.val();
+            }
+          });
+          renderPoll(checkVoteStatus());
+        });
+      }
+
+      window.onload = () => {
+        initPollRealtime();
+      };
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GTA Legacy Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Inter:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #0a0a0a;
+        color: #eeeeee;
+      }
+      .gta-font {
+        font-family: "Oswald", sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+      }
+      .option-card {
+        transition: all 0.2s ease;
+        cursor: pointer;
+        border: 2px solid #2d2d2d;
+      }
+      .option-card:hover {
+        transform: translateY(-2px);
+        background-color: #1a1a1a;
+        border-color: #fde047; /* Yellow highlight */
+      }
+      .option-card.correct {
+        background-color: #15803d !important;
+        border-color: #22c55e !important;
+      }
+      .option-card.wrong {
+        background-color: #991b1b !important;
+        border-color: #ef4444 !important;
+      }
+      .progress-bar {
+        transition: width 0.4s ease-in-out;
+      }
+      .custom-shadow {
+        box-shadow: 0 0 20px rgba(253, 224, 71, 0.1);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex items-center justify-center p-4">
+    <div
+      id="game-container"
+      class="max-w-2xl w-full bg-[#121212] rounded-xl overflow-hidden shadow-2xl border border-[#222] custom-shadow"
+    >
+      <!-- Header -->
+      <div class="bg-yellow-400 p-4 flex justify-between items-center">
+        <h1 class="gta-font text-black text-2xl font-bold">GTA LEGACY QUIZ</h1>
+        <div class="text-black font-bold text-sm">
+          SOAL <span id="current-index">1</span> /
+          <span id="total-questions">10</span>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-1.5 bg-[#222]">
+        <div
+          id="progress"
+          class="progress-bar h-full bg-yellow-400"
+          style="width: 0%"
+        ></div>
+      </div>
+
+      <!-- Quiz Body -->
+      <div id="quiz-content" class="p-6 md:p-8">
+        <h2
+          id="question-text"
+          class="text-xl md:text-2xl font-semibold mb-8 leading-tight"
+        >
+          Memuat pertanyaan...
+        </h2>
+
+        <div id="options-container" class="space-y-4">
+          <!-- Options will be injected here -->
+        </div>
+
+        <!-- Hint Section -->
+        <div
+          id="hint-box"
+          class="mt-8 p-4 bg-[#1a1a1a] border-l-4 border-yellow-400 hidden"
+        >
+          <p class="text-sm italic text-gray-400">
+            <span class="font-bold text-yellow-400 uppercase">Petunjuk:</span>
+            <span id="hint-text"></span>
+          </p>
+        </div>
+
+        <!-- Footer Controls -->
+        <div class="mt-8 flex justify-between items-center">
+          <button
+            id="hint-btn"
+            class="text-sm text-gray-500 hover:text-yellow-400 transition-colors uppercase font-bold tracking-widest"
+          >
+            Lihat Petunjuk
+          </button>
+          <button
+            id="next-btn"
+            class="hidden bg-yellow-400 text-black px-8 py-2 font-bold uppercase rounded-sm hover:bg-yellow-300 transition-colors"
+          >
+            Selanjutnya
+          </button>
+        </div>
+      </div>
+
+      <!-- Result Screen (Hidden by default) -->
+      <div id="result-screen" class="hidden p-8 text-center">
+        <h2 class="gta-font text-4xl text-yellow-400 mb-4">MISI SELESAI</h2>
+        <p class="text-gray-400 mb-8 text-lg">
+          Kamu telah menyelesaikan tantangan trivia GTA.
+        </p>
+
+        <div class="flex justify-center space-x-12 mb-10">
+          <div>
+            <span class="block text-4xl font-bold" id="final-score">0</span>
+            <span class="text-xs uppercase text-gray-500 tracking-widest"
+              >Skor</span
+            >
+          </div>
+          <div>
+            <span class="block text-4xl font-bold" id="accuracy">0%</span>
+            <span class="text-xs uppercase text-gray-500 tracking-widest"
+              >Akurasi</span
+            >
+          </div>
+        </div>
+
+        <button
+          onclick="location.reload()"
+          class="w-full bg-white text-black py-4 font-bold uppercase hover:bg-gray-200 transition-colors"
+        >
+          Main Lagi
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const quizData = {
+        questions: [
+          {
+            question:
+              "Siapakah protagonis utama dalam GTA: San Andreas yang kembali ke kampung halamannya setelah kematian ibunya?",
+            options: [
+              "Niko Bellic",
+              "Carl 'CJ' Johnson",
+              "Tommy Vercetti",
+              "Franklin Clinton",
+            ],
+            correct: 1,
+            hint: "Dia adalah anggota geng Grove Street Families yang sangat ikonik.",
+            rationale:
+              "CJ kembali ke Los Santos di awal permainan setelah menerima kabar kematian ibunya.",
+          },
+          {
+            question:
+              "Di kota manakah latar tempat utama untuk GTA: Vice City berada?",
+            options: ["Los Santos", "Liberty City", "Vice City", "San Fierro"],
+            correct: 2,
+            hint: "Kota ini sangat kental dengan nuansa pantai dan lampu neon khas Miami.",
+            rationale:
+              "Vice City secara langsung terinspirasi oleh Miami pada era 1980-an.",
+          },
+          {
+            question:
+              "Berdasarkan trailer pertama GTA 6, siapa nama karakter wanita yang akan menjadi salah satu protagonis utama?",
+            options: ["Lucia", "Catalina", "Mercedes", "Tracey"],
+            correct: 0,
+            hint: "Namanya diawali dengan huruf L dan dia terlihat berada dalam penjara.",
+            rationale:
+              "Lucia telah dikonfirmasi sebagai protagonis wanita pertama di era modern GTA.",
+          },
+          {
+            question:
+              "Manakah game pertama dalam seri GTA yang menggunakan sudut pandang orang ketiga (3D) secara penuh?",
+            options: ["GTA 1", "GTA 2", "GTA III", "GTA IV"],
+            correct: 2,
+            hint: "Game ini berlatar di Liberty City dan protagonisnya tidak berbicara.",
+            rationale:
+              "GTA III merevolusi seri ini dengan memperkenalkan dunia open-world 3D.",
+          },
+          {
+            question: "Siapa pengisi suara karakter Michael De Santa di GTA V?",
+            options: ["Ned Luke", "Steven Ogg", "Shawn Fonteno", "Ray Liotta"],
+            correct: 0,
+            hint: "Aktor ini sering berinteraksi dengan penggemar dan sangat bangga berperan sebagai Michael.",
+            rationale:
+              "Ned Luke memberikan suara serta penampilan fisik untuk karakter Michael.",
+          },
+          {
+            question:
+              "Apa nama perusahaan fiktif dalam game yang memproduksi minuman soda 'eCola'?",
+            options: [
+              "Sprunk",
+              "Bean Machine",
+              "The Coca-Cola Company",
+              "eCola Corporation",
+            ],
+            correct: 3,
+            hint: "Merek ini merupakan parodi langsung dari Coca-Cola dengan warna merah dominan.",
+            rationale:
+              "eCola adalah merek minuman dalam game yang sering muncul di mesin penjual otomatis.",
+          },
+          {
+            question:
+              "Di GTA V, apa nama kelompok agama atau kultus misterius yang bisa diikuti oleh Michael?",
+            options: [
+              "The Lost MC",
+              "Epsilon Program",
+              "Children of the Mountain",
+              "The Altruist Cult",
+            ],
+            correct: 1,
+            hint: "Slogan mereka yang terkenal adalah 'Kifflom!'.",
+            rationale:
+              "Epsilon Program adalah kultus fiktif terkenal yang dipimpin oleh Cris Formage.",
+          },
+          {
+            question: "Negara bagian manakah yang menjadi latar GTA 6?",
+            options: [
+              "San Andreas",
+              "Leonida",
+              "Liberty State",
+              "North Yankton",
+            ],
+            correct: 1,
+            hint: "Namanya terdengar mirip dengan seorang penjelajah Spanyol.",
+            rationale:
+              "Latar GTA 6 adalah negara bagian Leonida, versi parodi dari Florida.",
+          },
+          {
+            question:
+              "Apa nama stasiun radio musik rock klasik yang dipandu oleh Axl Rose di GTA: San Andreas?",
+            options: ["Radio X", "K-DST", "Los Santos Rock Radio", "V-Rock"],
+            correct: 1,
+            hint: "Stasiun ini memiliki slogan 'The Dust'.",
+            rationale:
+              "K-DST dipandu oleh karakter Tommy 'The Nightmare' Smith (Axl Rose).",
+          },
+          {
+            question:
+              "Fitur apa yang pertama kali diperkenalkan di GTA V dibandingkan game-game sebelumnya?",
+            options: [
+              "Sistem ganti 3 karakter utama",
+              "Membeli properti",
+              "Mengendarai pesawat",
+              "Sistem Wanted Level",
+            ],
+            correct: 0,
+            hint: "Fitur ini melibatkan Michael, Franklin, dan Trevor.",
+            rationale:
+              "GTA V memungkinkan pemain berganti karakter secara instan dalam satu cerita.",
+          },
+        ],
+      };
+
+      let currentQuestion = 0;
+      let score = 0;
+      let canAnswer = true;
+
+      const questionEl = document.getElementById("question-text");
+      const optionsEl = document.getElementById("options-container");
+      const currentIndexEl = document.getElementById("current-index");
+      const totalQuestionsEl = document.getElementById("total-questions");
+      const progressBar = document.getElementById("progress");
+      const nextBtn = document.getElementById("next-btn");
+      const hintBtn = document.getElementById("hint-btn");
+      const hintBox = document.getElementById("hint-box");
+      const hintText = document.getElementById("hint-text");
+      const quizContent = document.getElementById("quiz-content");
+      const resultScreen = document.getElementById("result-screen");
+
+      function initQuiz() {
+        totalQuestionsEl.innerText = quizData.questions.length;
+        loadQuestion();
+      }
+
+      function loadQuestion() {
+        canAnswer = true;
+        nextBtn.classList.add("hidden");
+        hintBox.classList.add("hidden");
+        const q = quizData.questions[currentQuestion];
+
+        questionEl.innerText = q.question;
+        currentIndexEl.innerText = currentQuestion + 1;
+        progressBar.style.width = `${(currentQuestion / quizData.questions.length) * 100}%`;
+
+        optionsEl.innerHTML = "";
+        q.options.forEach((opt, index) => {
+          const btn = document.createElement("div");
+          btn.className =
+            "option-card p-4 rounded bg-[#222] text-sm md:text-base font-medium flex items-center";
+          btn.innerHTML = `<span class="w-8 h-8 rounded-full bg-[#333] flex items-center justify-center mr-4 text-xs font-bold">${String.fromCharCode(65 + index)}</span> ${opt}`;
+          btn.onclick = () => selectOption(index, btn);
+          optionsEl.appendChild(btn);
+        });
+
+        hintText.innerText = q.hint;
+      }
+
+      function selectOption(index, element) {
+        if (!canAnswer) return;
+
+        canAnswer = false;
+        const correctIndex = quizData.questions[currentQuestion].correct;
+
+        if (index === correctIndex) {
+          element.classList.add("correct");
+          score++;
+        } else {
+          element.classList.add("wrong");
+          // Show the correct one
+          optionsEl.children[correctIndex].classList.add("correct");
+        }
+
+        nextBtn.classList.remove("hidden");
+      }
+
+      nextBtn.onclick = () => {
+        currentQuestion++;
+        if (currentQuestion < quizData.questions.length) {
+          loadQuestion();
+        } else {
+          showResults();
+        }
+      };
+
+      hintBtn.onclick = () => {
+        hintBox.classList.toggle("hidden");
+      };
+
+      function showResults() {
+        progressBar.style.width = "100%";
+        quizContent.classList.add("hidden");
+        resultScreen.classList.remove("hidden");
+
+        document.getElementById("final-score").innerText = score;
+        document.getElementById("accuracy").innerText =
+          Math.round((score / quizData.questions.length) * 100) + "%";
+      }
+
+      initQuiz();
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

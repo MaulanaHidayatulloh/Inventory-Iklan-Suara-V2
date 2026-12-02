@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Polling Transportasi Mudik 2026</title>
+    <style>
+      :root {
+        --primary-color: #d64545; /* Merah Pastel Elegan */
+        --secondary-color: #b91c1c;
+        --bg-color: #fff5f5; /* Background Merah Sangat Muda */
+        --accent-soft: #fee2e2;
+        --text-main: #450a0a;
+        --text-muted: #991b1b;
+        --white: #ffffff;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+
+      body {
+        background-color: var(--bg-color);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .poll-container {
+        background: var(--white);
+        width: 100%;
+        max-width: 450px;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(153, 27, 27, 0.1);
+        padding: 28px;
+        overflow: hidden;
+        border: 1px solid var(--accent-soft);
+      }
+
+      .poll-header {
+        margin-bottom: 24px;
+      }
+
+      .poll-badge {
+        display: inline-block;
+        background: var(--accent-soft);
+        color: var(--primary-color);
+        font-size: 11px;
+        font-weight: 800;
+        padding: 5px 14px;
+        border-radius: 20px;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      h2 {
+        font-size: 1.3rem;
+        color: var(--text-main);
+        line-height: 1.4;
+        margin-bottom: 10px;
+        font-weight: 700;
+      }
+
+      p.description {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        margin-bottom: 20px;
+        opacity: 0.8;
+      }
+
+      .poll-options {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .option {
+        position: relative;
+        border: 1.5px solid #fecaca;
+        border-radius: 14px;
+        padding: 16px;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: var(--white);
+      }
+
+      .option:hover {
+        border-color: var(--primary-color);
+        background-color: #fff1f1;
+        transform: translateY(-2px);
+      }
+
+      .option.selected {
+        border-color: var(--primary-color);
+        background-color: #fff1f1;
+        box-shadow: 0 4px 12px rgba(214, 69, 69, 0.1);
+      }
+
+      .option-text {
+        font-size: 1rem;
+        color: var(--text-main);
+        font-weight: 600;
+        z-index: 2;
+      }
+
+      .option-subtext {
+        display: block;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        font-weight: 400;
+        margin-top: 3px;
+        opacity: 0.7;
+      }
+
+      /* Result Styles */
+      .result-bar {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        background-color: var(--accent-soft);
+        z-index: 1;
+        width: 0%;
+        transition: width 1s cubic-bezier(0.17, 0.67, 0.83, 0.67);
+        border-radius: 12px 0 0 12px;
+      }
+
+      .percentage {
+        font-weight: 800;
+        color: var(--primary-color);
+        z-index: 2;
+        display: none;
+        font-size: 1.1rem;
+      }
+
+      .voted-message {
+        margin-top: 24px;
+        text-align: center;
+        font-size: 0.9rem;
+        color: var(--primary-color);
+        display: none;
+        background: var(--accent-soft);
+        padding: 12px;
+        border-radius: 10px;
+        font-weight: 600;
+      }
+
+      .total-votes {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-align: center;
+        margin-top: 20px;
+        font-weight: 500;
+      }
+
+      /* Animation for results */
+      .show-results .percentage {
+        display: block;
+      }
+      .show-results .option {
+        pointer-events: none;
+      }
+      .show-results .option-subtext {
+        display: none;
+      }
+
+      /* Mobile Adjustments */
+      @media (max-width: 480px) {
+        .poll-container {
+          padding: 22px;
+        }
+        h2 {
+          font-size: 1.15rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="poll-container" id="pollContainer">
+      <div class="poll-header">
+        <span class="poll-badge">Polling Suara.com</span>
+        <h2>Mudik 2026 Kamu Naik Moda Transportasi Apa?</h2>
+        <p class="description">
+          Pilih moda transportasi favorit yang sesuai dompet dan kebutuhan Anda!
+        </p>
+      </div>
+
+      <div class="poll-options" id="pollOptions"></div>
+
+      <div id="votedMessage" class="voted-message">
+        Terima kasih! Suara Anda sudah tercatat hari ini.
+      </div>
+
+      <div class="total-votes" id="totalVotesDisplay"></div>
+    </div>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+      import {
+        getDatabase,
+        ref,
+        onValue,
+        runTransaction,
+      } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyAzP34Z3cZ1_9DmtPi65I5wq7ZY7sSL2Dk",
+        authDomain: "chat-38361.firebaseapp.com",
+        databaseURL: "https://chat-38361.firebaseio.com",
+        projectId: "chat-38361",
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+      const pollId = "polling_mudik";
+
+      const pollContainer = document.getElementById("pollOptions");
+
+      // Data simulasi awal
+
+      const options = {
+        A: "🚗 Kendaraan Pribadi",
+        B: "🚆 Kereta Api",
+        C: "🚌 Bus / Travel",
+        D: "✈️ Pesawat Terbang",
+        E: "🚢 Kapal Laut",
+      };
+
+      const descriptions = {
+        A: "Lebih fleksibel & bisa bawa banyak barang",
+        B: "Bebas macet & jadwal makin presisi.",
+        C: "Praktis & menjangkau pelosok desa.",
+        D: "Mahal sedikit yang penting cepat sampai.",
+        E: "Menikmati perjalanan santai & pemandangan.",
+      };
+
+      let totalUser = 0;
+
+      let hasVoted = localStorage.getItem(`mudik_poll_2026_voted_${pollId}`);
+
+      function updateTotalDisplay() {
+        document.getElementById("totalVotesDisplay").innerText =
+          `Total Responden: ${totalUser}`;
+      }
+
+      function renderOptions() {
+        pollContainer.innerHTML = "";
+        Object.keys(options).forEach((key) => {
+          const el = document.createElement("div");
+          el.className = "mb-4";
+          el.innerHTML = `
+            <div class="option">
+                <div class="result-bar" id="bar-${key}"></div>
+                <div class="option-info" style="z-index: 2;">
+                    <span class="option-text">${options[key]}</span>
+                    <span class="option-subtext">${descriptions[key]}</span>
+                </div>
+                <span class="percentage" id="percent-${key}">0%</span>
+            </div>
+            `;
+          el.querySelector("div.option").onclick = () => vote(key);
+          pollContainer.appendChild(el);
+        });
+      }
+
+      function renderResults(votes) {
+        const total = Object.values(votes).reduce((a, b) => a + b, 0);
+        pollContainer.innerHTML = "";
+        Object.keys(options).forEach((key) => {
+          const count = votes[key] || 0;
+          const percent = total ? Math.round((count / total) * 100) : 0;
+          const el = document.createElement("div");
+          el.className = "mb-5";
+          el.innerHTML = `
+                    <div class="option">
+                    <div class="result-bar" id="bar-${key}"></div>
+                    <div class="option-info" style="z-index: 2;">
+                        <span class="option-text">${options[key]}</span>
+                        <span class="option-subtext">${descriptions[key]}</span>
+                    </div>
+                    <span class="percentage" id="percent-${key}">${percent}%</span>
+                </div>
+            `;
+
+          pollContainer.appendChild(el);
+          totalUser += count;
+
+          const container = document.getElementById("pollContainer");
+          const votedMsg = document.getElementById("votedMessage");
+
+          container.classList.add("show-results");
+          votedMsg.style.display = "block";
+
+          const bar = document.getElementById(`bar-${key}`);
+          const percentLabel = document.getElementById(`percent-${key}`);
+
+          if (bar && percentLabel) {
+            bar.style.width = percent + "%";
+            percentLabel.innerText = percent + "%";
+          }
+        });
+
+        updateTotalDisplay();
+      }
+
+      onValue(ref(db, `polls/${pollId}/votes`), (snapshot) => {
+        const votes = snapshot.val() || { A: 0, B: 0, C: 0, D: 0, E: 0 };
+        hasVoted ? renderResults(votes) : renderOptions();
+      });
+
+      async function vote(option) {
+        if (hasVoted) return;
+        hasVoted = true;
+        localStorage.setItem(`mudik_poll_2026_voted_${pollId}`, "true");
+        await runTransaction(
+          ref(db, `polls/${pollId}/votes/${option}`),
+          (c) => (c || 0) + 1,
+        );
+      }
+    </script>
+
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

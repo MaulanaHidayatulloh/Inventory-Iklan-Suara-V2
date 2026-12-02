@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Interaktif Jay Idzes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap");
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background: #f0f2f5;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+      }
+
+      .quiz-container {
+        width: 100%;
+        max-width: 500px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        transition: all 0.3s ease;
+      }
+
+      .progress-bar {
+        height: 6px;
+        background: #e5e7eb;
+        width: 100%;
+      }
+
+      #progress {
+        height: 100%;
+        background: #ef4444;
+        width: 0%;
+        transition: width 0.4s ease;
+      }
+
+      .option-btn {
+        width: 100%;
+        text-align: left;
+        padding: 15px 20px;
+        margin-bottom: 12px;
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        transition: all 0.2s;
+        cursor: pointer;
+        font-weight: 500;
+      }
+
+      .option-btn:hover {
+        border-color: #ef4444;
+        background: #fef2f2;
+      }
+
+      .option-btn.correct {
+        background: #dcfce7;
+        border-color: #22c55e;
+        color: #166534;
+      }
+
+      .option-btn.wrong {
+        background: #fee2e2;
+        border-color: #ef4444;
+        color: #991b1b;
+      }
+
+      .fade-in {
+        animation: fadeIn 0.5s ease-in;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="quiz-container mx-4" id="quiz-box">
+      <!-- Header -->
+      <div class="p-6 text-center bg-red-600 text-white">
+        <h1 class="text-xl font-bold uppercase tracking-wider">
+          Jay Idzes Quiz
+        </h1>
+        <p class="text-sm opacity-90">
+          Uji pengetahuanmu tentang Sang Bang Jay!
+        </p>
+      </div>
+
+      <!-- Progress -->
+      <div class="progress-bar">
+        <div id="progress"></div>
+      </div>
+
+      <!-- Question Area -->
+      <div class="p-6" id="question-content">
+        <div id="quiz-start">
+          <div class="text-center py-4">
+            <svg
+              class="w-20 h-20 mx-auto text-red-500 mb-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
+              ></path>
+            </svg>
+            <h2 class="text-2xl font-bold mb-2">Siap Mulai?</h2>
+            <p class="text-gray-600 mb-6">
+              7 Pertanyaan tentang karier dan fakta menarik Jay Idzes.
+            </p>
+            <button
+              onclick="startQuiz()"
+              class="w-full bg-red-600 text-white font-bold py-4 rounded-xl shadow-lg hover:bg-red-700 transition"
+            >
+              MULAI KUIS
+            </button>
+          </div>
+        </div>
+
+        <div id="quiz-active" class="hidden">
+          <span id="q-number" class="text-xs font-bold text-red-500 uppercase"
+            >Pertanyaan 1/7</span
+          >
+          <h2
+            id="question-text"
+            class="text-lg font-bold mt-2 mb-6 text-gray-800 leading-tight"
+          ></h2>
+          <div id="options-container">
+            <!-- Options injected here -->
+          </div>
+        </div>
+
+        <div id="quiz-result" class="hidden text-center fade-in">
+          <h2 class="text-3xl font-bold mb-2">Selesai!</h2>
+          <div class="text-5xl font-bold text-red-600 my-6" id="final-score">
+            0
+          </div>
+          <p id="result-message" class="text-gray-600 mb-8 font-medium"></p>
+          <button
+            onclick="location.reload()"
+            class="w-full border-2 border-red-600 text-red-600 font-bold py-3 rounded-xl hover:bg-red-50 transition"
+          >
+            COBA LAGI
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const quizData = [
+        {
+          question:
+            "Sebelum membela Venezia, klub mana yang dibela Jay Idzes di Eredivisie?",
+          options: [
+            "Go Ahead Eagles",
+            "PSV Eindhoven",
+            "Ajax Amsterdam",
+            "Feyenoord",
+          ],
+          correct: 0,
+        },
+        {
+          question: "Di kota manakah Jay Idzes lahir?",
+          options: ["Amsterdam", "Mierlo", "Rotterdam", "Eindhoven"],
+          correct: 1,
+        },
+        {
+          question: "Apa posisi utama bermain Jay Idzes di lapangan?",
+          options: ["Striker", "Gelandang Serang", "Bek Tengah", "Kiper"],
+          correct: 2,
+        },
+        {
+          question:
+            "Melawan negara mana Jay Idzes melakukan debutnya untuk Timnas Indonesia?",
+          options: ["Irak", "Filipina", "Vietnam", "Thailand"],
+          correct: 2,
+        },
+        {
+          question:
+            "Berapa tinggi badan Jay Idzes yang membuatnya unggul dalam duel udara?",
+          options: ["180 cm", "185 cm", "191 cm", "195 cm"],
+          correct: 2,
+        },
+        {
+          question:
+            "Klub Italia mana yang dibawa Jay Idzes promosi ke Serie A pada musim 2023/2024?",
+          options: ["Como 1907", "Venezia FC", "Parma", "Cremonese"],
+          correct: 1,
+        },
+        {
+          question:
+            "Dari garis keturunan siapakah Jay Idzes mendapatkan darah Indonesia?",
+          options: [
+            "Ayahnya",
+            "Kakek dan Nenek dari Ibu",
+            "Buyutnya",
+            "Ibunya saja",
+          ],
+          correct: 1,
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+      let canClick = true;
+
+      function startQuiz() {
+        document.getElementById("quiz-start").classList.add("hidden");
+        document.getElementById("quiz-active").classList.remove("hidden");
+        loadQuestion();
+      }
+
+      function loadQuestion() {
+        canClick = true;
+        const q = quizData[currentQuestion];
+        document.getElementById("q-number").innerText =
+          `Pertanyaan ${currentQuestion + 1}/${quizData.length}`;
+        document.getElementById("question-text").innerText = q.question;
+
+        const container = document.getElementById("options-container");
+        container.innerHTML = "";
+
+        q.options.forEach((opt, index) => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn fade-in";
+          btn.innerText = opt;
+          btn.onclick = () => checkAnswer(index, btn);
+          container.appendChild(btn);
+        });
+
+        const progress = (currentQuestion / quizData.length) * 100;
+        document.getElementById("progress").style.width = progress + "%";
+      }
+
+      function checkAnswer(selected, btn) {
+        if (!canClick) return;
+        canClick = false;
+
+        const correct = quizData[currentQuestion].correct;
+        const btns = document.querySelectorAll(".option-btn");
+
+        if (selected === correct) {
+          btn.classList.add("correct");
+          score++;
+        } else {
+          btn.classList.add("wrong");
+          btns[correct].classList.add("correct");
+        }
+
+        setTimeout(() => {
+          currentQuestion++;
+          if (currentQuestion < quizData.length) {
+            loadQuestion();
+          } else {
+            showResult();
+          }
+        }, 1500);
+      }
+
+      function showResult() {
+        document.getElementById("progress").style.width = "100%";
+        document.getElementById("quiz-active").classList.add("hidden");
+        document.getElementById("quiz-result").classList.remove("hidden");
+
+        const finalScore = Math.round((score / quizData.length) * 100);
+        document.getElementById("final-score").innerText = finalScore;
+
+        let msg = "";
+        if (finalScore === 100) msg = "Luar biasa! Kamu fans sejati Bang Jay!";
+        else if (finalScore >= 70)
+          msg = "Keren! Kamu tahu banyak tentang Bang Jay.";
+        else if (finalScore >= 40)
+          msg = "Lumayan, tapi yuk kenalan lebih dekat lagi.";
+        else msg = "Wah, sepertinya kamu harus lebih sering nonton Timnas!";
+
+        document.getElementById("result-message").innerText = msg;
+      }
+    </script>
+
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

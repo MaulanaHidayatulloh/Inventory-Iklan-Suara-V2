@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Polling Interaktif - Insting Nyetir</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body {
+        background-color: #0a0a0a;
+        color: #ffffff;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+      .option-btn {
+        transition: all 0.3s ease;
+        border: 2px solid #333;
+      }
+      .option-btn:hover:not(:disabled) {
+        background-color: #cc0000;
+        border-color: #ff0000;
+        transform: translateY(-2px);
+      }
+      .option-btn.selected {
+        background-color: #cc0000;
+        border-color: #ff0000;
+      }
+      .progress-bar {
+        height: 8px;
+        border-radius: 4px;
+        background: #333;
+        overflow: hidden;
+        margin-top: 8px;
+      }
+      .progress-fill {
+        height: 100%;
+        background: #ff0000;
+        width: 0%;
+        transition: width 1s ease-out;
+      }
+      .red-glow {
+        box-shadow: 0 0 15px rgba(255, 0, 0, 0.3);
+      }
+    </style>
+  </head>
+  <body class="flex items-center justify-center min-h-screen p-4">
+    <div
+      class="max-w-md w-full bg-[#141414] rounded-2xl overflow-hidden shadow-2xl border border-red-900/30"
+    >
+      <!-- Header Gambar -->
+      <div class="relative h-48 w-full">
+        <img
+          src="https://media.suara.com/pictures/653x366/2020/07/22/69468-ilustrasi-begal-klitih.jpg"
+          alt="Ilustrasi Begal"
+          class="w-full h-full object-cover"
+          onerror="
+            this.src =
+              'https://via.placeholder.com/653x366?text=Ilustrasi+Aksi+Jalanan'
+          "
+        />
+        <div
+          class="absolute inset-0 bg-gradient-to-t from-[#141414] to-transparent"
+        ></div>
+        <div class="absolute bottom-4 left-4 right-4">
+          <span
+            class="bg-red-600 text-white text-xs font-bold px-2 py-1 rounded uppercase tracking-widest"
+            >Flash Poll</span
+          >
+        </div>
+      </div>
+
+      <!-- Konten Polling -->
+      <div class="p-6">
+        <h2 class="text-xl font-bold mb-6 leading-tight">
+          Lagi nyetir mobil, lihat ada jambret beraksi di depanmu. Insting
+          pertamamu?
+        </h2>
+
+        <div id="poll-options" class="space-y-3">
+          <button
+            onclick="vote('A')"
+            class="option-btn w-full text-left p-4 rounded-xl bg-[#1f1f1f] flex items-center justify-between group"
+          >
+            <span>(A) Pura-pura tidak tahu</span>
+            <span
+              class="text-red-500 font-bold opacity-0 group-hover:opacity-100 transition-opacity"
+              >PILIH</span
+            >
+          </button>
+          <button
+            onclick="vote('B')"
+            class="option-btn w-full text-left p-4 rounded-xl bg-[#1f1f1f] flex items-center justify-between group"
+          >
+            <span>(B) Klakson & teriak</span>
+            <span
+              class="text-red-500 font-bold opacity-0 group-hover:opacity-100 transition-opacity"
+              >PILIH</span
+            >
+          </button>
+          <button
+            onclick="vote('C')"
+            class="option-btn w-full text-left p-4 rounded-xl bg-[#1f1f1f] flex items-center justify-between group"
+          >
+            <span>(C) Tabrak pelakunya</span>
+            <span
+              class="text-red-500 font-bold opacity-0 group-hover:opacity-100 transition-opacity"
+              >PILIH</span
+            >
+          </button>
+          <button
+            onclick="vote('D')"
+            class="option-btn w-full text-left p-4 rounded-xl bg-[#1f1f1f] flex items-center justify-between group"
+          >
+            <span>(D) Bantu korban setelahnya</span>
+            <span
+              class="text-red-500 font-bold opacity-0 group-hover:opacity-100 transition-opacity"
+              >PILIH</span
+            >
+          </button>
+        </div>
+
+        <!-- Hasil Polling (Hidden by default) -->
+        <div id="poll-results" class="hidden space-y-6">
+          <div id="result-items" class="space-y-4">
+            <!-- Dynamic content -->
+          </div>
+          <button
+            onclick="resetPoll()"
+            class="w-full py-3 text-sm text-gray-400 hover:text-white transition-colors"
+          >
+            Kembali ke Polling
+          </button>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="bg-red-600 p-3 text-center">
+        <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-black">
+          Aksi Cepat &bull; Tanggap Darurat
+        </p>
+      </div>
+    </div>
+
+    <script>
+      // Data polling (Simulasi)
+      let votes = {
+        A: 5,
+        B: 25,
+        C: 45,
+        D: 15,
+      };
+
+      function vote(choice) {
+        // Tambahkan vote lokal
+        votes[choice]++;
+
+        // Sembunyikan opsi, tampilkan hasil
+        document.getElementById("poll-options").classList.add("hidden");
+        const resultsContainer = document.getElementById("poll-results");
+        resultsContainer.classList.remove("hidden");
+
+        renderResults(choice);
+      }
+
+      function renderResults(selectedChoice) {
+        const total = Object.values(votes).reduce((a, b) => a + b, 0);
+        const itemsContainer = document.getElementById("result-items");
+        itemsContainer.innerHTML = "";
+
+        const labels = {
+          A: "Pura-pura tidak tahu",
+          B: "Klakson & teriak",
+          C: "Tabrak pelakunya",
+          D: "Bantu korban setelahnya",
+        };
+
+        for (const key in votes) {
+          const percentage = Math.round((votes[key] / total) * 100);
+          const isSelected = key === selectedChoice;
+
+          const resultHtml = `
+                    <div>
+                        <div class="flex justify-between text-sm mb-1 ${isSelected ? "text-red-500 font-bold" : "text-gray-300"}">
+                            <span>${labels[key]} ${isSelected ? "✓" : ""}</span>
+                            <span>${percentage}%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                `;
+          itemsContainer.innerHTML += resultHtml;
+        }
+      }
+
+      function resetPoll() {
+        document.getElementById("poll-options").classList.remove("hidden");
+        document.getElementById("poll-results").classList.add("hidden");
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

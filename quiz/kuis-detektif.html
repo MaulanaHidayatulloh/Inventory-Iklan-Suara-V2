@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Uji Detektif: Kasus Misterius</title>
+    <!-- Import Montserrat Font -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --dark-blue: #0a192f;
+        --deep-gold: #c5a059;
+        --blood-red: #ff4d4d;
+        --success-green: #2ecc71;
+        --light-gray: #ccd6f6;
+        --text-gold: #f1d299;
+        --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        background-color: var(--dark-blue);
+        color: var(--light-gray);
+        font-family: "Montserrat", sans-serif;
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        background-image: radial-gradient(
+          circle at center,
+          #112240 0%,
+          #0a192f 100%
+        );
+        padding: 15px;
+      }
+
+      #quiz-container {
+        width: 100%;
+        max-width: 550px;
+        background: #112240;
+        padding: 30px 20px;
+        border-radius: 24px;
+        border: 1px solid rgba(197, 160, 89, 0.2);
+        box-shadow: var(--card-shadow);
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* Start Screen */
+      #start-screen {
+        text-align: center;
+        padding: 20px 0;
+      }
+
+      .detective-icon {
+        font-size: 80px;
+        margin-bottom: 20px;
+        display: block;
+        filter: drop-shadow(0 0 15px rgba(197, 160, 89, 0.3));
+      }
+
+      h1 {
+        color: var(--text-gold);
+        font-size: 1.8rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-bottom: 15px;
+        line-height: 1.2;
+      }
+
+      .intro-text {
+        font-size: 0.95rem;
+        color: #8892b0;
+        margin-bottom: 30px;
+        line-height: 1.6;
+      }
+
+      /* Quiz Elements */
+      #quiz-screen,
+      #feedback-screen,
+      #result-screen {
+        display: none;
+        flex-direction: column;
+      }
+
+      .progress-wrapper {
+        margin-bottom: 25px;
+      }
+
+      .progress-info {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8rem;
+        color: var(--deep-gold);
+        margin-bottom: 8px;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      .progress-bg {
+        height: 8px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--deep-gold), #f3e5ab);
+        width: 0%;
+        transition: width 0.5s ease;
+      }
+
+      .question-card {
+        background: rgba(255, 255, 255, 0.03);
+        padding: 20px;
+        border-radius: 18px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        margin-bottom: 20px;
+      }
+
+      .question-text {
+        font-size: 1.1rem;
+        line-height: 1.6;
+        color: #fff;
+        margin: 0;
+      }
+
+      .options-grid {
+        display: grid;
+        gap: 12px;
+      }
+
+      .option-btn {
+        background: rgba(255, 255, 255, 0.05);
+        border: 2px solid rgba(197, 160, 89, 0.15);
+        color: #fff;
+        padding: 16px 20px;
+        border-radius: 14px;
+        cursor: pointer;
+        font-size: 0.95rem;
+        font-family: inherit;
+        text-align: left;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        line-height: 1.4;
+      }
+
+      .option-btn:hover {
+        background: rgba(197, 160, 89, 0.1);
+        border-color: var(--deep-gold);
+      }
+
+      .option-btn:active {
+        transform: scale(0.98);
+      }
+
+      /* Selection Feedback */
+      .option-btn.correct-choice {
+        background: rgba(46, 204, 113, 0.2) !important;
+        border-color: var(--success-green) !important;
+      }
+
+      .option-btn.wrong-choice {
+        background: rgba(255, 77, 77, 0.2) !important;
+        border-color: var(--blood-red) !important;
+      }
+
+      /* Feedback Screen */
+      .feedback-content {
+        text-align: center;
+      }
+
+      .status-tag {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 15px;
+      }
+
+      .rationale-box {
+        background: rgba(0, 0, 0, 0.25);
+        padding: 20px;
+        border-radius: 16px;
+        line-height: 1.6;
+        margin-bottom: 25px;
+        border-left: 5px solid var(--deep-gold);
+        text-align: left;
+        font-size: 0.95rem;
+      }
+
+      /* Buttons */
+      .primary-btn {
+        background: var(--deep-gold);
+        color: var(--dark-blue);
+        border: none;
+        padding: 18px 30px;
+        border-radius: 15px;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        width: 100%;
+      }
+
+      .primary-btn:hover {
+        filter: brightness(1.1);
+      }
+
+      /* Result Styles */
+      .result-title {
+        font-size: 1.6rem;
+        color: var(--text-gold);
+        margin-bottom: 15px;
+      }
+      .score-display {
+        font-size: 3.5rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 5px;
+      }
+      .score-label {
+        font-size: 0.9rem;
+        color: var(--deep-gold);
+        margin-bottom: 20px;
+        text-transform: uppercase;
+      }
+
+      .analysis-card {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 20px;
+        border-radius: 18px;
+        text-align: left;
+        margin-bottom: 25px;
+        font-size: 0.9rem;
+        line-height: 1.7;
+      }
+
+      @media (max-width: 480px) {
+        h1 {
+          font-size: 1.5rem;
+        }
+        .question-text {
+          font-size: 1rem;
+        }
+        .option-btn {
+          padding: 14px 16px;
+          font-size: 0.9rem;
+        }
+        #quiz-container {
+          padding: 25px 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="quiz-container">
+      <!-- 1. Start Screen -->
+      <div id="start-screen">
+        <span class="detective-icon">🕵️‍♂️</span>
+        <h1>Uji Intelegensi Detektif</h1>
+        <p class="intro-text">
+          Selesaikan 10 kasus misterius dengan berbagai tingkat kesulitan.
+          Tajamkan insting deduksi Anda untuk mengungkap kebenaran.
+        </p>
+        <button class="primary-btn" onclick="startQuiz()">
+          Mulai Investigasi
+        </button>
+      </div>
+
+      <!-- 2. Quiz Screen -->
+      <div id="quiz-screen">
+        <div class="progress-wrapper">
+          <div class="progress-info">
+            <span id="case-title">KASUS #1</span>
+            <span id="progress-text">1 / 10</span>
+          </div>
+          <div class="progress-bg">
+            <div class="progress-fill" id="progress-bar"></div>
+          </div>
+        </div>
+        <div class="question-card">
+          <p class="question-text" id="question">Memuat kasus...</p>
+        </div>
+        <div class="options-grid" id="options"></div>
+      </div>
+
+      <!-- 3. Feedback Screen -->
+      <div id="feedback-screen">
+        <div class="feedback-content">
+          <div id="feedback-status" class="status-tag"></div>
+          <div class="rationale-box" id="rationale"></div>
+          <button class="primary-btn" onclick="nextQuestion()">
+            Kasus Selanjutnya
+          </button>
+        </div>
+      </div>
+
+      <!-- 4. Result Screen -->
+      <div id="result-screen">
+        <div class="feedback-content">
+          <h2 class="result-title">Laporan Akhir</h2>
+          <div class="score-display" id="final-score">0</div>
+          <div class="score-label">Skor Total Anda</div>
+          <div id="char-icon" style="font-size: 4rem; margin-bottom: 10px">
+            👤
+          </div>
+          <h3
+            id="char-name"
+            style="color: var(--deep-gold); margin-bottom: 15px"
+          >
+            Karakter
+          </h3>
+          <div class="analysis-card" id="analysis">Analisis...</div>
+          <button class="primary-btn" onclick="location.reload()">
+            Reset Kasus
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const cases = [
+        {
+          q: "Seorang jutawan tewas di ruang kerjanya saat badai salju hebat. Jendela pecah dari luar. Tukang kebun berkata: 'Saya sedang mencabuti rumput liar di halaman saat kejadian.' Kenapa dia ditangkap?",
+          options: [
+            "Karena jendela pecah dari luar adalah trik lama.",
+            "Karena saat badai salju, tanah membeku dan tertutup salju, mustahil mencabuti rumput.",
+            "Karena dia seharusnya memakai sarung tangan.",
+          ],
+          correct: 1,
+          rationale:
+            "Logika Cuaca: Dalam kondisi badai salju, tanah akan sangat keras/beku dan tertutup lapisan salju tebal. Aktivitas mencabuti rumput liar adalah kebohongan karena mustahil dilakukan secara fisik.",
+        },
+        {
+          q: "Misteri di Perpustakaan: Naskah kuno hilang saat mati lampu 5 menit. Suspek A: 'Saya sedang membaca buku di pojok.' Suspek B: 'Saya menyalakan lilin dari tas.' Suspek C: 'Saya mencari pintu keluar.' Siapa pelakunya?",
+          options: ["Suspek A", "Suspek B", "Suspek C"],
+          correct: 0,
+          rationale:
+            "Logika Cahaya: Membaca buku membutuhkan cahaya. Tanpa bantuan alat penerang (seperti lilin atau senter), Suspek A tidak mungkin bisa membaca dalam kondisi gelap total selama mati lampu.",
+        },
+        {
+          q: "Seorang wanita melapor dirampok jam 3 siang. Buktinya adalah foto selfie di depan cermin; jam dinding di belakangnya menunjukkan angka 3 tepat. Kenapa polisi tahu itu laporan palsu?",
+          options: [
+            "Jam dinding di cermin seharusnya terlihat terbalik posisi jarum dan angkanya.",
+            "Tidak ada perampok yang membiarkan korban berfoto selfie.",
+            "Cahaya matahari di foto tidak sesuai dengan jam 3 siang.",
+          ],
+          correct: 0,
+          rationale:
+            "Fisika Optik: Cermin membalikkan bayangan secara lateral. Jika foto diambil di depan cermin, bayangan jam dinding di belakang orang tersebut seharusnya terlihat terbalik (angka dan posisi jarum). Jika terlihat normal, foto itu rekayasa.",
+        },
+        {
+          q: "Dua sahabat minum es teh dari teko yang sama. A minum 5 gelas sangat cepat, B minum 1 gelas sangat pelan. Hanya B yang meninggal karena racun. Di mana letak racunnya?",
+          options: [
+            "Di dasar gelas B yang sudah diolesi sebelumnya.",
+            "Di dalam es batu yang hanya sempat mencair saat B minum perlahan.",
+            "Di pinggiran teko yang hanya mengenai gelas B.",
+          ],
+          correct: 1,
+          rationale:
+            "Logika Waktu: Racun dibekukan di dalam es batu. A minum sangat cepat sehingga es belum sempat mencair. B minum pelan, memberi waktu es beracun mencair dan bercampur dengan tehnya.",
+        },
+        {
+          q: "Pencurian di Restoran: Koki mengaku sedang menyiapkan sarapan saat seorang pelanggan kehilangan perhiasannya jam 11 malam. Kenapa ini mencurigakan?",
+          options: [
+            "Jam 11 malam bukan waktunya menyiapkan sarapan.",
+            "Koki biasanya tidak bekerja sampai larut malam.",
+            "Perhiasan tidak mungkin hilang di dapur.",
+          ],
+          correct: 0,
+          rationale:
+            "Logika Waktu: Sarapan (breakfast) disiapkan di pagi hari. Menyiapkan sarapan pada jam 11 malam adalah alibi yang sangat tidak logis untuk koki yang sedang bertugas.",
+        },
+        {
+          q: "Mayat ditemukan di bawah apartemen 10 lantai. Detektif naik ke setiap lantai, membuka jendela, dan melempar koin. Dia menyimpulkan ini PEMBUNUHAN. Kenapa?",
+          options: [
+            "Karena koin tidak jatuh di dekat mayat.",
+            "Karena semua jendela ditemukan dalam keadaan tertutup rapat dari dalam.",
+            "Karena tidak ada saksi mata di sekitar gedung.",
+          ],
+          correct: 1,
+          rationale:
+            "Logika TKP: Jika korban melompat sendiri (bunuh diri), jendela asal tempatnya melompat pasti akan tertinggal dalam keadaan terbuka. Jika semua jendela tertutup, berarti ada orang lain yang menutupnya setelah korban jatuh.",
+        },
+        {
+          q: "Ilmuwan tewas di lab. Pesan kematian tertulis: '28-27-57-16'. Suspeknya: Nicolas, Bill, dan Felix. Siapa pelakunya?",
+          options: ["Felix", "Nicolas", "Bill"],
+          correct: 1,
+          rationale:
+            "Logika Tabel Periodik: Angka tersebut merujuk pada nomor atom: 28 (Ni), 27 (Co), 57 (La), dan 16 (S). Jika digabungkan menjadi: Ni-Co-La-S (Nicolas).",
+        },
+        {
+          q: "Sabotase Mesin: Seorang teknisi mengaku mesin rusak karena terkena air hujan kemarin sore, padahal kemarin sore cuaca sangat panas dan kering di seluruh kota. Kenapa dia berbohong?",
+          options: [
+            "Dia ingin mendapatkan uang asuransi.",
+            "Dia menutupi kesalahannya sendiri dengan menyalahkan cuaca.",
+            "Dia tidak tahu ramalan cuaca.",
+          ],
+          correct: 1,
+          rationale:
+            "Fakta Kontradiksi: Alibi teknisi langsung terbantahkan oleh fakta cuaca yang sebenarnya. Dia menggunakan peristiwa yang tidak pernah terjadi untuk menutupi kelalaiannya.",
+        },
+        {
+          q: "Mayat ditemukan di gurun dengan tas punggung tertutup rapat. Penyebab kematian: Benturan keras akibat jatuh. Apa kemungkinan isi tas tersebut?",
+          options: [
+            "Batu pemberat.",
+            "Parasut yang gagal mengembang.",
+            "Emas hasil rampokan.",
+          ],
+          correct: 1,
+          rationale:
+            "Deduksi Situasional: Jatuh dan tewas di tengah gurun datar tanpa gedung atau tebing hanya mungkin jika orang tersebut jatuh dari langit. Tas punggung itu pastilah parasut yang gagal terbuka.",
+        },
+        {
+          q: "Kasus Pencurian Sekolah: Jam tangan guru hilang. A: 'Saya di kantin.' B: 'Saya di perpustakaan.' C: 'Saya di kelas sedang menggambar.' Namun, hari itu adalah hari libur nasional dan sekolah tutup. Siapa yang berbohong?",
+          options: ["Hanya A", "Hanya B dan C", "Semua suspek berbohong"],
+          correct: 2,
+          rationale:
+            "Logika Kalender: Karena sekolah tutup pada hari libur nasional, tidak mungkin ada siswa yang berada di kantin, perpustakaan, atau kelas. Semua alibi mereka adalah karangan.",
+        },
+      ];
+
+      let currentIdx = 0;
+      let score = 0;
+
+      function startQuiz() {
+        document.getElementById("start-screen").style.display = "none";
+        document.getElementById("quiz-screen").style.display = "flex";
+        loadQuestion();
+      }
+
+      function loadQuestion() {
+        const c = cases[currentIdx];
+        document.getElementById("case-title").innerText =
+          `KASUS #${currentIdx + 1}`;
+        document.getElementById("progress-text").innerText =
+          `${currentIdx + 1} / ${cases.length}`;
+        document.getElementById("question").innerText = c.q;
+        document.getElementById("progress-bar").style.width =
+          ((currentIdx + 1) / cases.length) * 100 + "%";
+
+        const optionsDiv = document.getElementById("options");
+        optionsDiv.innerHTML = "";
+
+        c.options.forEach((opt, index) => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn";
+          btn.innerText = opt;
+          btn.onclick = (e) => handleAnswer(index, e.currentTarget);
+          optionsDiv.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(selectedIdx, btnElement) {
+        const isCorrect = selectedIdx === cases[currentIdx].correct;
+
+        const buttons = document.querySelectorAll(".option-btn");
+        buttons.forEach((b) => (b.style.pointerEvents = "none")); // Disable multiple clicks
+
+        if (isCorrect) {
+          btnElement.classList.add("correct-choice");
+          score++;
+        } else {
+          btnElement.classList.add("wrong-choice");
+          buttons[cases[currentIdx].correct].classList.add("correct-choice");
+        }
+
+        setTimeout(() => {
+          showFeedback(isCorrect);
+        }, 1000);
+      }
+
+      function showFeedback(isCorrect) {
+        document.getElementById("quiz-screen").style.display = "none";
+        document.getElementById("feedback-screen").style.display = "flex";
+
+        const status = document.getElementById("feedback-status");
+        status.innerText = isCorrect
+          ? "Analisis Tepat! ✅"
+          : "Salah Deduksi! ❌";
+        status.style.color = isCorrect
+          ? "var(--success-green)"
+          : "var(--blood-red)";
+
+        document.getElementById("rationale").innerText =
+          cases[currentIdx].rationale;
+      }
+
+      function nextQuestion() {
+        currentIdx++;
+        document.getElementById("feedback-screen").style.display = "none";
+
+        if (currentIdx < cases.length) {
+          document.getElementById("quiz-screen").style.display = "flex";
+          loadQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("result-screen").style.display = "flex";
+        document.getElementById("final-score").innerText = score;
+
+        const charName = document.getElementById("char-name");
+        const analysis = document.getElementById("analysis");
+        const icon = document.getElementById("char-icon");
+
+        if (score === 10) {
+          icon.innerText = "🎻";
+          charName.innerText = "Sherlock Holmes Abad 21";
+          analysis.innerHTML =
+            "<b>Analisis:</b> Anda memiliki kemampuan observasi yang menakutkan. Tidak ada detail sekecil apa pun yang luput dari pandangan Anda. Anda berpikir secara lateral dan mampu membedakan fakta dari kebohongan dalam hitungan detik. Dunia membutuhkan detektif seperti Anda!";
+        } else if (score >= 7) {
+          icon.innerText = "👓";
+          charName.innerText = "Shinichi Kudo (Conan)";
+          analysis.innerHTML =
+            "<b>Analisis:</b> Logika Anda sangat kuat dan didukung oleh pengetahuan umum yang luas. Anda sangat baik dalam menghubungkan anomali fisik dengan kebohongan tersangka. Sedikit lagi latihan ketelitian, dan Anda akan menjadi legenda.";
+        } else if (score >= 5) {
+          icon.innerText = "🧐";
+          charName.innerText = "Detektif Senior Poirot";
+          analysis.innerHTML =
+            "<b>Analisis:</b> Anda mengandalkan psikologi dan logika dasar yang sehat. Anda mampu menangkap kebohongan yang jelas, namun terkadang masih terjebak pada detail teknis yang lebih dalam. Terus asah sel-sel abu-abu Anda!";
+        } else {
+          icon.innerText = "🍺";
+          charName.innerText = "Kogoro Mouri";
+          analysis.innerHTML =
+            "<b>Analisis:</b> Anda cenderung terburu-buru dalam mengambil kesimpulan dan sering terjebak oleh alibi yang tampak meyakinkan. Anda sangat jujur, sehingga sulit membayangkan kelicikan para pelaku. Cobalah untuk lebih skeptis terhadap apa pun yang terlihat di permukaan.";
+        }
+      }
+    </script>
+
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

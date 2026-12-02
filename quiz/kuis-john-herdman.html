@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Jenius Taktik: John Herdman</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background: #1a1a1a;
+        color: #ffffff;
+      }
+      h1,
+      h2 {
+        font-family: "Oswald", sans-serif;
+        text-transform: uppercase;
+      }
+      .quiz-card {
+        background: #262626;
+        border-top: 5px solid #e11d48;
+        border-radius: 12px;
+      }
+      .option-btn {
+        background: #333333;
+        transition: all 0.2s ease;
+        border: 1px solid #444444;
+      }
+      .option-btn:hover:not(:disabled) {
+        background: #444444;
+        border-color: #e11d48;
+        transform: translateX(5px);
+      }
+      .correct {
+        background-color: #059669 !important;
+        border-color: #10b981 !important;
+      }
+      .wrong {
+        background-color: #dc2626 !important;
+        border-color: #ef4444 !important;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex items-center justify-center p-4">
+    <div id="quiz-container" class="w-full max-w-md p-8 quiz-card shadow-2xl">
+      <!-- Progress Indicator -->
+      <div class="flex justify-between items-center mb-6">
+        <span id="step-count" class="text-sm font-bold text-gray-400"
+          >PERTANYAAN 1/7</span
+        >
+        <div class="h-1.5 w-32 bg-gray-700 rounded-full">
+          <div
+            id="progress-bar"
+            class="h-1.5 bg-rose-600 rounded-full"
+            style="width: 14%"
+          ></div>
+        </div>
+      </div>
+
+      <div id="question-box">
+        <h2 id="question-text" class="text-2xl mb-6 leading-tight"></h2>
+        <div id="options-container" class="flex flex-col gap-3">
+          <!-- Pilihan Jawaban -->
+        </div>
+      </div>
+
+      <div id="result-box" class="hidden text-center">
+        <div
+          class="mb-4 inline-block p-4 rounded-full bg-rose-600/20 text-rose-500"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-12 w-12"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
+          </svg>
+        </div>
+        <h2 class="text-4xl font-bold mb-2">SELESAI!</h2>
+        <p id="score-text" class="text-xl mb-6 text-gray-300"></p>
+        <div
+          id="badge-text"
+          class="text-rose-500 font-bold tracking-widest mb-8"
+        ></div>
+        <button
+          onclick="location.reload()"
+          class="w-full py-4 bg-rose-600 hover:bg-rose-700 rounded-lg font-bold transition"
+        >
+          MAIN LAGI
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const quizData = [
+        {
+          question: "Berasal dari negara manakah pelatih John Herdman?",
+          options: ["Kanada", "Inggris", "Selandia Baru", "Australia"],
+          answer: "Inggris",
+        },
+        {
+          question:
+            "John Herdman mencatat sejarah sebagai pelatih pertama yang meloloskan Timnas Wanita dan Pria ke Piala Dunia di negara yang sama. Negara mana itu?",
+          options: ["Selandia Baru", "Inggris", "Kanada", "Amerika Serikat"],
+          answer: "Kanada",
+        },
+        {
+          question:
+            "Sebelum menangani timnas pria, Herdman membawa timnas wanita Kanada meraih medali emas di ajang apa?",
+          options: [
+            "Piala Dunia Wanita",
+            "Olimpiade Tokyo 2020",
+            "Pan American Games 2011",
+            "Piala Emas CONCACAF",
+          ],
+          answer: "Pan American Games 2011",
+        },
+        {
+          question:
+            "Tim nasional manakah yang pertama kali dilatih John Herdman di level senior?",
+          options: [
+            "Inggris Wanita",
+            "Selandia Baru Wanita",
+            "Kanada Pria",
+            "Sunderland Akademi",
+          ],
+          answer: "Selandia Baru Wanita",
+        },
+        {
+          question:
+            "Setelah sukses di level internasional, John Herdman kini melatih klub MLS mana?",
+          options: [
+            "Inter Miami",
+            "Toronto FC",
+            "Vancouver Whitecaps",
+            "CF Montreal",
+          ],
+          answer: "Toronto FC",
+        },
+        {
+          question:
+            "Pada Piala Dunia 2022, Herdman membawa Kanada kembali ke panggung dunia setelah absen selama berapa tahun?",
+          options: ["20 Tahun", "36 Tahun", "10 Tahun", "28 Tahun"],
+          answer: "36 Tahun",
+        },
+        {
+          question:
+            "Apa filosofi kepemimpinan Herdman yang sangat terkenal di kalangan pemainnya?",
+          options: [
+            "Moneyball",
+            "The Process",
+            "Cultural Transformation",
+            "Tiki-Taka",
+          ],
+          answer: "Cultural Transformation",
+        },
+      ];
+
+      let currentIdx = 0;
+      let score = 0;
+
+      const questionText = document.getElementById("question-text");
+      const optionsContainer = document.getElementById("options-container");
+      const progressBar = document.getElementById("progress-bar");
+      const stepCount = document.getElementById("step-count");
+      const questionBox = document.getElementById("question-box");
+      const resultBox = document.getElementById("result-box");
+      const scoreText = document.getElementById("score-text");
+      const badgeText = document.getElementById("badge-text");
+
+      function loadQuestion() {
+        const currentData = quizData[currentIdx];
+        questionText.innerText = currentData.question;
+        stepCount.innerText = `PERTANYAAN ${currentIdx + 1}/7`;
+        progressBar.style.width = `${((currentIdx + 1) / quizData.length) * 100}%`;
+
+        optionsContainer.innerHTML = "";
+        currentData.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.className =
+            "option-btn w-full p-4 rounded-lg text-left font-semibold";
+          btn.innerText = opt;
+          btn.onclick = () => selectOption(btn, opt);
+          optionsContainer.appendChild(btn);
+        });
+      }
+
+      function selectOption(btn, choice) {
+        const correct = quizData[currentIdx].answer;
+        const buttons = optionsContainer.querySelectorAll("button");
+
+        buttons.forEach((b) => (b.disabled = true));
+
+        if (choice === correct) {
+          btn.classList.add("correct");
+          score++;
+        } else {
+          btn.classList.add("wrong");
+          buttons.forEach((b) => {
+            if (b.innerText === correct) b.classList.add("correct");
+          });
+        }
+
+        setTimeout(() => {
+          currentIdx++;
+          if (currentIdx < quizData.length) {
+            loadQuestion();
+          } else {
+            finishQuiz();
+          }
+        }, 1000);
+      }
+
+      function finishQuiz() {
+        questionBox.classList.add("hidden");
+        resultBox.classList.remove("hidden");
+        scoreText.innerText = `Kamu menjawab benar ${score} dari ${quizData.length} soal.`;
+
+        if (score === 7) {
+          badgeText.innerText = "TACTICAL MASTERMIND";
+        } else if (score >= 4) {
+          badgeText.innerText = "SOCCER ANALYST";
+        } else {
+          badgeText.innerText = "BEGINNER COACH";
+        }
+      }
+
+      loadQuestion();
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

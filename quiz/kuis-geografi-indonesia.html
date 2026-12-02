@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Trivia Geografi Indonesia</title>
+    <style>
+      :root {
+        --primary-color: #006b5d;
+        --secondary-color: #00bfa5;
+        --bg-color: #f0f4f8;
+        --text-color: #2d3436;
+        --white: #ffffff;
+        --correct-color: #2ecc71;
+        --wrong-color: #e74c3c;
+        --accent-color: #f39c12;
+      }
+
+      * {
+        box-sizing: border-box;
+        font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 100vh;
+        padding: 15px;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 450px;
+        background: var(--white);
+        border-radius: 24px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Home Screen */
+      #home-screen {
+        text-align: center;
+        padding: 30px 20px;
+      }
+
+      .hero-img {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+        border-radius: 18px;
+        margin-bottom: 20px;
+      }
+
+      h1 {
+        font-size: 1.6rem;
+        color: var(--primary-color);
+        margin-bottom: 12px;
+        line-height: 1.2;
+      }
+
+      .desc {
+        font-size: 0.95rem;
+        margin-bottom: 30px;
+        line-height: 1.6;
+        color: #636e72;
+      }
+
+      /* Quiz UI */
+      #quiz-screen,
+      #result-screen {
+        display: none;
+        padding: 20px;
+      }
+
+      .progress-container {
+        margin-bottom: 20px;
+      }
+
+      .progress-bar {
+        width: 100%;
+        height: 10px;
+        background: #dfe6e9;
+        border-radius: 5px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          var(--secondary-color),
+          var(--primary-color)
+        );
+        width: 0%;
+        transition: width 0.4s ease;
+      }
+
+      .q-info {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8rem;
+        font-weight: bold;
+        color: #b2bec3;
+        margin-top: 8px;
+        text-transform: uppercase;
+      }
+
+      .question-text {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 20px;
+        line-height: 1.4;
+        color: var(--primary-color);
+      }
+
+      .options-container {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .option-btn {
+        padding: 16px;
+        border: 2px solid #edf2f7;
+        border-radius: 16px;
+        background: var(--white);
+        cursor: pointer;
+        text-align: left;
+        font-size: 1rem;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        outline: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .option-btn:active {
+        transform: scale(0.98);
+      }
+
+      .option-btn.correct {
+        background-color: var(--correct-color);
+        color: white;
+        border-color: var(--correct-color);
+      }
+
+      .option-btn.wrong {
+        background-color: var(--wrong-color);
+        color: white;
+        border-color: var(--wrong-color);
+      }
+
+      /* Feedback/Explanation Box */
+      #feedback-box {
+        display: none;
+        margin-top: 10px;
+        padding: 15px;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        line-height: 1.5;
+        animation: slideUp 0.3s ease;
+      }
+
+      #feedback-box.show {
+        display: block;
+      }
+
+      .feedback-correct {
+        background-color: #e8f8f0;
+        border-left: 5px solid var(--correct-color);
+        color: #1e8449;
+      }
+
+      .feedback-wrong {
+        background-color: #fdedec;
+        border-left: 5px solid var(--wrong-color);
+        color: #943126;
+      }
+
+      /* Action Buttons */
+      .btn-main {
+        width: 100%;
+        padding: 16px;
+        border: none;
+        border-radius: 16px;
+        background: var(--primary-color);
+        color: white;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(0, 107, 93, 0.3);
+        transition: all 0.3s ease;
+      }
+
+      .btn-main:disabled {
+        background: #b2bec3;
+        box-shadow: none;
+        cursor: not-allowed;
+      }
+
+      /* Result Screen */
+      #result-screen {
+        text-align: center;
+      }
+
+      .score-circle {
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        background: var(--primary-color);
+        color: white;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        margin: 0 auto 25px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      }
+
+      .score-val {
+        font-size: 2.8rem;
+        font-weight: 800;
+      }
+
+      /* Utility */
+      .fade-in {
+        animation: fadeIn 0.4s ease-out;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Home Screen -->
+      <div id="home-screen" class="fade-in">
+        <img
+          src="https://media.suara.com/pictures/653x366/2025/06/04/73754-raja-ampat.webp"
+          alt="Raja Ampat"
+          class="hero-img"
+        />
+        <h1>Kuis Geografi Nusantara</h1>
+        <p class="desc">
+          Jelajahi keindahan dan fakta menarik geografi Indonesia. Apakah kamu
+          cukup mengenal tanah airmu?
+        </p>
+        <button class="btn-main" onclick="startQuiz()">
+          Mulai Petualangan
+        </button>
+      </div>
+
+      <!-- Quiz Screen -->
+      <div id="quiz-screen">
+        <div class="progress-container">
+          <div class="progress-bar">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+          <div class="q-info">
+            <span id="q-counter">Pertanyaan 1/15</span>
+            <span id="score-counter">Benar: 0</span>
+          </div>
+        </div>
+
+        <div id="question-area" class="fade-in">
+          <div class="question-text" id="question-text">Memuat...</div>
+          <div class="options-container" id="options-container"></div>
+
+          <div id="feedback-box">
+            <strong id="feedback-title"></strong>
+            <p id="feedback-text"></p>
+          </div>
+        </div>
+
+        <button
+          id="next-btn"
+          class="btn-main"
+          style="display: none; margin-top: 20px"
+          onclick="nextQuestion()"
+        >
+          Lanjut
+        </button>
+      </div>
+
+      <!-- Result Screen -->
+      <div id="result-screen" class="fade-in">
+        <h1>Selesai!</h1>
+        <p class="desc">Berikut adalah pencapaianmu:</p>
+        <div class="score-circle">
+          <div class="score-val" id="final-score">0</div>
+          <div style="font-size: 0.9rem; font-weight: 600">SKOR</div>
+        </div>
+        <p
+          id="result-msg"
+          class="desc"
+          style="font-weight: bold; color: var(--primary-color)"
+        ></p>
+        <button class="btn-main" onclick="resetQuiz()">Coba Lagi</button>
+      </div>
+    </div>
+
+    <script>
+      const rawQuizData = [
+        {
+          q: "Apa nama sungai terpanjang di Indonesia yang terletak di Pulau Kalimantan?",
+          o: [
+            "Sungai Mahakam",
+            "Sungai Kapuas",
+            "Sungai Barito",
+            "Sungai Musi",
+          ],
+          a: "Sungai Kapuas",
+          r: "Sungai Kapuas di Kalimantan Barat memiliki panjang sekitar 1.143 km.",
+        },
+        {
+          q: "Manakah gunung berapi tertinggi di Indonesia?",
+          o: [
+            "Gunung Semeru",
+            "Gunung Rinjani",
+            "Gunung Kerinci",
+            "Gunung Merapi",
+          ],
+          a: "Gunung Kerinci",
+          r: "Gunung Kerinci di Jambi memiliki ketinggian 3.805 mdpl.",
+        },
+        {
+          q: "Danau Toba merupakan danau vulkanik terbesar di dunia. Terletak di provinsi manakah danau ini?",
+          o: ["Sumatera Barat", "Sumatera Utara", "Aceh", "Riau"],
+          a: "Sumatera Utara",
+          r: "Danau Toba terbentuk dari letusan supervulkan dan menjadi ikon Sumatera Utara.",
+        },
+        {
+          q: "Apa nama danau terbesar di Pulau Sulawesi yang juga merupakan pusat pembangkit listrik tenaga air?",
+          o: ["Danau Matano", "Danau Poso", "Danau Tempe", "Danau Limboto"],
+          a: "Danau Poso",
+          r: "Danau Poso di Sulawesi Tengah adalah danau terbesar di pulau tersebut.",
+        },
+        {
+          q: "Apa nama selat yang memisahkan Pulau Jawa dan Pulau Sumatera?",
+          o: ["Selat Bali", "Selat Makassar", "Selat Sunda", "Selat Madura"],
+          a: "Selat Sunda",
+          r: "Selat Sunda memisahkan ujung barat Jawa dengan ujung selatan Sumatera.",
+        },
+        {
+          q: "Apa nama puncak yang merupakan titik tertinggi di Indonesia?",
+          o: [
+            "Puncak Mandala",
+            "Puncak Trikora",
+            "Puncak Jaya (Carstensz Pyramid)",
+            "Puncak Kerinci",
+          ],
+          a: "Puncak Jaya (Carstensz Pyramid)",
+          r: "Puncak Jaya di Papua memiliki ketinggian 4.884 mdpl dan memiliki salju abadi.",
+        },
+        {
+          q: "Indonesia secara geografis diapit oleh dua samudra, yaitu...",
+          o: [
+            "Samudra Pasifik dan Samudra Atlantik",
+            "Samudra Hindia dan Samudra Pasifik",
+            "Samudra Hindia dan Samudra Arktik",
+            "Samudra Pasifik dan Samudra Antartika",
+          ],
+          a: "Samudra Hindia dan Samudra Pasifik",
+          r: "Secara astronomis dan geografis, Indonesia diapit Samudra Hindia dan Pasifik.",
+        },
+        {
+          q: "Kota manakah yang dijuluki sebagai Kota Khatulistiwa karena dilewati tepat oleh garis lintang 0 derajat?",
+          o: ["Palembang", "Balikpapan", "Pontianak", "Manado"],
+          a: "Pontianak",
+          r: "Pontianak (Kalbar) dilewati garis khatulistiwa dan memiliki tugu khusus sebagai penandanya.",
+        },
+        {
+          q: "Berapakah perkiraan jumlah pulau yang dimiliki Indonesia menurut data terbaru yang telah dibukukan?",
+          o: [
+            "Sekitar 1.000 pulau",
+            "Sekitar 5.000 pulau",
+            "Sekitar 17.000 pulau",
+            "Sekitar 50.000 pulau",
+          ],
+          a: "Sekitar 17.000 pulau",
+          r: "Indonesia tercatat memiliki lebih dari 17.000 pulau, menjadikannya negara kepulauan terbesar.",
+        },
+        {
+          q: "Garis imajiner yang memisahkan tipe fauna Asiatis dengan tipe fauna Peralihan di Indonesia disebut...",
+          o: [
+            "Garis Weber",
+            "Garis Wallace",
+            "Garis Khatulistiwa",
+            "Garis Bujur",
+          ],
+          a: "Garis Wallace",
+          r: "Garis Wallace memisahkan fauna tipe Asia dengan fauna tipe Peralihan (tengah).",
+        },
+        {
+          q: "Apa nama danau yang terkenal memiliki fenomena air tiga warna di Nusa Tenggara Timur?",
+          o: [
+            "Danau Segara Anak",
+            "Danau Kelimutu",
+            "Danau Ranau",
+            "Danau Batur",
+          ],
+          a: "Danau Kelimutu",
+          r: "Danau Kelimutu di Flores memiliki tiga kawah dengan warna air yang sering berubah.",
+        },
+        {
+          q: "Taman Nasional Komodo yang menjadi habitat asli biawak Komodo terletak di provinsi...",
+          o: ["Nusa Tenggara Barat", "Nusa Tenggara Timur", "Bali", "Maluku"],
+          a: "Nusa Tenggara Timur",
+          r: "Taman Nasional Komodo berada di Kabupaten Manggarai Barat, NTT.",
+        },
+        {
+          q: "Pulau manakah di ujung barat Indonesia yang dikenal dengan titik 'Kilometer Nol'?",
+          o: ["Pulau Nias", "Pulau Mentawai", "Pulau Weh", "Pulau Enggano"],
+          a: "Pulau Weh",
+          r: "Pulau Weh (Sabang) adalah titik awal geografis Indonesia di bagian barat.",
+        },
+        {
+          q: "Apa nama danau terdalam di Indonesia yang terletak di Sulawesi Selatan?",
+          o: ["Danau Toba", "Danau Matano", "Danau Singkarak", "Danau Paniai"],
+          a: "Danau Matano",
+          r: "Danau Matano memiliki kedalaman sekitar 590 meter, terdalam di Asia Tenggara.",
+        },
+        {
+          q: "Apa nama provinsi termuda (ke-38) di Indonesia yang diresmikan pada akhir tahun 2022?",
+          o: [
+            "Papua Tengah",
+            "Papua Barat Daya",
+            "Kalimantan Utara",
+            "Papua Selatan",
+          ],
+          a: "Papua Barat Daya",
+          r: "Papua Barat Daya dengan ibu kota Sorong diresmikan sebagai provinsi ke-38.",
+        },
+      ];
+
+      let currentQuestions = [];
+      let currentIndex = 0;
+      let score = 0;
+      let correctCount = 0;
+      let isAnswered = false;
+
+      // Helper shuffle
+      function shuffle(array) {
+        return array.sort(() => Math.random() - 0.5);
+      }
+
+      function startQuiz() {
+        document.getElementById("home-screen").style.display = "none";
+        document.getElementById("quiz-screen").style.display = "block";
+
+        // Acak pertanyaan
+        currentQuestions = shuffle([...rawQuizData]);
+        currentIndex = 0;
+        score = 0;
+        correctCount = 0;
+
+        loadQuestion();
+      }
+
+      function loadQuestion() {
+        isAnswered = false;
+        const qData = currentQuestions[currentIndex];
+
+        // Update UI Progress
+        document.getElementById("q-counter").innerText =
+          `Pertanyaan ${currentIndex + 1}/${currentQuestions.length}`;
+        document.getElementById("score-counter").innerText =
+          `Benar: ${correctCount}`;
+        document.getElementById("progress-fill").style.width =
+          `${(currentIndex / currentQuestions.length) * 100}%`;
+
+        // Set Text
+        document.getElementById("question-text").innerText = qData.q;
+        document.getElementById("next-btn").style.display = "none";
+        document.getElementById("feedback-box").className = "";
+        document.getElementById("feedback-box").style.display = "none";
+
+        // Render Options (Randomize)
+        const optionsContainer = document.getElementById("options-container");
+        optionsContainer.innerHTML = "";
+
+        const shuffledOptions = shuffle([...qData.o]);
+        shuffledOptions.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn fade-in";
+          btn.innerText = opt;
+          btn.onclick = () => selectAnswer(btn, opt, qData.a, qData.r);
+          optionsContainer.appendChild(btn);
+        });
+      }
+
+      function selectAnswer(btn, selected, correct, rationale) {
+        if (isAnswered) return;
+        isAnswered = true;
+
+        const feedbackBox = document.getElementById("feedback-box");
+        const feedbackTitle = document.getElementById("feedback-title");
+        const feedbackText = document.getElementById("feedback-text");
+
+        if (selected === correct) {
+          btn.classList.add("correct");
+          correctCount++;
+          feedbackBox.className = "feedback-correct show";
+          feedbackTitle.innerText = "Benar! 🎉";
+        } else {
+          btn.classList.add("wrong");
+          feedbackBox.className = "feedback-wrong show";
+          feedbackTitle.innerText = "Kurang Tepat 😅";
+
+          // Highlight correct one
+          const buttons = document.querySelectorAll(".option-btn");
+          buttons.forEach((b) => {
+            if (b.innerText === correct) b.classList.add("correct");
+          });
+        }
+
+        feedbackText.innerText = rationale;
+        document.getElementById("next-btn").style.display = "block";
+
+        // Scroll to feedback for small screens
+        setTimeout(() => {
+          feedbackBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }, 100);
+      }
+
+      function nextQuestion() {
+        currentIndex++;
+        if (currentIndex < currentQuestions.length) {
+          loadQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("quiz-screen").style.display = "none";
+        document.getElementById("result-screen").style.display = "block";
+
+        const finalPercent = Math.round(
+          (correctCount / currentQuestions.length) * 100,
+        );
+        document.getElementById("final-score").innerText = finalPercent;
+
+        let msg = "";
+        if (finalPercent === 100)
+          msg = "Sempurna! Kamu adalah Sang Penjelajah Nusantara!";
+        else if (finalPercent >= 80)
+          msg = "Luar biasa! Wawasan geografimu sangat luas.";
+        else if (finalPercent >= 60)
+          msg = "Bagus! Kamu mengenal Indonesia dengan baik.";
+        else
+          msg = "Terus belajar ya! Indonesia punya banyak fakta seru lainnya.";
+
+        document.getElementById("result-msg").innerText = msg;
+      }
+
+      function resetQuiz() {
+        document.getElementById("result-screen").style.display = "none";
+        document.getElementById("home-screen").style.display = "block";
+      }
+    </script>
+
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

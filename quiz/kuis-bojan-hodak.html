@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Fun Fact Bojan Hodak</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap");
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background: #004d99; /* Persib Blue */
+        color: #fff;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+        padding: 20px;
+      }
+
+      .quiz-container {
+        background: #ffffff;
+        color: #333;
+        border-radius: 20px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        width: 100%;
+        max-width: 500px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+      }
+
+      .option-btn {
+        width: 100%;
+        padding: 15px;
+        margin-bottom: 10px;
+        border: 2px solid #e0e0e0;
+        border-radius: 12px;
+        text-align: left;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        background: white;
+      }
+
+      .option-btn:hover {
+        background: #f0f7ff;
+        border-color: #004d99;
+      }
+
+      .option-btn.correct {
+        background: #d4edda;
+        border-color: #28a745;
+        color: #155724;
+      }
+
+      .option-btn.wrong {
+        background: #f8d7da;
+        border-color: #dc3545;
+        color: #721c24;
+      }
+
+      .progress-bar {
+        height: 8px;
+        background: #eee;
+        width: 100%;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: #004d99;
+        width: 0%;
+        transition: width 0.4s ease;
+      }
+
+      #result-screen {
+        display: none;
+        text-align: center;
+        padding: 40px 20px;
+      }
+
+      .score-circle {
+        width: 120px;
+        height: 120px;
+        line-height: 120px;
+        border-radius: 50%;
+        background: #004d99;
+        color: white;
+        font-size: 32px;
+        font-weight: bold;
+        margin: 20px auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="quiz-container" id="quiz-box">
+      <!-- Progress Bar -->
+      <div class="progress-bar">
+        <div id="progress" class="progress-fill"></div>
+      </div>
+
+      <!-- Quiz Content -->
+      <div id="quiz-screen" class="p-6">
+        <div class="flex justify-between items-center mb-4">
+          <span
+            class="text-sm font-bold text-blue-800 uppercase tracking-widest"
+            >Bojan Hodak Quiz</span
+          >
+          <span id="q-count" class="text-sm text-gray-500">Pertanyaan 1/7</span>
+        </div>
+
+        <h2
+          id="question-text"
+          class="text-xl font-bold mb-6 text-gray-800 leading-tight"
+        >
+          Memuat pertanyaan...
+        </h2>
+
+        <div id="options-container">
+          <!-- Pilihan akan muncul di sini -->
+        </div>
+      </div>
+
+      <!-- Result Screen -->
+      <div id="result-screen">
+        <h2 class="text-2xl font-bold text-gray-800">Kuis Selesai!</h2>
+        <div class="score-circle" id="final-score">0</div>
+        <p id="result-message" class="text-gray-600 mb-6 px-4">
+          Hebat! Kamu benar-benar tahu tentang Coach Bojan.
+        </p>
+        <button
+          onclick="location.reload()"
+          class="bg-blue-800 text-white px-8 py-3 rounded-full font-bold hover:bg-blue-900 transition shadow-lg"
+        >
+          Coba Lagi
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const quizData = [
+        {
+          question:
+            "Sebelum melatih Persib, Bojan Hodak pernah membawa klub Malaysia ini juara Piala Malaysia. Klub manakah itu?",
+          options: [
+            "Johor Darul Ta'zim",
+            "Kuala Lumpur City FC",
+            "Selangor FC",
+            "Kedah Darul Aman",
+          ],
+          correct: 1,
+        },
+        {
+          question: "Bojan Hodak lahir di negara mana?",
+          options: ["Serbia", "Bosnia", "Kroasia", "Slovenia"],
+          correct: 2,
+        },
+        {
+          question:
+            "Siapa pemain Persib yang pernah bekerja sama dengan Bojan di KL City sebelum pindah ke Bandung?",
+          options: [
+            "Ciro Alves",
+            "Kevin Ray Mendoza",
+            "Stefano Beltrame",
+            "Nick Kuipers",
+          ],
+          correct: 1,
+        },
+        {
+          question:
+            "Bojan Hodak dikenal sebagai spesialis kompetisi apa karena rekam jejaknya yang sering masuk final?",
+          options: [
+            "Liga Domestik",
+            "Turnamen Pramusim",
+            "Turnamen Cup (Piala)",
+            "Liga Champions Asia",
+          ],
+          correct: 2,
+        },
+        {
+          question:
+            "Apa julukan yang sering diberikan kepada Bojan Hodak karena kepalanya yang plontos dan gaya tegasnya?",
+          options: [
+            "The Professor",
+            "The Magician",
+            "The General",
+            "The Shark",
+          ],
+          correct: 0,
+        },
+        {
+          question:
+            "Selain Malaysia dan Indonesia, di negara Asia mana lagi Bojan pernah melatih?",
+          options: ["Thailand", "Vietnam", "Kamboja", "Laos"],
+          correct: 2,
+        },
+        {
+          question:
+            "Tahun berapa Bojan Hodak resmi diperkenalkan sebagai pelatih utama Persib Bandung?",
+          options: ["2022", "2023", "2024", "2021"],
+          correct: 1,
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+      let canAnswer = true;
+
+      const questionElement = document.getElementById("question-text");
+      const optionsContainer = document.getElementById("options-container");
+      const qCountElement = document.getElementById("q-count");
+      const progressElement = document.getElementById("progress");
+      const quizScreen = document.getElementById("quiz-screen");
+      const resultScreen = document.getElementById("result-screen");
+      const finalScoreElement = document.getElementById("final-score");
+      const resultMessage = document.getElementById("result-message");
+
+      function loadQuestion() {
+        canAnswer = true;
+        const currentData = quizData[currentQuestion];
+
+        // Update UI
+        questionElement.innerText = currentData.question;
+        qCountElement.innerText = `Pertanyaan ${currentQuestion + 1}/${quizData.length}`;
+        progressElement.style.width = `${(currentQuestion / quizData.length) * 100}%`;
+
+        optionsContainer.innerHTML = "";
+        currentData.options.forEach((option, index) => {
+          const button = document.createElement("button");
+          button.innerText = option;
+          button.classList.add("option-btn");
+          button.onclick = () => checkAnswer(index, button);
+          optionsContainer.appendChild(button);
+        });
+      }
+
+      function checkAnswer(selectedIndex, clickedButton) {
+        if (!canAnswer) return;
+        canAnswer = false;
+
+        const correctIndex = quizData[currentQuestion].correct;
+        const allButtons =
+          optionsContainer.getElementsByClassName("option-btn");
+
+        if (selectedIndex === correctIndex) {
+          score++;
+          clickedButton.classList.add("correct");
+        } else {
+          clickedButton.classList.add("wrong");
+          allButtons[correctIndex].classList.add("correct");
+        }
+
+        setTimeout(() => {
+          currentQuestion++;
+          if (currentQuestion < quizData.length) {
+            loadQuestion();
+          } else {
+            showResults();
+          }
+        }, 1500);
+      }
+
+      function showResults() {
+        quizScreen.style.display = "none";
+        resultScreen.style.display = "block";
+        progressElement.style.width = "100%";
+
+        const finalPercentage = Math.round((score / quizData.length) * 100);
+        finalScoreElement.innerText = finalPercentage;
+
+        if (finalPercentage === 100) {
+          resultMessage.innerText =
+            "Luar biasa! Kamu adalah Bobotoh sejati yang tahu segalanya tentang Coach Bojan!";
+        } else if (finalPercentage >= 70) {
+          resultMessage.innerText =
+            "Keren! Pengetahuanmu tentang Coach Bojan sangat luas.";
+        } else {
+          resultMessage.innerText =
+            "Lumayan! Ayo baca lagi fun fact tentang pelatih Persib satu ini.";
+        }
+      }
+
+      // Initialize Quiz
+      window.onload = loadQuestion;
+    </script>
+
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

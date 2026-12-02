@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KUIS: Kalau Kamu Gabung Kabinet, Cocoknya Jadi Menteri Apa?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background-color: #fffafa;
+        background-image: url("https://www.transparenttextures.com/patterns/batik-fractal.png");
+      }
+
+      .hero-gradient {
+        background: linear-gradient(135deg, #b91c1c 0%, #dc2626 100%);
+      }
+
+      .card-container {
+        backdrop-filter: blur(10px);
+        background-color: rgba(255, 255, 255, 0.95);
+        border: 1px solid rgba(220, 38, 38, 0.1);
+      }
+
+      .option-card {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .option-card:hover {
+        border-color: #dc2626;
+        background-color: #fef2f2;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(220, 38, 38, 0.1);
+      }
+
+      .btn-primary {
+        background: linear-gradient(to right, #dc2626, #991b1b);
+        transition: all 0.3s ease;
+      }
+
+      .btn-primary:hover {
+        transform: scale(1.02);
+        box-shadow: 0 10px 15px -3px rgba(220, 38, 38, 0.3);
+      }
+
+      .progress-fill {
+        transition: width 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .animate-fade {
+        animation: fadeIn 0.5s ease-out forwards;
+      }
+
+      .flag-accent {
+        height: 4px;
+        background: linear-gradient(90deg, #dc2626 50%, #ffffff 50%);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex items-center justify-center p-6">
+    <!-- Dekorasi Garuda Latar Belakang -->
+    <div
+      class="fixed inset-0 flex items-center justify-center opacity-[0.03] pointer-events-none"
+    >
+      <svg width="600" height="600" viewBox="0 0 24 24" fill="#dc2626">
+        <path d="M12 2L4.5 20.29L5.21 21L12 18L18.79 21L19.5 20.29L12 2Z" />
+      </svg>
+    </div>
+
+    <div
+      id="main-container"
+      class="max-w-xl w-full card-container rounded-[2rem] shadow-2xl overflow-hidden relative animate-fade"
+    >
+      <div class="flag-accent"></div>
+
+      <!-- Header Section -->
+      <header class="hero-gradient p-8 text-white text-center">
+        <div
+          class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-bold tracking-widest mb-3 uppercase"
+        >
+          Kabinet RI Interactive
+        </div>
+        <h1 class="text-2xl md:text-3xl font-extrabold leading-tight">
+          Menteri Apa Kamu?
+        </h1>
+        <p class="text-white/80 text-sm mt-2">
+          Temukan peranmu dalam membangun peradaban bangsa
+        </p>
+      </header>
+
+      <!-- Progress Bar -->
+      <div id="progress-container" class="hidden h-1.5 w-full bg-gray-100">
+        <div
+          id="progress-bar"
+          class="h-full bg-red-600 progress-fill"
+          style="width: 0%"
+        ></div>
+      </div>
+
+      <!-- Content Area -->
+      <main class="p-8">
+        <!-- Start Screen -->
+        <div id="start-screen" class="text-center">
+          <div class="mb-8">
+            <div
+              class="w-20 h-20 bg-red-50 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-red-100"
+            >
+              <svg
+                class="w-10 h-10 text-red-600"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+                />
+              </svg>
+            </div>
+            <h2 class="text-xl font-bold text-gray-800">Siap Mengabdi?</h2>
+            <p class="text-gray-500 mt-2 text-sm">
+              Jawab 10 pertanyaan singkat untuk melihat kecocokan profilmu
+              dengan menteri di Indonesia.
+            </p>
+          </div>
+          <button
+            onclick="startQuiz()"
+            class="btn-primary w-full text-white font-bold py-4 rounded-xl shadow-lg"
+          >
+            Mulai Uji Kompetensi
+          </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden animate-fade">
+          <div class="flex justify-between items-center mb-6">
+            <span
+              id="question-count"
+              class="text-xs font-bold text-red-600 uppercase tracking-wider"
+              >Pertanyaan 1/10</span
+            >
+          </div>
+
+          <h3
+            id="question-text"
+            class="text-lg font-bold text-gray-800 mb-6 leading-relaxed"
+          >
+            <!-- Pertanyaan akan muncul di sini -->
+          </h3>
+
+          <div id="options" class="space-y-3">
+            <!-- Opsi akan muncul di sini -->
+          </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden text-center animate-fade">
+          <div
+            id="result-icon"
+            class="w-24 h-24 bg-red-600 text-white rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-xl shadow-red-200"
+          >
+            <!-- Icon hasil -->
+          </div>
+          <p
+            class="text-red-600 font-bold text-sm uppercase tracking-widest mb-1"
+          >
+            Hasil Rekomendasi:
+          </p>
+          <h2
+            id="result-title"
+            class="text-3xl font-extrabold text-gray-900 mb-4"
+          >
+            Menteri Keuangan
+          </h2>
+
+          <div class="bg-gray-50 rounded-2xl p-6 mb-8 border border-gray-100">
+            <p
+              id="result-description"
+              class="text-gray-600 text-sm leading-relaxed italic"
+            >
+              <!-- Deskripsi hasil -->
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3">
+            <button
+              onclick="location.reload()"
+              class="btn-primary text-white font-bold py-4 rounded-xl"
+            >
+              Ulangi Kuis
+            </button>
+            <button
+              onclick="copyToClipboard()"
+              id="share-btn"
+              class="text-gray-400 text-xs hover:text-red-600 transition-colors py-2"
+            >
+              Salin Tautan Kuis
+            </button>
+          </div>
+        </div>
+      </main>
+
+      <footer class="p-6 pt-0 text-center">
+        <p
+          class="text-[10px] text-gray-400 uppercase tracking-[0.2em] font-bold"
+        >
+          Indonesia Maju &bull; 2026
+        </p>
+      </footer>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          q: "Ada masalah mendesak di masyarakat, apa reaksi pertamamu?",
+          options: [
+            {
+              text: "Menghitung anggaran yang tersedia untuk solusi",
+              score: { keuangan: 10 },
+            },
+            {
+              text: "Menghubungi pihak terkait untuk kolaborasi internasional",
+              score: { luar_negeri: 10 },
+            },
+            {
+              text: "Mencari cara baru atau teknologi untuk menyelesaikannya",
+              score: { pendidikan: 10 },
+            },
+            {
+              text: "Langsung turun ke lapangan melihat kondisi warga",
+              score: { sosial: 10 },
+            },
+            {
+              text: "Menganalisis potensi ancaman terhadap keamanan wilayah",
+              score: { pertahanan: 10 },
+            },
+          ],
+        },
+        {
+          q: "Apa prioritas utamamu dalam bekerja untuk negara?",
+          options: [
+            {
+              text: "Efisiensi dan transparansi penggunaan dana publik",
+              score: { keuangan: 10 },
+            },
+            {
+              text: "Harmoni hubungan diplomatik antar negara",
+              score: { luar_negeri: 10 },
+            },
+            {
+              text: "Mencerdaskan kehidupan bangsa melalui inovasi",
+              score: { pendidikan: 10 },
+            },
+            {
+              text: "Keadilan sosial dan pemberdayaan masyarakat miskin",
+              score: { sosial: 10 },
+            },
+            {
+              text: "Menjaga integritas kedaulatan dan keamanan",
+              score: { pertahanan: 10 },
+            },
+          ],
+        },
+        {
+          q: "Bagaimana gayamu saat memimpin rapat kabinet?",
+          options: [
+            {
+              text: "Sangat fokus pada data, angka, dan efisiensi",
+              score: { keuangan: 10 },
+            },
+            {
+              text: "Tenang, diplomatis, dan mengutamakan konsensus",
+              score: { luar_negeri: 10 },
+            },
+            {
+              text: "Inspiratif, kreatif, dan terbuka pada ide baru",
+              score: { pendidikan: 10 },
+            },
+            {
+              text: "Empatik, inklusif, dan mendengar keluhan akar rumput",
+              score: { sosial: 10 },
+            },
+            {
+              text: "Tegas, disiplin, dan berorientasi pada target",
+              score: { pertahanan: 10 },
+            },
+          ],
+        },
+        {
+          q: "Jika ada sisa anggaran akhir tahun, akan dialokasikan ke mana?",
+          options: [
+            {
+              text: "Dana cadangan negara untuk stabilitas ekonomi",
+              score: { keuangan: 10 },
+            },
+            {
+              text: "Penguatan representasi dan promosi Indonesia di luar negeri",
+              score: { luar_negeri: 10 },
+            },
+            {
+              text: "Peningkatan infrastruktur riset dan pendidikan",
+              score: { pendidikan: 10 },
+            },
+            {
+              text: "Bantuan sosial tunai untuk masyarakat prasejahtera",
+              score: { sosial: 10 },
+            },
+            {
+              text: "Modernisasi alutsista dan keamanan wilayah",
+              score: { pertahanan: 10 },
+            },
+          ],
+        },
+        {
+          q: "Apa topik bacaan favoritmu di akhir pekan?",
+          options: [
+            {
+              text: "Perkembangan ekonomi dan kebijakan fiskal",
+              score: { keuangan: 10 },
+            },
+            {
+              text: "Hubungan internasional dan dinamika PBB",
+              score: { luar_negeri: 10 },
+            },
+            {
+              text: "Tren teknologi dan metodologi pembelajaran",
+              score: { pendidikan: 10 },
+            },
+            {
+              text: "Isu kemanusiaan dan pemberdayaan masyarakat",
+              score: { sosial: 10 },
+            },
+            {
+              text: "Geopolitik dan strategi pertahanan global",
+              score: { pertahanan: 10 },
+            },
+          ],
+        },
+        {
+          q: "Temanmu sedang berkonflik, apa yang kamu lakukan?",
+          options: [
+            {
+              text: "Menjelaskan logika untung-rugi dari konflik tersebut",
+              score: { keuangan: 10 },
+            },
+            {
+              text: "Menjadi jembatan komunikasi (mediator) yang netral",
+              score: { luar_negeri: 10 },
+            },
+            {
+              text: "Mencari literatur atau cara baru untuk berdamai",
+              score: { pendidikan: 10 },
+            },
+            {
+              text: "Memberikan dukungan nyata dan bantuan moral",
+              score: { sosial: 10 },
+            },
+            {
+              text: "Memastikan teman merasa aman dari ancaman apapun",
+              score: { pertahanan: 10 },
+            },
+          ],
+        },
+        {
+          q: "Apa moto hidup yang paling mewakili pribadimu?",
+          options: [
+            {
+              text: "Integritas dalam mengelola modal dan sumber daya",
+              score: { keuangan: 10 },
+            },
+            {
+              text: "Hubungan baik adalah modal utama keberhasilan",
+              score: { luar_negeri: 10 },
+            },
+            {
+              text: "Terus belajar dan berinovasi tanpa henti",
+              score: { pendidikan: 10 },
+            },
+            {
+              text: "Bakti sosial untuk kesejahteraan bersama",
+              score: { sosial: 10 },
+            },
+            {
+              text: "Disiplin mati untuk kejayaan bangsa",
+              score: { pertahanan: 10 },
+            },
+          ],
+        },
+        {
+          q: "Bagaimana caramu menghadapi kritik publik?",
+          options: [
+            {
+              text: "Memaparkan transparansi data sebagai jawaban",
+              score: { keuangan: 10 },
+            },
+            {
+              text: "Membangun dialog diplomatis untuk kesepahaman",
+              score: { luar_negeri: 10 },
+            },
+            {
+              text: "Menerima sebagai masukan untuk pembaruan sistem",
+              score: { pendidikan: 10 },
+            },
+            {
+              text: "Mendengarkan dengan hati dan memberi solusi nyata",
+              score: { sosial: 10 },
+            },
+            {
+              text: "Menghadapi dengan tegas demi stabilitas organisasi",
+              score: { pertahanan: 10 },
+            },
+          ],
+        },
+        {
+          q: "Kamu ingin dikenal sebagai pemimpin yang seperti apa?",
+          options: [
+            {
+              text: "Pemimpin yang handal, jujur, dan berintegritas",
+              score: { keuangan: 10 },
+            },
+            {
+              text: "Pemimpin yang pandai bergaul dan disegani dunia",
+              score: { luar_negeri: 10 },
+            },
+            {
+              text: "Pemimpin yang cerdas, modern, dan visioner",
+              score: { pendidikan: 10 },
+            },
+            {
+              text: "Pemimpin yang peduli dan selalu ada untuk rakyat",
+              score: { sosial: 10 },
+            },
+            {
+              text: "Pemimpin yang gagah, berani, dan berwibawa",
+              score: { pertahanan: 10 },
+            },
+          ],
+        },
+        {
+          q: "Apa warisan (legacy) yang ingin kamu tinggalkan?",
+          options: [
+            {
+              text: "Ekonomi yang kuat dan keuangan negara yang sehat",
+              score: { keuangan: 10 },
+            },
+            {
+              text: "Citra positif dan pengaruh besar di kancah global",
+              score: { luar_negeri: 10 },
+            },
+            {
+              text: "Sistem pendidikan dan inovasi kelas dunia",
+              score: { pendidikan: 10 },
+            },
+            { text: "Keadilan sosial dan zero-poverty", score: { sosial: 10 } },
+            {
+              text: "Keamanan wilayah dan kedaulatan yang kokoh",
+              score: { pertahanan: 10 },
+            },
+          ],
+        },
+      ];
+
+      const results = {
+        keuangan: {
+          title: "Menteri Keuangan",
+          desc: "Gelar: The Master of Stability. Kamu adalah tipe orang yang sangat logis dan teratur. Kamu percaya bahwa tanpa fondasi ekonomi dan manajemen yang kuat, sebuah rencana tidak akan jalan. Kamu sangat teliti terhadap detail.",
+          icon: `<svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`,
+        },
+        luar_negeri: {
+          title: "Menteri Luar Negeri",
+          desc: "Gelar: The Master of Diplomacy. Kamu punya kemampuan komunikasi luar biasa. Kamu percaya bahwa kolaborasi dan menjaga hubungan baik adalah kunci menyelesaikan masalah dunia. Diplomasi adalah senjatamu.",
+          icon: `<svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`,
+        },
+        pendidikan: {
+          title: "Mendikbudristek",
+          desc: "Gelar: The Future Visionary. Kamu tidak puas dengan cara lama. Kamu selalu ingin belajar, berinovasi, dan menciptakan sistem baru yang lebih modern bagi generasi mendatang. Teknologi adalah sahabatmu.",
+          icon: `<svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>`,
+        },
+        sosial: {
+          title: "Menteri Sosial",
+          desc: "Gelar: The Compassionate Hero. Hatimu sangat besar. Kamu bekerja bukan untuk angka atau jabatan semata, tapi untuk memastikan tidak ada satu orang pun yang tertinggal di belakang. Empatimu sangat kuat.",
+          icon: `<svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>`,
+        },
+        pertahanan: {
+          title: "Menteri Pertahanan",
+          desc: "Gelar: The Iron Shield. Kamu adalah pelindung kedaulatan. Bagimu, keamanan dan integritas wilayah adalah harga mati. Kamu tegas, disiplin, dan punya prinsip yang sangat kuat serta setia pada negara.",
+          icon: `<svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>`,
+        },
+      };
+
+      let currentIdx = 0;
+      let userScores = {
+        keuangan: 0,
+        luar_negeri: 0,
+        pendidikan: 0,
+        sosial: 0,
+        pertahanan: 0,
+      };
+
+      function startQuiz() {
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        document
+          .getElementById("progress-container")
+          .classList.remove("hidden");
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        const data = questions[currentIdx];
+        document.getElementById("question-count").innerText =
+          `Pertanyaan ${currentIdx + 1} / ${questions.length}`;
+        document.getElementById("question-text").innerText = data.q;
+        document.getElementById("progress-bar").style.width =
+          `${(currentIdx / questions.length) * 100}%`;
+
+        const optionsDiv = document.getElementById("options");
+        optionsDiv.innerHTML = "";
+
+        data.options.forEach((opt, i) => {
+          const button = document.createElement("button");
+          button.className =
+            "option-card w-full p-4 rounded-2xl border-2 border-gray-100 text-left flex items-center group animate-fade";
+          button.style.animationDelay = `${i * 0.1}s`;
+          button.innerHTML = `
+                    <span class="w-8 h-8 rounded-lg bg-gray-50 text-gray-400 group-hover:bg-red-600 group-hover:text-white flex items-center justify-center text-xs font-bold mr-4 transition-colors">
+                        ${String.fromCharCode(65 + i)}
+                    </span>
+                    <span class="text-sm font-semibold text-gray-700">${opt.text}</span>
+                `;
+          button.onclick = () => handleAnswer(opt.score);
+          optionsDiv.appendChild(button);
+        });
+      }
+
+      function handleAnswer(scoreObj) {
+        for (let cat in scoreObj) {
+          userScores[cat] += scoreObj[cat];
+        }
+
+        if (currentIdx < questions.length - 1) {
+          currentIdx++;
+          renderQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("progress-container").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+
+        let winner = "keuangan";
+        let max = -1;
+        for (let cat in userScores) {
+          if (userScores[cat] > max) {
+            max = userScores[cat];
+            winner = cat;
+          }
+        }
+
+        const res = results[winner];
+        document.getElementById("result-title").innerText = res.title;
+        document.getElementById("result-description").innerText = res.desc;
+        document.getElementById("result-icon").innerHTML = res.icon;
+      }
+
+      function copyToClipboard() {
+        const url = window.location.href;
+        const tempInput = document.createElement("input");
+        tempInput.value = url;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand("copy");
+        document.body.removeChild(tempInput);
+
+        const btn = document.getElementById("share-btn");
+        btn.innerText = "Tautan Berhasil Disalin!";
+        setTimeout(() => {
+          btn.innerText = "Salin Tautan Kuis";
+        }, 2000);
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

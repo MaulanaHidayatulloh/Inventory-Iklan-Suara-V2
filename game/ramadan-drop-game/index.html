@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=no"
+    />
+    <title>Ramadan Drop Game</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.55.2/phaser.min.js"></script>
+    <script src="tracker.js" type="module"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #1a1a3e 0%, #0f3460 100%);
+        font-family: "Arial", sans-serif;
+        overflow: hidden;
+      }
+      #game-container {
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        border-radius: 10px;
+        overflow: hidden;
+        max-width: 100vw;
+        max-height: 100vh;
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="game-container"></div>
+
+    <script>
+      const config = {
+        type: Phaser.AUTO,
+        width: 414,
+        height: 736,
+        parent: "game-container",
+        physics: {
+          default: "arcade",
+          arcade: {
+            gravity: { y: 0 },
+            debug: false,
+          },
+        },
+        scene: {
+          preload: preload,
+          create: create,
+          update: update,
+        },
+        scale: {
+          mode: Phaser.Scale.FIT,
+          autoCenter: Phaser.Scale.CENTER_BOTH,
+        },
+      };
+
+      const game = new Phaser.Game(config);
+
+      let basket;
+      let items;
+      let score = 0;
+      let wrongCount = 0;
+      let scoreText;
+      let wrongText;
+      let gameOver = false;
+      let dropTimer;
+      let backgroundMusic;
+      let isMuted = false;
+      let correctSound;
+      let wrongSound;
+      let gameStarted = false;
+
+      const CORRECT_ITEMS = ["dates", "crescent", "lantern", "beads"];
+      const WRONG_ITEMS = ["pork", "alcohol"];
+
+      function preload() {
+        // Load background image
+        this.load.image("background", "assets/images/background.png");
+
+        // Load correct item images
+        this.load.image("dates", "assets/images/dates.png");
+        this.load.image("crescent", "assets/images/crescent.png");
+        this.load.image("lantern", "assets/images/lantern.png");
+        this.load.image("beads", "assets/images/beads.png");
+
+        // Load wrong item images
+        this.load.image("pork", "assets/images/pork.png");
+        this.load.image("alcohol", "assets/images/alcohol.png");
+
+        // Load basket image
+        this.load.image("basket", "assets/images/basket.png");
+
+        // Load sound effects
+        this.load.audio("bgMusic", [
+          "assets/sounds/background.mp3",
+          "assets/sounds/background.ogg",
+        ]);
+        this.load.audio("correctSound", [
+          "assets/sounds/correct.mp3",
+          "assets/sounds/correct.ogg",
+        ]);
+        this.load.audio("wrongSound", [
+          "assets/sounds/wrong.mp3",
+          "assets/sounds/wrong.ogg",
+        ]);
+
+        // Fallback: create basket if image doesn't exist
+        this.load.on("loaderror", (file) => {
+          if (file.key === "basket") {
+            const basketGraphics = this.add.graphics();
+            basketGraphics.fillStyle(0x8b4513, 1);
+            basketGraphics.fillRoundedRect(0, 0, 80, 25, 8);
+            basketGraphics.generateTexture("basket", 80, 25);
+            basketGraphics.destroy();
+          }
+        });
+      }
+
+      function create() {
+        // Add background image
+        const bg = this.add.image(207, 368, "background");
+        bg.setDisplaySize(414, 736);
+
+        // If background image fails to load, create a gradient background
+        if (!this.textures.exists("background")) {
+          const bgGraphics = this.add.graphics();
+          bgGraphics.fillGradientStyle(
+            0x0a2540,
+            0x0a2540,
+            0x1a3a5a,
+            0x1a3a5a,
+            1,
+          );
+          bgGraphics.fillRect(0, 0, 414, 736);
+
+          // Add decorative stars
+          for (let i = 0; i < 20; i++) {
+            const x = Phaser.Math.Between(0, 414);
+            const y = Phaser.Math.Between(0, 400);
+            const star = this.add.graphics();
+            star.fillStyle(0xffd700, 0.6);
+            star.beginPath();
+            const spikes = 5,
+              outerRadius = 3,
+              innerRadius = 1.5;
+            for (let j = 0; j < spikes * 2; j++) {
+              const radius = j % 2 === 0 ? outerRadius : innerRadius;
+              const angle = (j * Math.PI) / spikes - Math.PI / 2;
+              const sx = x + Math.cos(angle) * radius;
+              const sy = y + Math.sin(angle) * radius;
+              if (j === 0) star.moveTo(sx, sy);
+              else star.lineTo(sx, sy);
+            }
+            star.closePath();
+            star.fillPath();
+          }
+        }
+
+        // Create basket
+        basket = this.physics.add.sprite(207, 680, "basket");
+        basket.setCollideWorldBounds(true);
+        basket.setImmovable(true);
+        basket.setScale(1);
+        basket.body.setSize(basket.width * 0.8, basket.height * 0.8);
+
+        // Create items group
+        items = this.physics.add.group();
+
+        // Score text with better visibility
+        scoreText = this.add.text(16, 16, "Skor: 0", {
+          fontSize: "22px",
+          fill: "#FFD700",
+          fontStyle: "bold",
+          stroke: "#000000",
+          strokeThickness: 4,
+        });
+
+        wrongText = this.add.text(16, 46, "Salah: 0/10", {
+          fontSize: "22px",
+          fill: "#FF6B6B",
+          fontStyle: "bold",
+          stroke: "#000000",
+          strokeThickness: 4,
+        });
+
+        // Instructions
+        this.add
+          .text(207, 90, "Ambil item berkah!\nHindari makanan & minuman!", {
+            fontSize: "16px",
+            fill: "#FFFFFF",
+            align: "center",
+            stroke: "#000000",
+            strokeThickness: 3,
+          })
+          .setOrigin(0.5);
+
+        // Mute button
+        const muteBtn = this.add
+          .text(380, 16, "🔊", {
+            fontSize: "28px",
+          })
+          .setInteractive();
+
+        muteBtn.on("pointerdown", () => {
+          isMuted = !isMuted;
+          muteBtn.setText(isMuted ? "🔇" : "🔊");
+          if (backgroundMusic) {
+            if (isMuted) {
+              backgroundMusic.pause();
+            } else {
+              backgroundMusic.resume();
+            }
+          }
+        });
+
+        // Load sounds with error handling
+        try {
+          if (this.cache.audio.exists("bgMusic")) {
+            backgroundMusic = this.sound.add("bgMusic", {
+              loop: true,
+              volume: 0.3,
+            });
+            // console.log('Background music loaded successfully');
+          } else {
+            console.warn("Background music file not found");
+          }
+        } catch (e) {
+          console.error("Error loading background music:", e);
+        }
+
+        try {
+          if (this.cache.audio.exists("correctSound")) {
+            correctSound = this.sound.add("correctSound", { volume: 0.5 });
+          }
+        } catch (e) {
+          console.error("Error loading correct sound:", e);
+        }
+
+        try {
+          if (this.cache.audio.exists("wrongSound")) {
+            wrongSound = this.sound.add("wrongSound", { volume: 0.5 });
+          }
+        } catch (e) {
+          console.error("Error loading wrong sound:", e);
+        }
+
+        // Create Start Game overlay
+        const startOverlay = this.add.graphics();
+        startOverlay.fillStyle(0x000000, 0.8);
+        startOverlay.fillRect(0, 0, 414, 736);
+        startOverlay.setDepth(100);
+
+        const startTitle = this.add
+          .text(207, 250, "Ramadan Drop", {
+            fontSize: "36px",
+            fill: "#FFD700",
+            fontStyle: "bold",
+            stroke: "#000000",
+            strokeThickness: 6,
+          })
+          .setOrigin(0.5)
+          .setDepth(101);
+
+        const startButton = this.add
+          .text(207, 400, "Mulai Main", {
+            fontSize: "24px",
+            fill: "#FFFFFF",
+            backgroundColor: "#8B4513",
+            padding: { x: 30, y: 15 },
+          })
+          .setOrigin(0.5)
+          .setInteractive()
+          .setDepth(101);
+
+        startButton.on("pointerdown", () => {
+          gameStarted = true;
+
+          // Start background music with error handling
+          if (backgroundMusic && !isMuted) {
+            try {
+              backgroundMusic.play();
+            } catch (e) {
+              console.error("Error playing background music:", e);
+            }
+          } else {
+            console.warn("Background music not available or muted");
+          }
+
+          // Remove start overlay
+          startOverlay.destroy();
+          startTitle.destroy();
+          startButton.destroy();
+
+          // Start dropping items
+          dropTimer = this.time.addEvent({
+            delay: 1200,
+            callback: dropItem,
+            callbackScope: this,
+            loop: true,
+          });
+        });
+
+        // Touch/Mouse controls
+        this.input.on("pointermove", (pointer) => {
+          if (!gameOver) {
+            basket.x = Phaser.Math.Clamp(pointer.x, 40, 374);
+          }
+        });
+
+        // Keyboard controls for desktop
+        this.cursors = this.input.keyboard.createCursorKeys();
+
+        // Overlap detection
+        this.physics.add.overlap(basket, items, collectItem, null, this);
+      }
+
+      function update() {
+        if (gameOver || !gameStarted) return;
+
+        // Keyboard movement (for desktop)
+        if (this.cursors.left.isDown) {
+          basket.x -= 6;
+        } else if (this.cursors.right.isDown) {
+          basket.x += 6;
+        }
+
+        // Clamp basket position
+        basket.x = Phaser.Math.Clamp(basket.x, 40, 374);
+
+        // Remove items that fall off screen
+        items.children.entries.forEach((item) => {
+          if (item.y > 760) {
+            item.destroy();
+          }
+        });
+      }
+
+      function dropItem() {
+        if (gameOver || !gameStarted) return;
+
+        const allItems = [...CORRECT_ITEMS, ...WRONG_ITEMS];
+        const itemType = Phaser.Math.RND.pick(allItems);
+        const isCorrect = CORRECT_ITEMS.includes(itemType);
+
+        const x = Phaser.Math.Between(40, 374);
+        const item = items.create(x, -50, itemType);
+
+        // Scale items to appropriate size for mobile
+        item.setScale(0.6);
+        item.setData("correct", isCorrect);
+        item.setVelocityY(Phaser.Math.Between(120, 180));
+
+        // Add rotation for visual effect
+        item.setAngularVelocity(Phaser.Math.Between(-80, 80));
+      }
+
+      function collectItem(basket, item) {
+        const isCorrect = item.getData("correct");
+
+        if (isCorrect) {
+          score += 3;
+          scoreText.setText("Skor: " + score);
+
+          // Play correct sound
+          if (correctSound && !isMuted) {
+            correctSound.play();
+          }
+
+          // Check win condition
+          if (score >= 30) {
+            endGame.call(this, true);
+          }
+        } else {
+          wrongCount++;
+          wrongText.setText("Salah: " + wrongCount + "/10");
+
+          // Play wrong sound
+          if (wrongSound && !isMuted) {
+            wrongSound.play();
+          }
+
+          // Check lose condition
+          if (wrongCount >= 10) {
+            endGame.call(this, false);
+          }
+        }
+
+        item.destroy();
+      }
+
+      function endGame(won) {
+        gameOver = true;
+        dropTimer.remove();
+
+        // Stop background music
+        if (backgroundMusic) {
+          backgroundMusic.stop();
+        }
+
+        // Stop all items
+        items.children.entries.forEach((item) => {
+          item.setVelocity(0, 0);
+          item.setAngularVelocity(0);
+        });
+
+        // Semi-transparent overlay
+        const overlay = this.add.graphics();
+        overlay.fillStyle(0x000000, 0.7);
+        overlay.fillRect(0, 0, 414, 736);
+
+        const endText = won
+          ? "Ramadan Mubarak!\n\nSkor: " + score
+          : "Game Over!\nSalah ambil item\n\nSkor: " + score;
+
+        const resultText = this.add
+          .text(207, 280, endText, {
+            fontSize: "28px",
+            fill: won ? "#00FF00" : "#FF6B6B",
+            align: "center",
+            fontStyle: "bold",
+            stroke: "#000000",
+            strokeThickness: 6,
+          })
+          .setOrigin(0.5);
+
+        const restartText = this.add
+          .text(207, 420, won ? "Kejutan ramadan..." : "Main lagi", {
+            fontSize: "22px",
+            fill: "#FFFFFF",
+            backgroundColor: "#8B4513",
+            padding: { x: 20, y: 12 },
+          })
+          .setOrigin(0.5)
+          .setInteractive();
+
+        if (won) {
+          // Redirect after 3 seconds for winner
+          this.time.delayedCall(3000, () => {
+            window.location.href = "https://suara.com/tag/ramadan";
+          });
+        } else {
+          // Restart option for losers
+          restartText.on("pointerdown", () => {
+            this.scene.restart();
+            score = 0;
+            wrongCount = 0;
+            gameOver = false;
+            gameStarted = false;
+            isMuted = false;
+          });
+        }
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

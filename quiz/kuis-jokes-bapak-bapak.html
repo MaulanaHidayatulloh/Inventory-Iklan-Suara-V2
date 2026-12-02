@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Kuis Kadar Receh Bapak-Bapak</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap");
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 15px;
+        margin: 0;
+        overflow: hidden; /* Mencegah scroll karena ornamen bergerak */
+      }
+
+      /* Ornamen Bergerak */
+      .emoji-bg {
+        position: fixed;
+        top: -50px;
+        font-size: 2rem;
+        z-index: 0;
+        user-select: none;
+        pointer-events: none;
+        animation: fall linear infinite;
+      }
+
+      @keyframes fall {
+        to {
+          transform: translateY(110vh) rotate(360deg);
+        }
+      }
+
+      .glass-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 24px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        max-width: 450px;
+        width: 100%;
+        padding: 25px;
+        text-align: center;
+        position: relative;
+        z-index: 10;
+      }
+
+      .timer-bar {
+        height: 10px;
+        background: #f1f1f1;
+        border-radius: 10px;
+        overflow: hidden;
+        margin: 20px 0;
+      }
+
+      .timer-progress {
+        height: 100%;
+        background: linear-gradient(90deg, #ff4d4d, #f87171);
+        width: 100%;
+        transition: width 0.1s linear;
+      }
+
+      .input-box {
+        border: 2px solid #e2e8f0;
+        transition: all 0.3s ease;
+        -webkit-appearance: none;
+      }
+
+      .input-box:focus {
+        border-color: #fda085;
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(253, 160, 133, 0.2);
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #fda085 0%, #f6d365 100%);
+        color: white;
+        padding: 14px 28px;
+        border-radius: 16px;
+        font-weight: 700;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 12px rgba(253, 160, 133, 0.4);
+        touch-action: manipulation;
+      }
+
+      .btn-primary:active {
+        transform: scale(0.96);
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      @media (max-width: 480px) {
+        .glass-card {
+          padding: 20px;
+        }
+        h1 {
+          font-size: 1.5rem !important;
+        }
+        h2 {
+          font-size: 1.1rem !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Container untuk Emoji Bergerak -->
+    <div id="emoji-container"></div>
+
+    <div class="glass-card">
+      <!-- Start Screen -->
+      <div id="start-screen">
+        <div class="text-5xl mb-4">🤣 😂 🤣</div>
+        <h1
+          class="text-3xl font-extrabold text-orange-600 mb-4 uppercase tracking-tighter"
+        >
+          Uji Kadar Recehmu! ☕
+        </h1>
+        <p class="text-gray-600 mb-8 leading-relaxed">
+          Bisakah kamu menjawab 20 kuis bapak-bapak dalam waktu 10 detik saja?
+        </p>
+        <button onclick="startGame()" class="btn-primary w-full text-lg">
+          Mulai Kuis Sekarang
+        </button>
+      </div>
+
+      <!-- Quiz Screen -->
+      <div id="quiz-screen" class="hidden">
+        <div
+          class="flex justify-between items-center text-xs font-bold text-gray-400 mb-1 uppercase tracking-wider"
+        >
+          <span id="question-number">Soal 1/20</span>
+          <span id="score-display">Skor: 0</span>
+        </div>
+        <div class="timer-bar">
+          <div id="timer-progress" class="timer-progress"></div>
+        </div>
+        <h2
+          id="question-text"
+          class="text-xl font-bold text-gray-800 mb-8 min-h-[4rem] flex items-center justify-center"
+        >
+          Memuat pertanyaan...
+        </h2>
+
+        <input
+          type="text"
+          id="answer-input"
+          class="input-box w-full p-4 rounded-2xl text-center text-lg mb-6"
+          placeholder="Ketik jawabanmu..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+
+        <button
+          id="submit-btn"
+          onclick="checkAnswer()"
+          class="btn-primary w-full text-lg"
+        >
+          Kirim Jawaban
+        </button>
+        <p
+          id="feedback"
+          class="mt-4 font-bold text-sm h-6 transition-all duration-300"
+        ></p>
+      </div>
+
+      <!-- Result Screen -->
+      <div id="result-screen" class="hidden">
+        <div class="text-5xl mb-2">🏁</div>
+        <h2 class="text-3xl font-extrabold text-orange-600 mb-2">
+          Hasil Akhir
+        </h2>
+        <div id="final-score" class="text-6xl font-black text-gray-800 my-6">
+          0
+        </div>
+        <p
+          id="kadar-receh"
+          class="text-lg font-semibold text-gray-700 mb-8 px-4"
+        ></p>
+        <button onclick="location.reload()" class="btn-primary w-full">
+          Coba Lagi Yuk!
+        </button>
+      </div>
+    </div>
+
+    <script>
+      // Efek Ornamen Bergerak
+      const emojiContainer = document.getElementById("emoji-container");
+      const emojis = ["🤣", "😂", "😆", "😜", "👻"];
+
+      function createEmoji() {
+        const emoji = document.createElement("div");
+        emoji.className = "emoji-bg";
+        emoji.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+        emoji.style.left = Math.random() * 100 + "vw";
+        emoji.style.animationDuration = Math.random() * 3 + 2 + "s";
+        emoji.style.opacity = Math.random() * 0.5 + 0.2;
+        emojiContainer.appendChild(emoji);
+
+        setTimeout(() => {
+          emoji.remove();
+        }, 5000);
+      }
+      setInterval(createEmoji, 500);
+
+      const questions = [
+        { q: "Zombie kalau sendirian namanya apa?", a: "zomblo" },
+        { q: "Ikan apa yang suka berhenti di jalan?", a: "pause" },
+        { q: "Sapi apa yang bisa nempel di tembok?", a: "sapiderman" },
+        { q: "Hewan apa yang diam saja?", a: "semut" },
+        { q: "Sayur apa yang dingin banget?", a: "kol" },
+        { q: "Ayam apa yang paling besar?", a: "semesta" },
+        { q: "Buah apa yang paling 'tua' namanya?", a: "manggis" },
+        {
+          q: "Donat tengahnya bolong, kalau yang utuh cintaku pada...?",
+          a: "kamu",
+        },
+        { q: "Ikan apa yang paling malas?", a: "bobo" },
+        { q: "Sapi suaranya Moo, kalau yang instan namanya apa?", a: "mii" },
+        { q: "Sepatu disemir, kalau jengkol di...?", a: "semur" },
+        { q: "Kenapa kura-kura lambat? Karena bawa...?", a: "rumah" },
+        {
+          q: "Ban apa yang ada udaranya tapi nggak bisa dipompa?",
+          a: "bandara",
+        },
+        { q: "Sayur yang sering muncul di akhir film?", a: "tomat" },
+        { q: "Lele yang suka ada di pinggir jalan?", a: "lelepon" },
+        { q: "Kopi apa yang rasanya paling pahit?", a: "kopilih dia" },
+        { q: "Kebo apa yang bikin kita capek?", a: "bogor" },
+        {
+          q: "Kenapa matahari tenggelam? Karena nggak bisa...?",
+          a: "berenang",
+        },
+        { q: "Gajah apa yang nyebelin?", a: "gajah-di" }, // Perubahan Soal 19
+        { q: "Sabun, sabun apa yang paling genit?", a: "colek" },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+      let timer;
+      let timeLimit = 10;
+      let timeLeft = timeLimit;
+      let canAnswer = true;
+
+      function startGame() {
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        showQuestion();
+      }
+
+      function showQuestion() {
+        if (currentQuestion >= questions.length) {
+          showResult();
+          return;
+        }
+
+        canAnswer = true;
+        timeLeft = timeLimit;
+        document.getElementById("feedback").innerText = "";
+        document.getElementById("answer-input").value = "";
+        document.getElementById("answer-input").disabled = false;
+
+        const input = document.getElementById("answer-input");
+        // Menjaga focus agar keyboard muncul di HP tanpa mengganggu layout
+        setTimeout(() => input.focus({ preventScroll: true }), 100);
+
+        document.getElementById("question-number").innerText =
+          `Soal ${currentQuestion + 1}/${questions.length}`;
+        document.getElementById("question-text").innerText =
+          questions[currentQuestion].q;
+
+        startTimer();
+      }
+
+      function startTimer() {
+        clearInterval(timer);
+        const progressBar = document.getElementById("timer-progress");
+
+        timer = setInterval(() => {
+          timeLeft -= 0.1;
+          progressBar.style.width = (timeLeft / timeLimit) * 100 + "%";
+
+          if (timeLeft <= 0) {
+            clearInterval(timer);
+            autoWrong();
+          }
+        }, 100);
+      }
+
+      function checkAnswer() {
+        if (!canAnswer) return;
+
+        const userAns = document
+          .getElementById("answer-input")
+          .value.toLowerCase()
+          .trim();
+        const correctAns = questions[currentQuestion].a.toLowerCase();
+
+        clearInterval(timer);
+        canAnswer = false;
+
+        // Logika pencocokan jawaban (exact match atau mengandung keyword)
+        if (
+          userAns !== "" &&
+          (userAns === correctAns || userAns.includes(correctAns))
+        ) {
+          score++;
+          document.getElementById("score-display").innerText = `Skor: ${score}`;
+          document.getElementById("feedback").innerText =
+            "✅ BENAR! Garing banget!";
+          document.getElementById("feedback").style.color = "#10b981";
+        } else {
+          document.getElementById("feedback").innerText =
+            `❌ SALAH! Jawaban: ${questions[currentQuestion].a}`;
+          document.getElementById("feedback").style.color = "#ef4444";
+        }
+
+        nextQuestion();
+      }
+
+      function autoWrong() {
+        canAnswer = false;
+        document.getElementById("answer-input").disabled = true;
+        document.getElementById("feedback").innerText =
+          `⏰ TELAT! Jawabannya: ${questions[currentQuestion].a}`;
+        document.getElementById("feedback").style.color = "#f59e0b";
+        nextQuestion();
+      }
+
+      function nextQuestion() {
+        currentQuestion++;
+        setTimeout(showQuestion, 1800);
+      }
+
+      function showResult() {
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+        document.getElementById("final-score").innerText = score;
+
+        let kesimpulan = "";
+        if (score >= 18) {
+          kesimpulan =
+            "LEVEL LEGENDA: Kamu adalah Raja Kuis Receh Dunia Akhirat! 😂";
+        } else if (score >= 12) {
+          kesimpulan =
+            "LEVEL KETUA RT: Selera humormu sudah sangat garing dan matang.";
+        } else if (score >= 6) {
+          kesimpulan =
+            "LEVEL AMATIR: Kamu masih waras, tapi sudah mulai tertular virus receh.";
+        } else {
+          kesimpulan =
+            "LEVEL SERIUS: Kamu terlalu serius, butuh asupan es teh manis dan jokes bapak-bapak.";
+        }
+        document.getElementById("kadar-receh").innerText = kesimpulan;
+      }
+
+      document
+        .getElementById("answer-input")
+        .addEventListener("keypress", function (e) {
+          if (e.key === "Enter") {
+            checkAnswer();
+          }
+        });
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

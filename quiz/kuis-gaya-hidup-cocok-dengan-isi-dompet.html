@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Otomotif Suara.com</title>
+    <style>
+      /* Reset & Base Styles */
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+          Arial, sans-serif;
+        /* Background Gambar dipindah ke sini (Body/Luar Kotak) */
+        background:
+          linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.7)),
+          url("https://media.suara.com/pictures/653x366/2023/05/22/80701-berkendara-di-jalan-rusak-pt-yamaha-indonesia-motor-manufacturing-suaradotcom-01.jpg");
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed; /* Agar background tetap diam saat scroll */
+        margin: 0;
+        padding: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center; /* Center vertikal */
+        min-height: 100vh;
+      }
+
+      /* Container Utama (Kotak Putih) */
+      #suara-quiz-wrapper {
+        background: #ffffff; /* Warna dasar putih solid */
+        width: 100%;
+        max-width: 600px;
+        border-radius: 16px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3); /* Shadow lebih tebal agar kontras */
+        overflow: hidden;
+        position: relative;
+      }
+
+      /* Header */
+      .sq-header {
+        background: linear-gradient(135deg, #ce0000 0%, #a80000 100%);
+        color: white;
+        padding: 25px 20px;
+        text-align: center;
+        position: relative;
+        z-index: 2;
+      }
+
+      .sq-header h2 {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 800;
+        line-height: 1.3;
+      }
+
+      /* Progress Bar */
+      .sq-progress-container {
+        background: #f0f0f0;
+        height: 8px;
+        width: 100%;
+        position: relative;
+        z-index: 2;
+      }
+
+      .sq-progress-fill {
+        background: #222;
+        height: 100%;
+        width: 0%;
+        transition: width 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        border-radius: 0 4px 4px 0;
+      }
+
+      /* Content Area - Dibuat Bersih/Putih */
+      .sq-content {
+        padding: 30px 25px;
+        min-height: 350px;
+        position: relative;
+        background: #ffffff; /* Pastikan background putih */
+      }
+
+      /* Start Screen */
+      .sq-start-screen {
+        text-align: center;
+        padding: 10px 0;
+        position: relative;
+        z-index: 1;
+      }
+
+      .sq-start-desc {
+        color: #444;
+        line-height: 1.6;
+        margin-bottom: 30px;
+        font-size: 1.05rem;
+        font-weight: 500;
+      }
+
+      /* Questions Card Styling */
+      .sq-question {
+        display: none;
+        animation: slideUp 0.5s ease-out;
+        position: relative;
+        z-index: 1;
+      }
+
+      .sq-question.active {
+        display: block;
+      }
+
+      .sq-q-text {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: #1a1a1a;
+        margin-bottom: 25px;
+        line-height: 1.5;
+        text-align: center;
+      }
+
+      /* Options Buttons */
+      .sq-options {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .sq-btn {
+        background: #f8f9fa;
+        border: 2px solid #eef2f7;
+        padding: 18px 20px;
+        border-radius: 12px;
+        text-align: left;
+        cursor: pointer;
+        font-size: 1rem;
+        color: #333;
+        transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+        position: relative;
+        font-family: inherit;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      }
+
+      .sq-btn:hover {
+        background: #fff5f5;
+        border-color: #ce0000;
+        color: #ce0000;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(206, 0, 0, 0.1);
+        font-weight: 600;
+      }
+
+      .sq-btn:active {
+        transform: scale(0.98);
+      }
+
+      /* Result Screen */
+      .sq-result {
+        display: none;
+        text-align: center;
+        animation: fadeIn 0.6s ease;
+        position: relative;
+        z-index: 1;
+      }
+
+      .res-img-container {
+        width: 100%;
+        height: 250px;
+        overflow: hidden;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        background: #eee;
+        position: relative;
+      }
+
+      .res-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+      }
+
+      .res-img:hover {
+        transform: scale(1.05);
+      }
+
+      .res-badge {
+        display: inline-block;
+        background: #ce0000;
+        color: white;
+        padding: 6px 18px;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: bold;
+        margin-bottom: 15px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+      }
+
+      .res-title {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: #222;
+        margin: 0 0 5px 0;
+      }
+
+      .res-price {
+        font-size: 1.1rem;
+        color: #ce0000;
+        font-weight: 700;
+        margin-bottom: 20px;
+      }
+
+      .res-box {
+        background: #fdfdfd;
+        border: 1px solid #eee;
+        border-left: 5px solid #ce0000;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        text-align: left;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      }
+
+      .res-motor-label {
+        font-size: 0.75rem;
+        color: #888;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        font-weight: bold;
+      }
+
+      .res-motor {
+        font-size: 1.1rem;
+        font-weight: bold;
+        color: #333;
+      }
+
+      .res-desc {
+        font-size: 1rem;
+        color: #444;
+        line-height: 1.6;
+        margin-bottom: 30px;
+        padding: 0 10px;
+        font-weight: 500;
+      }
+
+      /* Buttons */
+      .sq-action-btn {
+        border: none;
+        padding: 14px 30px;
+        border-radius: 50px;
+        font-weight: bold;
+        cursor: pointer;
+        font-size: 1rem;
+        margin: 5px;
+        transition: all 0.2s;
+        font-family: inherit;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+
+      .btn-start {
+        background: #ce0000;
+        color: white;
+        width: 100%;
+        font-size: 1.2rem;
+        padding: 16px;
+      }
+
+      .btn-restart {
+        background: #333;
+        color: white;
+      }
+
+      .btn-share {
+        background: #25d366; /* WA Color */
+        color: white;
+      }
+
+      .sq-action-btn:hover {
+        opacity: 0.9;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+      }
+
+      /* Footer Credit */
+      .sq-footer {
+        text-align: center;
+        padding: 15px;
+        border-top: 1px solid #eee;
+        font-size: 0.8rem;
+        color: #aaa;
+        background: #ffffff;
+        position: relative;
+        z-index: 2;
+      }
+
+      /* Animation */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Responsive */
+      @media (max-width: 480px) {
+        .sq-q-text {
+          font-size: 1.15rem;
+        }
+        .sq-btn {
+          padding: 15px;
+          font-size: 0.95rem;
+        }
+        .res-title {
+          font-size: 1.5rem;
+        }
+        .res-img-container {
+          height: 200px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="suara-quiz-wrapper">
+      <div class="sq-header">
+        <h2>Cek Cocoklogi: Gaya Hidup vs Motor Impian 🛵</h2>
+      </div>
+
+      <div class="sq-progress-container">
+        <div class="sq-progress-fill" id="sq-progress"></div>
+      </div>
+
+      <div class="sq-content" id="sq-content">
+        <!-- Start Screen -->
+        <div class="sq-start-screen" id="sq-start">
+          <div style="font-size: 5rem; margin-bottom: 15px">🏍️💨</div>
+          <h3 style="font-size: 1.5rem; margin-bottom: 10px; color: #333">
+            Seberapa Mahal Selera Motormu?
+          </h3>
+          <p class="sq-start-desc">
+            Jawab 12 pertanyaan santai tentang kebiasaan sehari-hari.<br />
+            Kami akan menebak motor apa yang paling pas buat dompet dan gaya
+            hidupmu!
+          </p>
+          <button class="sq-action-btn btn-start" onclick="startQuiz()">
+            Mulai Kuis
+          </button>
+        </div>
+
+        <!-- Quiz Container (Questions Injected Here) -->
+        <div id="sq-quiz-body"></div>
+
+        <!-- Result Screen -->
+        <div class="sq-result" id="sq-result">
+          <!-- Result Injected Here -->
+        </div>
+      </div>
+
+      <div class="sq-footer">Kuis Interaktif Otomotif &copy; Suara.com</div>
+    </div>
+
+    <script>
+      // Data Kuis: 12 Pertanyaan
+      const quizData = [
+        {
+          q: "1. Apa menu sarapan/kopi pagi andalanmu?",
+          a: [
+            { t: "Masak sendiri di rumah / sisa semalam (Hemat)", v: 1 },
+            { t: "Bubur ayam / Nasi uduk pinggir jalan", v: 2 },
+            { t: "Roti bakar / Menu sarapan minimarket", v: 3 },
+            { t: "Pesan antar online paket lengkap", v: 4 },
+            { t: "Brunch di kafe estetik / Kopi Artisan", v: 5 },
+          ],
+        },
+        {
+          q: "2. Kalau kuota internet habis, apa reaksimu?",
+          a: [
+            { t: "Cari Wi-Fi gratisan sampai dapat", v: 1 },
+            { t: "Beli paket harian termurah / promo", v: 2 },
+            { t: "Isi ulang paket bulanan standar", v: 3 },
+            { t: "Langganan pascabayar / Unlimited", v: 4 },
+            { t: "Punya 2 HP + Modem, internet gak boleh mati", v: 5 },
+          ],
+        },
+        {
+          q: "3. Transportasi utama yang kamu gunakan saat ini?",
+          a: [
+            { t: "Jalan kaki atau nebeng teman", v: 1 },
+            { t: "Angkutan umum (Angkot/Bus/KRL)", v: 2 },
+            { t: "Motor lama (yang penting jalan)", v: 3 },
+            { t: "Ojek Online / Taksi Online tiap hari", v: 4 },
+            { t: "Mobil pribadi yang nyaman", v: 5 },
+          ],
+        },
+        {
+          q: "4. Tipe HP yang kamu pakai sekarang?",
+          a: [
+            { t: "HP lama / lungsuran, asal bisa WA", v: 1 },
+            { t: "Android entry-level (1-2 jutaan)", v: 2 },
+            { t: "Android Mid-range / iPhone lawas", v: 3 },
+            { t: "iPhone terbaru / Flagship tahun ini", v: 4 },
+            { t: "HP Lipat (Fold) / Ecosystem Apple lengkap", v: 5 },
+          ],
+        },
+        {
+          q: "5. Gimana kondisi dompet saat tanggal tua?",
+          a: [
+            { t: "Kering! Makan mie instan tiap hari", v: 1 },
+            { t: "Pas-pasan, harus nolak ajakan main", v: 2 },
+            { t: "Aman, tapi kurangi jajan", v: 3 },
+            { t: "Santai, masih bisa ke Mall", v: 4 },
+            { t: "Gak kerasa bedanya tanggal muda/tua", v: 5 },
+          ],
+        },
+        {
+          q: "6. Tempat beli baju favorit?",
+          a: [
+            { t: "Pasar kaget / Nunggu lungsuran", v: 1 },
+            { t: "Thrifting / Flash Sale Marketplace", v: 2 },
+            { t: "Brand Lokal yang terjangkau", v: 3 },
+            { t: "Mall (Uniqlo/H&M/Zara)", v: 4 },
+            { t: "Butik Desainer / Brand High-End", v: 5 },
+          ],
+        },
+        {
+          q: "7. Hiburan akhir pekan ideal menurutmu?",
+          a: [
+            { t: "Tidur seharian di kamar (Gratis)", v: 1 },
+            { t: "Main game gratisan di HP / YouTube", v: 2 },
+            { t: "Nonton Bioskop / Ngopi cantik", v: 3 },
+            { t: "Staycation Hotel / Glamping", v: 4 },
+            { t: "Golf / Clubbing VIP / Touring jauh", v: 5 },
+          ],
+        },
+        {
+          q: "8. Langganan streaming film/musik?",
+          a: [
+            { t: "Bajakan atau cari gratisan", v: 1 },
+            { t: "Numpang akun teman / Trial", v: 2 },
+            { t: "Langganan resmi 1 aplikasi", v: 3 },
+            { t: "Paket Family (Netflix+Spotify+dll)", v: 4 },
+            { t: "Subscribe semua yang Premium (No Ads)", v: 5 },
+          ],
+        },
+        {
+          q: "9. Kalau motor/kendaraan rusak, gimana?",
+          a: [
+            { t: "Pusing mikir biaya, coba benerin sendiri", v: 1 },
+            { t: "Bawa ke bengkel pinggir jalan termurah", v: 2 },
+            { t: "Bawa ke bengkel resmi (part standar)", v: 3 },
+            { t: "Panggil layanan Home Service", v: 4 },
+            { t: "Ganti baru / Suruh asisten urus", v: 5 },
+          ],
+        },
+        {
+          q: "10. Fitur wajib yang harus ada di motor?",
+          a: [
+            { t: "Irit bensinnya kebangetan", v: 1 },
+            { t: "Bagasi luas buat bawa barang", v: 2 },
+            { t: "Charger HP & Keyless (Kunci Remote)", v: 3 },
+            { t: "Rem ABS & Jok super empuk", v: 4 },
+            { t: "Logo Brand Eropa & Suara Mesin Gahar", v: 5 },
+          ],
+        },
+        {
+          q: "11. Seberapa sering 'Self Reward' (Jajan impulsif)?",
+          a: [
+            { t: "Hampir nggak pernah", v: 1 },
+            { t: "Setahun sekali (pas THR)", v: 2 },
+            { t: "Sebulan sekali", v: 3 },
+            { t: "Seminggu sekali, YOLO!", v: 4 },
+            { t: "Tiap hari kalau mau", v: 5 },
+          ],
+        },
+        {
+          q: "12. Tujuan utama punya motor buat apa?",
+          a: [
+            { t: "Biar gak capek jalan kaki", v: 1 },
+            { t: "Alat tempur cari uang", v: 2 },
+            { t: "Jalan-jalan santai sore hari", v: 3 },
+            { t: "Touring jarak jauh / Keluar kota", v: 4 },
+            { t: "Simbol sukses & Hobi koleksi", v: 5 },
+          ],
+        },
+      ];
+
+      let currentIdx = 0;
+      let totalScore = 0;
+
+      // Elements
+      const quizBody = document.getElementById("sq-quiz-body");
+      const resultDiv = document.getElementById("sq-result");
+      const startScreen = document.getElementById("sq-start");
+      const progressBar = document.getElementById("sq-progress");
+
+      function startQuiz() {
+        startScreen.style.display = "none";
+        quizBody.style.display = "block";
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        quizBody.innerHTML = "";
+        const q = quizData[currentIdx];
+
+        const qDiv = document.createElement("div");
+        qDiv.className = "sq-question active";
+
+        let html = `
+            <div class="sq-q-text">${q.q}</div>
+            <div class="sq-options">
+        `;
+
+        q.a.forEach((opt, index) => {
+          html += `<button class="sq-btn" onclick="nextStep(${opt.v})">${opt.t}</button>`;
+        });
+
+        html += `</div>`;
+        qDiv.innerHTML = html;
+        quizBody.appendChild(qDiv);
+
+        // Update Progress Bar
+        const progress = (currentIdx / quizData.length) * 100;
+        progressBar.style.width = `${progress}%`;
+      }
+
+      function nextStep(val) {
+        totalScore += val;
+        currentIdx++;
+
+        if (currentIdx < quizData.length) {
+          setTimeout(() => {
+            renderQuestion();
+          }, 250); // Delay sedikit lebih lama agar transisi halus
+        } else {
+          progressBar.style.width = "100%";
+          showResult();
+        }
+      }
+
+      function showResult() {
+        quizBody.style.display = "none";
+        resultDiv.style.display = "block";
+
+        let badge, title, price, motor, desc, imgUrl;
+
+        // Logic Score (Min 12, Max 60)
+        // Penambahan: Memilih satu gambar representatif untuk kategori tersebut
+
+        if (totalScore <= 24) {
+          badge = "TIPE HEMAT (SURVIVOR)";
+          title = "Si Pejuang Rupiah";
+          price = "Budget Motor: Rp 16 - 19 Juta";
+          motor = "Honda BeAT, Yamaha Gear 125, Suzuki Nex II";
+          desc =
+            "Kamu adalah tipe survivor sejati! Bagimu motor itu alat transportasi murni yang harus irit bensin dan murah perawatannya. Fitur canggih gak penting, yang penting mesin bandel buat diajak kerja keras.";
+          imgUrl =
+            "https://media.suara.com/pictures/653x366/2025/12/11/38338-honda-beat.jpg"; // Honda Beat
+        } else if (totalScore <= 36) {
+          badge = "TIPE FUNGSIONAL (SMART)";
+          title = "Si Paling Realistis";
+          price = "Budget Motor: Rp 20 - 27 Juta";
+          motor = "Honda Vario 125, Yamaha Fazzio, Honda Scoopy";
+          desc =
+            "Kamu mencari keseimbangan sempurna antara fungsi dan gaya. Kamu butuh motor yang gesit buat harian, bagasi lumayan, tapi tetap oke kalau diajak nongkrong. Motor kelas 125cc adalah jodoh terbaikmu.";
+          imgUrl =
+            "https://media.suara.com/pictures/653x366/2025/12/01/84279-5-fakta-all-new-honda-vario-125-2026.jpg"; // Vario 125
+        } else if (totalScore <= 45) {
+          badge = "TIPE STYLISH (TRENDY)";
+          title = "Si Paling Gaya";
+          price = "Budget Motor: Rp 28 - 35 Juta";
+          motor = "Honda Stylo 160, Yamaha Grand Filano, Vespa LX";
+          desc =
+            "Penampilan itu nomor satu! Kamu rela bayar lebih buat desain yang estetik dan klasik. Motor bagimu adalah fashion statement. Fitur modern seperti koneksi HP ke motor sangat cocok buat gaya hidupmu.";
+          imgUrl =
+            "https://media.suara.com/pictures/653x366/2024/02/22/61759-regional-launching-new-honda-stylo-160-03-suaradotcom-cnr-ukirsari.jpg"; // Stylo
+        } else if (totalScore <= 52) {
+          badge = "TIPE MAPAN (COMFORT)";
+          title = "Si Pencari Nyaman";
+          price = "Budget Motor: Rp 35 - 55 Juta";
+          motor = "Yamaha NMAX Turbo, Honda PCX 160, Honda ADV 160";
+          desc =
+            "Kenyamanan adalah kunci. Kamu butuh posisi duduk rileks (bisa selonjoran), tenaga mesin besar buat touring, dan rem ABS demi keamanan. Big Skutik adalah standar minimalmu.";
+          imgUrl =
+            "https://media.suara.com/pictures/653x366/2025/10/17/91654-yamaha-nmax-155-tech-max.jpg"; // NMAX
+        } else {
+          badge = "TIPE SULTAN (LUXURY)";
+          title = "The Real Sultan";
+          price = "Budget Motor: Rp 60 Juta ++";
+          motor = "Yamaha XMAX, Vespa GTS 300, Kawasaki ZX-25R";
+          desc =
+            "Luar biasa! Motor bagimu adalah mainan hobi dan simbol kesuksesan. Kamu tidak peduli konsumsi bensin, yang penting performa, suara mesin, dan prestise di jalanan.";
+          imgUrl =
+            "https://media.suara.com/pictures/653x366/2025/06/12/12913-motor-untuk-perempuan-tinggi-vespa-gts-300-vespacoid.jpg"; // Vespa GTS
+        }
+
+        resultDiv.innerHTML = `
+            <div class="res-img-container">
+                <img src="${imgUrl}" alt="${title}" class="res-img" onerror="this.style.display='none'">
+            </div>
+            
+            <span class="res-badge">${badge}</span>
+            <h3 class="res-title">${title}</h3>
+            <div class="res-price">${price}</div>
+            
+            <div class="res-box">
+                <div class="res-motor-label">Rekomendasi Motor:</div>
+                <div class="res-motor">${motor}</div>
+            </div>
+            
+            <p class="res-desc">${desc}</p>
+            
+            <div style="display: flex; justify-content: center; flex-wrap: wrap; gap:10px;">
+                <button class="sq-action-btn btn-share" onclick="copyResult('${title}', '${motor}')">Share Hasil (Copy)</button>
+                <button class="sq-action-btn btn-restart" onclick="restartQuiz()">Cek Ulang</button>
+            </div>
+            <p id="copy-status" style="font-size:0.8rem; color:green; display:none; margin-top:10px;">Teks berhasil disalin! Tinggal Paste di WA/Medsos.</p>
+        `;
+      }
+
+      function restartQuiz() {
+        currentIdx = 0;
+        totalScore = 0;
+        resultDiv.style.display = "none";
+        startScreen.style.display = "block";
+        progressBar.style.width = "0%";
+      }
+
+      function copyResult(title, motor) {
+        const text = `Saya baru ikutan kuis Suara.com! Ternyata tipe saya: "${title}" 😎\n\n${motor}\n\nCek tipe motor yang cocok buat kamu di sini!`;
+
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand("copy");
+          const status = document.getElementById("copy-status");
+          status.style.display = "block";
+          setTimeout(() => (status.style.display = "none"), 3000);
+        } catch (err) {
+          console.error("Gagal menyalin", err);
+        }
+        document.body.removeChild(textarea);
+      }
+    </script>
+
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

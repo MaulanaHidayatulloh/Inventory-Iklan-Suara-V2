@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Film Indonesia yang Konfliknya Kamu Banget</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@700;800&family=Inter:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary: #000000;
+        --bg: #ffffff;
+        --accent: #f0f0f0;
+      }
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: var(--bg);
+        color: var(--primary);
+        margin: 0;
+        overflow-x: hidden;
+      }
+      h1,
+      h2,
+      .film-title {
+        font-family: "Syne", sans-serif;
+        text-transform: uppercase;
+      }
+      .mono {
+        font-family: "Space Mono", monospace;
+      }
+      .option-btn {
+        transition: all 0.2s ease;
+        border: 2px solid #eeeeee;
+      }
+      .option-btn:hover {
+        border-color: #000000;
+        background-color: #f9f9f9;
+      }
+      .option-btn.selected {
+        background-color: #000000;
+        color: #ffffff;
+        border-color: #000000;
+      }
+      .option-btn.selected span {
+        color: #ffffff;
+        border-color: #ffffff;
+      }
+      .progress-container {
+        height: 2px;
+        background: #eeeeee;
+      }
+      .progress-bar {
+        height: 100%;
+        background: #000000;
+        transition: width 0.4s cubic-bezier(0.65, 0, 0.35, 1);
+      }
+      .deco-emoji {
+        position: fixed;
+        font-size: 2rem;
+        opacity: 0.1;
+        z-index: -1;
+        filter: grayscale(100%);
+      }
+      .fade-in {
+        animation: fadeIn 0.8s ease-out forwards;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(15px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .btn-black {
+        background: #000000;
+        color: #ffffff;
+        transition: all 0.3s ease;
+      }
+      .btn-black:hover:not(:disabled) {
+        transform: scale(1.02);
+        letter-spacing: 0.2em;
+      }
+      .title-dash {
+        width: 30px;
+        height: 2px;
+        background: black;
+        display: inline-block;
+        vertical-align: middle;
+        margin: 0 10px;
+      }
+      .hero-img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        border: 1px solid #000;
+        filter: grayscale(100%);
+        transition: filter 0.5s ease;
+      }
+      .hero-img:hover {
+        filter: grayscale(0%);
+      }
+      .result-img {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+        border: 1px solid #000;
+        margin-bottom: 20px;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col items-center p-6">
+    <!-- Ornamen Background Emoji -->
+    <div class="deco-emoji top-10 left-10">🎥</div>
+    <div class="deco-emoji top-20 right-20">🎬</div>
+    <div class="deco-emoji bottom-20 left-20">🎞️</div>
+    <div class="deco-emoji bottom-10 right-10">📽️</div>
+    <div class="deco-emoji top-1/2 left-5">📝</div>
+
+    <!-- Tampilan Depan (Start Screen) -->
+    <div
+      id="start-screen"
+      class="w-full max-w-md flex flex-col items-center justify-center flex-grow text-center fade-in"
+    >
+      <!-- Foto Utama -->
+      <div class="w-full mb-8 overflow-hidden">
+        <img
+          src="https://media.suara.com/pictures/653x366/2026/01/02/88172-film-indonesia-terlaris-yang-disutradarai-komika.jpg"
+          alt="Poster Film Indonesia"
+          class="hero-img"
+          onerror="this.style.display = 'none'"
+        />
+      </div>
+
+      <div class="mb-6 flex items-center justify-center space-x-4">
+        <span class="text-2xl">📽️</span>
+        <div class="title-dash"></div>
+        <span class="text-2xl">🎞️</span>
+      </div>
+
+      <h1
+        class="text-xl md:text-2xl font-extrabold mb-4 tracking-tighter leading-none"
+      >
+        FILM INDONESIA YANG<br />
+        <span class="text-gray-400">KONFLIKNYA KAMU BANGET</span>
+      </h1>
+
+      <div class="flex items-center justify-center space-x-2 mb-8">
+        <span
+          class="mono text-[10px] uppercase tracking-widest bg-black text-white px-2 py-1"
+          >Directing: You</span
+        >
+        <span
+          class="mono text-[10px] uppercase tracking-widest border border-black px-2 py-1"
+          >Scene: 01</span
+        >
+      </div>
+
+      <p
+        class="text-[10px] text-gray-500 mono max-w-[280px] mx-auto leading-relaxed mb-10"
+      >
+        "Sebuah perjalanan mencari narasi diri dalam bingkai sinema Indonesia."
+        🎬✨
+      </p>
+
+      <button
+        id="start-btn"
+        class="btn-black w-full py-4 rounded-none font-bold text-xs tracking-[0.2em] uppercase"
+      >
+        Mulai Produksi
+      </button>
+
+      <div class="mt-8 flex space-x-6 opacity-30">
+        <span class="text-lg">📷</span>
+        <span class="text-lg">🎬</span>
+        <span class="text-lg">📼</span>
+      </div>
+    </div>
+
+    <!-- Main Quiz UI (Hidden initially) -->
+    <div id="quiz-ui" class="hidden w-full max-w-md flex-grow flex flex-col">
+      <header class="mb-10 text-center">
+        <div class="progress-container w-full mb-4">
+          <div id="progress" class="progress-bar w-0"></div>
+        </div>
+        <div class="flex justify-between items-center px-1">
+          <span
+            id="step-count"
+            class="mono text-[9px] uppercase tracking-widest text-gray-400 font-bold"
+            >Take 01 // Frame 08</span
+          >
+          <span class="text-xs">🎥</span>
+        </div>
+      </header>
+
+      <main class="flex-grow fade-in">
+        <h2
+          id="question-text"
+          class="text-xl font-bold mb-8 leading-tight tracking-tight"
+        >
+          Pertanyaan...
+        </h2>
+        <div id="options-container" class="space-y-3">
+          <!-- JS Inject -->
+        </div>
+      </main>
+
+      <footer class="mt-12 mb-6 flex justify-between items-center">
+        <button
+          id="prev-btn"
+          class="mono text-[10px] uppercase tracking-[0.2em] font-bold opacity-30 hover:opacity-100 transition-opacity"
+        >
+          [ Rewind ]
+        </button>
+        <button
+          id="next-btn"
+          class="btn-black py-3 px-8 rounded-none font-bold uppercase text-[10px] tracking-[0.2em] disabled:opacity-20"
+        >
+          Next Scene
+        </button>
+      </footer>
+    </div>
+
+    <!-- Result View -->
+    <div id="result-container" class="hidden w-full max-w-md fade-in py-10">
+      <div class="text-center">
+        <div class="mb-6 text-2xl">🎬</div>
+        <p
+          class="mono text-[9px] uppercase tracking-[0.4em] mb-4 text-gray-400 font-bold"
+        >
+          Final Edit // The Reveal
+        </p>
+        <h2 class="text-3xl font-extrabold mb-6 leading-tight" id="result-type">
+          Tipe Karakter
+        </h2>
+
+        <div class="border-t border-b border-black py-8 mb-8 relative">
+          <div
+            class="absolute -top-3 left-1/2 -translate-x-1/2 bg-white px-4 mono text-[8px] tracking-widest text-gray-400"
+          >
+            FEATURE FILM
+          </div>
+
+          <!-- Poster Hasil -->
+          <div class="w-full overflow-hidden mt-4">
+            <img
+              id="result-poster"
+              src=""
+              alt="Poster Rekomendasi"
+              class="result-img"
+            />
+          </div>
+
+          <p
+            class="text-[10px] text-gray-400 mb-2 uppercase tracking-[0.2em] mono"
+          >
+            Film Paling Cocok:
+          </p>
+          <h3
+            id="recommended-movie"
+            class="text-2xl font-black italic tracking-tighter uppercase mb-4"
+          >
+            JUDUL FILM
+          </h3>
+        </div>
+
+        <p
+          id="result-desc"
+          class="text-xs text-gray-600 leading-relaxed mb-12 italic px-4"
+        >
+          Deskripsi...
+        </p>
+
+        <button
+          onclick="location.reload()"
+          class="w-full py-4 bg-white border border-black text-black font-bold uppercase text-[10px] tracking-[0.3em] hover:bg-black hover:text-white transition-all"
+        >
+          Re-Watch Kuis
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const quizData = {
+        questions: [
+          {
+            question: "Lagi pusing mikirin apa sih belakangan ini?",
+            options: [
+              "Ribetnya ekspektasi keluarga.",
+              "Bingung mau jadi apa ke depannya.",
+              "Lingkungan kerja/kampus yang toxic.",
+              "Luka lama yang belum beneran sembuh.",
+              "Dilema antara ambisi vs hubungan.",
+            ],
+            types: ["A", "B", "C", "D", "E"],
+          },
+          {
+            question: "Cara kamu ngambil keputusan gede biasanya gimana?",
+            options: [
+              "Dengerin nasihat orang tua.",
+              "Ikutin kata hati, biarin nekat.",
+              "Logika nomor satu, data harus kuat.",
+              "Nunggu tenang, nggak mau buru-buru.",
+              "Diskusi panjang sama sahabat/pasangan.",
+            ],
+            types: ["A", "B", "C", "D", "E"],
+          },
+          {
+            question: "Vibe tempat yang paling ngegambarin kamu saat ini?",
+            options: [
+              "Rumah penuh obrolan meja makan.",
+              "Perjalanan jauh yang nggak direncanain.",
+              "Hiruk pikuk kota yang super sibuk.",
+              "Teras rumah pas lagi hujan.",
+              "Kafe favorit bareng temen deket.",
+            ],
+            types: ["A", "B", "C", "D", "E"],
+          },
+          {
+            question: "Andalan kamu pas lagi kena masalah berat itu apa?",
+            options: [
+              "Kesabaran yang nggak ada habisnya.",
+              "Keberanian buat nyoba hal gila.",
+              "Analisis tajam buat cari solusi.",
+              "Empati tinggi ke diri sendiri.",
+              "Humor biar nggak stress-stress amat.",
+            ],
+            types: ["A", "B", "C", "D", "E"],
+          },
+          {
+            question: "Konflik yang paling sering muncul di hidupmu?",
+            options: [
+              "Beda pandangan sama generasi tua.",
+              "Ngerasa sendirian & nggak dimengerti.",
+              "Persaingan atau dikhianati orang.",
+              "Penyesalan sama kejadian masa lalu.",
+              "Bingung bagi waktu buat orang tersayang.",
+            ],
+            types: ["A", "B", "C", "D", "E"],
+          },
+          {
+            question: "Gol akhir yang pengen kamu capai sekarang?",
+            options: [
+              "Bikin keluarga bangga & bahagia.",
+              "Bisa mandiri & bebas eksplorasi.",
+              "Sukses besar & punya pengaruh.",
+              "Dapet ketenangan batin yang sejati.",
+              "Punya hubungan yang stabil & asik.",
+            ],
+            types: ["A", "B", "C", "D", "E"],
+          },
+          {
+            question: "Gimana reaksi kamu pas ngerasa gagal total?",
+            options: [
+              "Nangis bentar, terus perbaiki diri.",
+              "Cabut cari suasana baru biar fresh.",
+              "Mikir keras di mana salahnya.",
+              "Nepi dulu dari dunia buat healing.",
+              "Cari sandaran buat curhat.",
+            ],
+            types: ["A", "B", "C", "D", "E"],
+          },
+          {
+            question: "Filosofi hidup yang paling 'kamu banget'?",
+            options: [
+              "Keluarga adalah segalanya.",
+              "Jadilah diri sendiri, jangan mau diatur.",
+              "Dunia ini keras, kita harus cerdik.",
+              "Ikhlas itu kunci ketenangan.",
+              "Bahagia itu kalau ada yang nemenin.",
+            ],
+            types: ["A", "B", "C", "D", "E"],
+          },
+        ],
+      };
+
+      const resultsMap = {
+        A: {
+          type: "The Family Anchor",
+          movie: "Ngeri-Ngeri Sedap",
+          poster:
+            "https://media.suara.com/pictures/653x366/2022/05/26/76350-film-ngeri-ngeri-sedap.jpg",
+          desc: "Hidupmu adalah drama keluarga yang penuh emosi. Kamu sering jadi perekat, tapi kadang merasa terbebani aturan. Ceritamu mirip dengan konflik keluarga Batak yang mencoba saling memahami.",
+        },
+        B: {
+          type: "The Free Spirit",
+          movie: "Kulari ke Pantai",
+          poster:
+            "https://media.suara.com/pictures/653x366/2018/03/08/63368-poster-film-kulari-ke-pantai-miles.jpg",
+          desc: "Kamu nggak suka dikekang dan selalu haus akan hal baru. Hidupmu adalah road trip tanpa akhir mencari makna kebebasan seperti perjalanan samudra di pantai-pantai Jawa Timur.",
+        },
+        C: {
+          type: "The Resilient Fighter",
+          movie: "Budi Pekerti",
+          poster:
+            "https://media.suara.com/pictures/653x366/2023/10/11/45054-potret-poster-film-budi-pekerti-instagramrekatastudio.jpg",
+          desc: "Kamu berhadapan dengan sistem atau penilaian sosial yang keras. Kamu berjuang mempertahankan integritasmu di tengah gempuran opini publik yang nggak selalu benar.",
+        },
+        D: {
+          type: "The Soul Searcher",
+          movie: "NKCTHI",
+          poster:
+            "https://media.suara.com/pictures/653x366/2019/12/19/20305-poster-film-nanti-kita-cerita-tentang-hari-ini-nkcthi.jpg",
+          desc: "Setiap harimu adalah proses berdamai dengan rahasia dan luka lama. Kamu sedang belajar bahwa tidak apa-apa untuk tidak baik-baik saja, mirip dengan rahasia keluarga Awan, Angkasa, dan Aurora.",
+        },
+        E: {
+          type: "The True Companion",
+          movie: "Cek Toko Sebelah",
+          poster:
+            "https://media.suara.com/pictures/653x366/2022/11/22/85682-poster-film-cek-toko-sebelah-2.jpg",
+          desc: "Hidupmu berputar di sekitar hubungan sosial dan pilihan antara karier atau pengabdian. Kamu menemukan kebahagiaan dalam komedi situasi sehari-hari dan kehangatan toko kelontong.",
+        },
+      };
+
+      let currentStep = 0;
+      let userAnswers = [];
+
+      const startScreen = document.getElementById("start-screen");
+      const startBtn = document.getElementById("start-btn");
+      const quizUi = document.getElementById("quiz-ui");
+      const questionText = document.getElementById("question-text");
+      const optionsContainer = document.getElementById("options-container");
+      const nextBtn = document.getElementById("next-btn");
+      const prevBtn = document.getElementById("prev-btn");
+      const progress = document.getElementById("progress");
+      const stepCount = document.getElementById("step-count");
+      const resultContainer = document.getElementById("result-container");
+
+      startBtn.onclick = () => {
+        startScreen.classList.add("hidden");
+        quizUi.classList.remove("hidden");
+        loadQuestion();
+      };
+
+      function loadQuestion() {
+        const data = quizData.questions[currentStep];
+        questionText.innerText = data.question;
+        stepCount.innerText = `Take ${String(currentStep + 1).padStart(2, "0")} // Frame ${String(quizData.questions.length).padStart(2, "0")}`;
+        progress.style.width = `${((currentStep + 1) / quizData.questions.length) * 100}%`;
+
+        optionsContainer.innerHTML = "";
+        data.options.forEach((opt, index) => {
+          const btn = document.createElement("button");
+          btn.className =
+            "option-btn w-full text-left p-4 rounded-none border border-gray-100 flex items-center group transition-all";
+          btn.innerHTML = `
+                    <span class="mono w-5 h-5 border border-black flex items-center justify-center mr-4 text-[9px] font-bold shrink-0 transition-all group-hover:bg-black group-hover:text-white">
+                        ${String.fromCharCode(65 + index)}
+                    </span>
+                    <span class="text-xs font-medium tracking-tight">${opt}</span>
+                `;
+
+          if (userAnswers[currentStep] === index) {
+            btn.classList.add("selected");
+            btn.classList.remove("border-gray-100");
+            btn.classList.add("border-black");
+          }
+
+          btn.onclick = () => selectOption(index);
+          optionsContainer.appendChild(btn);
+        });
+
+        prevBtn.style.visibility = currentStep === 0 ? "hidden" : "visible";
+        nextBtn.innerText =
+          currentStep === quizData.questions.length - 1
+            ? "Cut! Hasil Akhir"
+            : "Next Scene";
+        nextBtn.disabled = userAnswers[currentStep] === undefined;
+      }
+
+      function selectOption(index) {
+        userAnswers[currentStep] = index;
+        loadQuestion();
+      }
+
+      nextBtn.onclick = () => {
+        if (currentStep < quizData.questions.length - 1) {
+          currentStep++;
+          loadQuestion();
+        } else {
+          showResult();
+        }
+      };
+
+      prevBtn.onclick = () => {
+        if (currentStep > 0) {
+          currentStep--;
+          loadQuestion();
+        }
+      };
+
+      function showResult() {
+        const counts = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+        userAnswers.forEach((ansIndex, qIndex) => {
+          const type = quizData.questions[qIndex].types[ansIndex];
+          counts[type]++;
+        });
+
+        const winner = Object.keys(counts).reduce((a, b) =>
+          counts[a] > counts[b] ? a : b,
+        );
+        const res = resultsMap[winner];
+
+        quizUi.classList.add("hidden");
+        resultContainer.classList.remove("hidden");
+
+        document.getElementById("result-type").innerText = res.type;
+        document.getElementById("recommended-movie").innerText = res.movie;
+        document.getElementById("result-poster").src = res.poster;
+        document.getElementById("result-desc").innerText = res.desc;
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

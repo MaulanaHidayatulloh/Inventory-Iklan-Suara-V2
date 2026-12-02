@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>The Perfect Match - WhatsApp Style</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <style>
+      :root {
+        --wa-bg: #e5ddd5;
+        --wa-teal: #075e54;
+        --wa-light-teal: #128c7e;
+        --wa-green: #25d366;
+        --wa-bubble: #ffffff;
+      }
+
+      body {
+        background-color: var(--wa-bg);
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+          Arial, sans-serif;
+        height: 100vh;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .chat-container {
+        flex: 1;
+        background-image: url("https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png");
+        background-repeat: repeat;
+        display: flex;
+        flex-direction: column;
+        padding: 15px;
+        overflow-y: auto;
+      }
+
+      .bubble {
+        max-width: 85%;
+        background: var(--wa-bubble);
+        padding: 12px 16px;
+        border-radius: 0 15px 15px 15px;
+        box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.13);
+        position: relative;
+        margin-bottom: 10px;
+        animation: slideIn 0.3s ease-out;
+      }
+
+      .bubble::before {
+        content: "";
+        position: absolute;
+        left: -10px;
+        top: 0;
+        border-style: solid;
+        border-width: 0 10px 10px 0;
+        border-color: transparent var(--wa-bubble) transparent transparent;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateX(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      .option-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        width: 100%;
+      }
+
+      .option-btn {
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 10px 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #4a4a4a;
+        text-align: center;
+        transition: all 0.2s;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+      }
+
+      .option-btn:active {
+        background: #dcf8c6;
+        transform: scale(0.97);
+      }
+
+      .footer-wa {
+        background: #f0f0f0;
+        padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+        border-top: 1px solid #ddd;
+      }
+
+      .typing-indicator {
+        font-size: 12px;
+        color: white;
+        opacity: 0.9;
+      }
+
+      .progress-line {
+        height: 3px;
+        background: var(--wa-green);
+        transition: width 0.4s ease;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Splash Screen -->
+    <div
+      id="splash-screen"
+      class="fixed inset-0 bg-[#075e54] z-[100] flex flex-col items-center justify-center p-6 text-white transition-opacity duration-500"
+    >
+      <div class="mb-6 animate-bounce">
+        <i class="fab fa-whatsapp text-8xl"></i>
+      </div>
+      <div
+        class="bg-white text-gray-800 rounded-2xl p-5 shadow-2xl w-full max-w-xs mb-8"
+      >
+        <div class="flex items-center space-x-3">
+          <div
+            class="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center shrink-0"
+          >
+            <i class="fas fa-user text-xl text-gray-500"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-[#075e54]">My Love ❤️</h3>
+            <p class="text-xs text-gray-500">Yuk, tes seberapa cocok kita!</p>
+          </div>
+        </div>
+      </div>
+      <button
+        onclick="startApp()"
+        class="bg-[#25d366] px-10 py-3.5 rounded-full font-bold text-lg shadow-xl active:scale-95 transition-all"
+      >
+        Balas Pesan
+      </button>
+    </div>
+
+    <!-- Main App Layout -->
+    <div id="app-content" class="hidden flex flex-col h-full">
+      <!-- WhatsApp Header -->
+      <header class="bg-[#075e54] text-white p-3 shrink-0 shadow-md">
+        <div class="flex items-center">
+          <i class="fas fa-arrow-left mr-2" onclick="location.reload()"></i>
+          <div
+            class="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center overflow-hidden border border-white/20"
+          >
+            <i class="fas fa-user text-xl text-white mt-1"></i>
+          </div>
+          <div class="ml-3">
+            <h1 class="font-bold text-sm leading-tight">My Love ❤️</h1>
+            <p id="status-text" class="typing-indicator">online</p>
+          </div>
+          <div class="ml-auto flex space-x-5 text-sm opacity-90">
+            <i class="fas fa-video"></i>
+            <i class="fas fa-phone"></i>
+            <i class="fas fa-ellipsis-v"></i>
+          </div>
+        </div>
+      </header>
+      <div class="w-full bg-black/10 h-1">
+        <div id="progress" class="progress-line w-0"></div>
+      </div>
+
+      <!-- Chat Area -->
+      <main class="chat-container">
+        <div class="flex justify-center mb-4">
+          <span
+            class="bg-[#dcf8c6] text-[#555] text-[11px] px-3 py-1 rounded-md shadow-sm uppercase font-bold"
+            >Hari Ini</span
+          >
+        </div>
+
+        <div id="chat-content" class="flex flex-col">
+          <!-- Question Bubble -->
+          <div id="question-bubble" class="bubble hidden">
+            <p
+              id="question-text"
+              class="text-[15px] text-gray-800 leading-snug"
+            ></p>
+            <div
+              class="text-[10px] text-gray-400 text-right mt-1"
+              id="time-stamp"
+            ></div>
+          </div>
+
+          <!-- Typing Animation -->
+          <div id="typing-anim" class="hidden">
+            <div
+              class="bg-white p-2 px-3 rounded-full inline-block shadow-sm ml-2"
+            >
+              <div class="flex space-x-1">
+                <div
+                  class="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce"
+                ></div>
+                <div
+                  class="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce"
+                  style="animation-delay: 0.2s"
+                ></div>
+                <div
+                  class="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce"
+                  style="animation-delay: 0.4s"
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Footer / Option Area -->
+      <footer class="footer-wa">
+        <div class="mb-2 text-center">
+          <span
+            id="step-info"
+            class="text-[10px] font-bold text-gray-400 tracking-widest uppercase"
+            >Pesan 1 dari 10</span
+          >
+        </div>
+        <div id="options-container" class="option-grid">
+          <!-- Buttons go here -->
+        </div>
+      </footer>
+    </div>
+
+    <!-- Result View -->
+    <div
+      id="result-overlay"
+      class="fixed inset-0 bg-[#e5ddd5] z-[150] hidden flex items-center justify-center p-4 overflow-y-auto"
+    >
+      <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl my-auto">
+        <div class="text-center mb-5">
+          <div
+            class="bg-[#25d366] w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3 text-white text-3xl"
+          >
+            <i class="fas fa-heart"></i>
+          </div>
+          <h2 id="result-title" class="text-xl font-bold text-[#075e54]"></h2>
+        </div>
+        <div id="result-content" class="text-sm text-gray-600 space-y-4"></div>
+        <button
+          onclick="location.reload()"
+          class="mt-6 w-full bg-[#075e54] text-white font-bold py-3.5 rounded-lg shadow-md active:scale-95 transition"
+        >
+          Kembali ke Chat Utama
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          text: "Besok kita kencan pertama! Gaya mana yang paling bikin kamu terpesona pas liat aku?",
+          options: [
+            { text: "Vintage & Klasik", val: "A" },
+            { text: "Casual Street", val: "B" },
+            { text: "Formal Luxury", val: "C" },
+            { text: "Soft Pastel", val: "D" },
+          ],
+        },
+        {
+          text: "Hari Sabtu besok aku jemput ya! Kamu lagi pengen aku ajak ke mana?",
+          options: [
+            { text: "Museum/Seni", val: "A" },
+            { text: "Pasar Malam", val: "B" },
+            { text: "Fine Dining", val: "C" },
+            { text: "Piknik Taman", val: "D" },
+          ],
+        },
+        {
+          text: "Playlist buat kita! Lagu gimana yang harus masuk urutan pertama?",
+          options: [
+            { text: "Indie Puitis", val: "A" },
+            { text: "R&B Asik", val: "B" },
+            { text: "Jazz Elegan", val: "C" },
+            { text: "City Pop", val: "D" },
+          ],
+        },
+        {
+          text: "Tiket gratis ke mana pun! Tipe liburan gimana yang paling kamu mau?",
+          options: [
+            { text: "Backpacker", val: "A" },
+            { text: "Camping", val: "B" },
+            { text: "Staycation", val: "C" },
+            { text: "Kulineran", val: "D" },
+          ],
+        },
+        {
+          text: "Waktu luang di rumah, aktivitas apa yang paling kamu nikmatin?",
+          options: [
+            { text: "Nonton Dokum", val: "A" },
+            { text: "Main Game", val: "B" },
+            { text: "Masak Menu", val: "C" },
+            { text: "Deep Talk", val: "D" },
+          ],
+        },
+        {
+          text: "Kejutan hadiah kecil, apa yang paling kamu harapkan ada di dalamnya?",
+          options: [
+            { text: "Buku Sketsa", val: "A" },
+            { text: "Gadget Keren", val: "B" },
+            { text: "Jam Tangan", val: "C" },
+            { text: "Foto Kita", val: "D" },
+          ],
+        },
+        {
+          text: "Kalau kita lagi debat kecil, cara apa yang paling ampuh buat baikan?",
+          options: [
+            { text: "Obrolan Logis", val: "A" },
+            { text: "Bercanda", val: "B" },
+            { text: "Makan Enak", val: "C" },
+            { text: "Pelukan", val: "D" },
+          ],
+        },
+        {
+          text: "Konsep malam mingguan paling ideal menurut bayangan kamu saat ini?",
+          options: [
+            { text: "Workshop Seni", val: "A" },
+            { text: "Nonton Konser", val: "B" },
+            { text: "Dinner Mewah", val: "C" },
+            { text: "Movie Night", val: "D" },
+          ],
+        },
+        {
+          text: "Aku tiba-tiba pegang tangan kamu pas lagi di keramaian, reaksi kamu?",
+          options: [
+            { text: "Senyum Malu", val: "A" },
+            { text: "Pegang Erat", val: "B" },
+            { text: "Bangga", val: "C" },
+            { text: "Nyaman", val: "D" },
+          ],
+        },
+        {
+          text: "Hal kecil apa yang bikin kamu ngerasa paling dicintai sama aku?",
+          options: [
+            { text: "Ingat Detail", val: "A" },
+            { text: "Selalu Ada", val: "B" },
+            { text: "Puji Aku", val: "C" },
+            { text: "Kasih Kejutan", val: "D" },
+          ],
+        },
+      ];
+
+      const results = {
+        A: {
+          title: "Soulful Partners",
+          desc: "Koneksi batin kalian sangat kuat. Obrolan mendalam adalah bahasa cinta utama kalian.",
+          venue: "Coffee Shop tenang atau Museum Seni",
+          music: "Playlist Indie Folk & Acoustic",
+          activity: "Melukis bareng atau Membaca buku bersama",
+        },
+        B: {
+          title: "Dynamic Duo",
+          desc: "Hubungan kalian penuh energi dan tawa. Tidak pernah ada kata bosan saat bersama.",
+          venue: "Pasar Malam atau Arcade Game Center",
+          music: "Top Hits Pop & Upbeat Tracks",
+          activity: "Olahraga bareng atau Road trip dadakan",
+        },
+        C: {
+          title: "Sophisticated Couple",
+          desc: "Kalian menghargai kualitas dan kemewahan dalam setiap momen romantis.",
+          venue: "Rooftop Lounge atau Fine Dining",
+          music: "Classical Jazz & Soulful R&B",
+          activity: "Hunting foto estetik atau Shopping trip",
+        },
+        D: {
+          title: "Cozy Romantics",
+          desc: "Rumah dan kehangatan adalah surga bagi kalian berdua. Sangat stabil dan manis.",
+          venue: "Piknik di halaman atau Bioskop",
+          music: "Lo-fi Beats & Chill Nostalgia",
+          activity: "Masak makan malam bareng atau Movie marathon",
+        },
+      };
+
+      let currentStep = 0;
+      let scores = { A: 0, B: 0, C: 0, D: 0 };
+
+      function startApp() {
+        document.getElementById("splash-screen").style.opacity = "0";
+        setTimeout(() => {
+          document.getElementById("splash-screen").classList.add("hidden");
+          document.getElementById("app-content").classList.remove("hidden");
+          renderStep();
+        }, 500);
+      }
+
+      async function renderStep() {
+        const q = questions[currentStep];
+        const bubble = document.getElementById("question-bubble");
+        const options = document.getElementById("options-container");
+        const progress = document.getElementById("progress");
+        const status = document.getElementById("status-text");
+        const typing = document.getElementById("typing-anim");
+
+        // Reset
+        bubble.classList.add("hidden");
+        options.innerHTML = "";
+        status.innerText = "mengetik...";
+        typing.classList.remove("hidden");
+
+        progress.style.width = `${((currentStep + 1) / questions.length) * 100}%`;
+        document.getElementById("step-info").innerText =
+          `Pesan ${currentStep + 1} dari 10`;
+
+        await new Promise((r) => setTimeout(r, 1200));
+
+        status.innerText = "online";
+        typing.classList.add("hidden");
+        bubble.classList.remove("hidden");
+        document.getElementById("question-text").innerText = q.text;
+        document.getElementById("time-stamp").innerText =
+          new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          });
+
+        q.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn";
+          btn.innerText = opt.text;
+          btn.onclick = () => handleAnswer(opt.val);
+          options.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(val) {
+        scores[val]++;
+        currentStep++;
+        if (currentStep < questions.length) renderStep();
+        else showResult();
+      }
+
+      function showResult() {
+        const winner = Object.keys(scores).reduce((a, b) =>
+          scores[a] > scores[b] ? a : b,
+        );
+        const data = results[winner];
+        document.getElementById("result-title").innerText = data.title;
+        document.getElementById("result-content").innerHTML = `
+                <p class="italic text-center mb-4">"${data.desc}"</p>
+                <div class="space-y-3 pt-2">
+                    <div class="flex items-start space-x-3">
+                        <div class="text-[#075e54] mt-1"><i class="fas fa-map-marker-alt"></i></div>
+                        <div>
+                            <span class="font-bold block text-xs text-gray-400 uppercase">Tempat Kencan</span>
+                            <span class="text-gray-800">${data.venue}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <div class="text-[#25d366] mt-1"><i class="fas fa-music"></i></div>
+                        <div>
+                            <span class="font-bold block text-xs text-gray-400 uppercase">Musik Favorit</span>
+                            <span class="text-gray-800">${data.music}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <div class="text-orange-500 mt-1"><i class="fas fa-star"></i></div>
+                        <div>
+                            <span class="font-bold block text-xs text-gray-400 uppercase">Kegiatan Seru</span>
+                            <span class="text-gray-800">${data.activity}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        document.getElementById("result-overlay").classList.remove("hidden");
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

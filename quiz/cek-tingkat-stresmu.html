@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Tingkat Stres Interaktif</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap");
+
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+      }
+
+      .fade-in {
+        animation: fadeIn 0.5s ease-out forwards;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .option-btn {
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .option-btn:active {
+        transform: scale(0.98);
+      }
+    </style>
+  </head>
+  <body
+    class="bg-[#f8fafc] min-h-screen flex items-center justify-center p-4 sm:p-8"
+  >
+    <div
+      id="quiz-card"
+      class="max-w-xl w-full bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden transition-all duration-500"
+    >
+      <!-- Progress Bar Top -->
+      <div class="h-1.5 w-full bg-slate-100">
+        <div
+          id="progress-bar"
+          class="h-full bg-indigo-500 transition-all duration-500 ease-out"
+          style="width: 0%"
+        ></div>
+      </div>
+
+      <div class="p-8 sm:p-10">
+        <!-- Header Area -->
+        <div id="quiz-header" class="mb-10 text-center">
+          <span
+            id="q-counter"
+            class="inline-block px-3 py-1 bg-indigo-50 text-indigo-600 text-xs font-bold rounded-full uppercase tracking-widest mb-4"
+          >
+            Pertanyaan 1 / 10
+          </span>
+          <h1
+            id="question-text"
+            class="text-xl sm:text-2xl font-bold text-slate-800 leading-snug"
+          >
+            Memuat pertanyaan...
+          </h1>
+        </div>
+
+        <!-- Options Area -->
+        <div id="options-container" class="space-y-3">
+          <button
+            onclick="selectOption(0)"
+            class="option-btn group w-full flex items-center justify-between p-4 bg-white border-2 border-slate-100 rounded-2xl hover:border-indigo-500 hover:bg-indigo-50/50"
+          >
+            <span class="font-medium text-slate-700 group-hover:text-indigo-700"
+              >Tidak Pernah</span
+            >
+            <span
+              class="w-6 h-6 rounded-full border-2 border-slate-200 group-hover:border-indigo-500 flex items-center justify-center text-[10px] text-transparent group-hover:text-indigo-500"
+              >●</span
+            >
+          </button>
+          <button
+            onclick="selectOption(1)"
+            class="option-btn group w-full flex items-center justify-between p-4 bg-white border-2 border-slate-100 rounded-2xl hover:border-indigo-500 hover:bg-indigo-50/50"
+          >
+            <span class="font-medium text-slate-700 group-hover:text-indigo-700"
+              >Jarang</span
+            >
+            <span
+              class="w-6 h-6 rounded-full border-2 border-slate-200 group-hover:border-indigo-500 flex items-center justify-center text-[10px] text-transparent group-hover:text-indigo-500"
+              >●</span
+            >
+          </button>
+          <button
+            onclick="selectOption(2)"
+            class="option-btn group w-full flex items-center justify-between p-4 bg-white border-2 border-slate-100 rounded-2xl hover:border-indigo-500 hover:bg-indigo-50/50"
+          >
+            <span class="font-medium text-slate-700 group-hover:text-indigo-700"
+              >Kadang-kadang</span
+            >
+            <span
+              class="w-6 h-6 rounded-full border-2 border-slate-200 group-hover:border-indigo-500 flex items-center justify-center text-[10px] text-transparent group-hover:text-indigo-500"
+              >●</span
+            >
+          </button>
+          <button
+            onclick="selectOption(3)"
+            class="option-btn group w-full flex items-center justify-between p-4 bg-white border-2 border-slate-100 rounded-2xl hover:border-indigo-500 hover:bg-indigo-50/50"
+          >
+            <span class="font-medium text-slate-700 group-hover:text-indigo-700"
+              >Sering</span
+            >
+            <span
+              class="w-6 h-6 rounded-full border-2 border-slate-200 group-hover:border-indigo-500 flex items-center justify-center text-[10px] text-transparent group-hover:text-indigo-500"
+              >●</span
+            >
+          </button>
+          <button
+            onclick="selectOption(4)"
+            class="option-btn group w-full flex items-center justify-between p-4 bg-white border-2 border-slate-100 rounded-2xl hover:border-indigo-500 hover:bg-indigo-50/50"
+          >
+            <span class="font-medium text-slate-700 group-hover:text-indigo-700"
+              >Sangat Sering</span
+            >
+            <span
+              class="w-6 h-6 rounded-full border-2 border-slate-200 group-hover:border-indigo-500 flex items-center justify-center text-[10px] text-transparent group-hover:text-indigo-500"
+              >●</span
+            >
+          </button>
+        </div>
+
+        <!-- Result Area (Hidden Initially) -->
+        <div id="result-screen" class="hidden text-center fade-in">
+          <div
+            id="result-badge"
+            class="w-20 h-20 mx-auto rounded-full flex items-center justify-center mb-6"
+          >
+            <!-- Icon placeholder -->
+          </div>
+          <h2 class="text-3xl font-bold text-slate-800 mb-2">
+            Hasil Kamu: <span id="final-score">0</span>
+          </h2>
+          <div
+            id="result-status"
+            class="inline-block px-4 py-1.5 rounded-full text-sm font-bold uppercase tracking-wider mb-6"
+          >
+            Kategori
+          </div>
+          <p
+            id="result-advice"
+            class="text-slate-600 leading-relaxed mb-10 text-lg"
+          >
+            Saran akan muncul di sini.
+          </p>
+
+          <button
+            onclick="restartQuiz()"
+            class="w-full sm:w-auto px-10 py-4 bg-slate-900 text-white font-bold rounded-2xl hover:bg-slate-800 transition-colors shadow-lg shadow-slate-200"
+          >
+            Coba Lagi
+          </button>
+          <p class="mt-8 text-[11px] text-slate-400 font-medium">
+            Disclaimer: Alat ini hanya untuk penilaian mandiri sederhana.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const quizData = {
+        questions: [
+          "Seberapa sering kamu merasa kesal karena sesuatu yang terjadi secara tidak terduga?",
+          "Seberapa sering kamu merasa tidak mampu mengontrol hal-hal penting dalam hidupmu?",
+          'Seberapa sering kamu merasa gelisah, gugup, atau "tertekan"?',
+          "Seberapa sering kamu merasa tidak yakin dengan kemampuanmu dalam menangani masalah pribadi?",
+          "Seberapa sering kamu merasa segala sesuatu tidak berjalan sesuai keinginanmu?",
+          "Seberapa sering kamu merasa tidak sanggup menghadapi tumpukan tugas atau tanggung jawab?",
+          "Seberapa sering kamu merasa sulit mengendalikan rasa jengkel dalam hidupmu?",
+          "Seberapa sering kamu merasa bahwa kamu tidak bisa mengatur waktu dengan baik?",
+          "Seberapa sering kamu merasa marah karena hal-hal yang terjadi di luar kendalimu?",
+          "Seberapa sering kamu merasa kesulitan menumpuk sehingga kamu merasa tidak bisa mengatasinya?",
+        ],
+      };
+
+      let currentQ = 0;
+      let score = 0;
+
+      const elements = {
+        qText: document.getElementById("question-text"),
+        qCounter: document.getElementById("q-counter"),
+        progBar: document.getElementById("progress-bar"),
+        optionsBox: document.getElementById("options-container"),
+        resultBox: document.getElementById("result-screen"),
+        quizHeader: document.getElementById("quiz-header"),
+        finalScore: document.getElementById("final-score"),
+        status: document.getElementById("result-status"),
+        advice: document.getElementById("result-advice"),
+        badge: document.getElementById("result-badge"),
+      };
+
+      function initQuiz() {
+        currentQ = 0;
+        score = 0;
+        elements.resultBox.classList.add("hidden");
+        elements.quizHeader.classList.remove("hidden");
+        elements.optionsBox.classList.remove("hidden");
+        updateUI();
+      }
+
+      function updateUI() {
+        elements.qText.innerText = quizData.questions[currentQ];
+        elements.qCounter.innerText = `Pertanyaan ${currentQ + 1} / 10`;
+        elements.progBar.style.width = `${(currentQ / 10) * 100}%`;
+
+        // Re-trigger animation
+        elements.qText.classList.remove("fade-in");
+        void elements.qText.offsetWidth; // trigger reflow
+        elements.qText.classList.add("fade-in");
+      }
+
+      function selectOption(val) {
+        score += val;
+        if (currentQ < 9) {
+          currentQ++;
+          updateUI();
+        } else {
+          showResults();
+        }
+      }
+
+      function showResults() {
+        elements.quizHeader.classList.add("hidden");
+        elements.optionsBox.classList.add("hidden");
+        elements.resultBox.classList.remove("hidden");
+        elements.progBar.style.width = `100%`;
+        elements.finalScore.innerText = score;
+
+        let status = "";
+        let colorClass = "";
+        let advice = "";
+        let badgeIcon = "";
+
+        if (score <= 13) {
+          status = "Stres Rendah";
+          colorClass = "bg-green-100 text-green-700";
+          advice =
+            "Luar biasa! Kamu memiliki manajemen stres yang sangat baik. Pertahankan keseimbangan antara kerja dan waktu pribadi.";
+          badgeIcon = `<svg class="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>`;
+          elements.badge.className =
+            "w-20 h-20 mx-auto rounded-full flex items-center justify-center mb-6 bg-green-50";
+        } else if (score <= 26) {
+          status = "Stres Sedang";
+          colorClass = "bg-amber-100 text-amber-700";
+          advice =
+            "Kamu sedang mengalami tekanan yang cukup terasa. Cobalah untuk melakukan teknik pernapasan atau luangkan waktu 15 menit setiap hari untuk dirimu sendiri.";
+          badgeIcon = `<svg class="w-10 h-10 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+          elements.badge.className =
+            "w-20 h-20 mx-auto rounded-full flex items-center justify-center mb-6 bg-amber-50";
+        } else {
+          status = "Stres Tinggi";
+          colorClass = "bg-red-100 text-red-700";
+          advice =
+            "Tingkat stresmu berada di zona waspada. Jangan ragu untuk beristirahat sejenak dari rutinitas dan bicaralah dengan seseorang yang kamu percayai.";
+          badgeIcon = `<svg class="w-10 h-10 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>`;
+          elements.badge.className =
+            "w-20 h-20 mx-auto rounded-full flex items-center justify-center mb-6 bg-red-50";
+        }
+
+        elements.status.innerText = status;
+        elements.status.className = `inline-block px-4 py-1.5 rounded-full text-sm font-bold uppercase tracking-wider mb-6 ${colorClass}`;
+        elements.advice.innerText = advice;
+        elements.badge.innerHTML = badgeIcon;
+      }
+
+      function restartQuiz() {
+        initQuiz();
+      }
+
+      window.onload = initQuiz;
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

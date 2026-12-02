@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis: Genre Musik Hidupmu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap");
+
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background: #0f172a;
+        color: #f8fafc;
+      }
+
+      .glass {
+        background: rgba(30, 41, 59, 0.7);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .gradient-text {
+        background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .option-btn {
+        transition: all 0.2s ease-out;
+      }
+
+      .option-btn:active {
+        transform: scale(0.98);
+      }
+
+      .progress-bar {
+        transition: width 0.4s ease-in-out;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .animate-fade-in {
+        animation: fadeIn 0.5s ease-out forwards;
+      }
+
+      .result-image-container {
+        width: 100%;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 1.5rem;
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .result-image {
+        width: 100%;
+        max-height: 400px;
+        object-fit: contain;
+        display: block;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex items-center justify-center p-4">
+    <div
+      id="app"
+      class="w-full max-w-2xl glass rounded-3xl p-8 shadow-2xl relative overflow-hidden"
+    >
+      <!-- Start Screen -->
+      <div id="start-screen" class="text-center space-y-6">
+        <div class="mb-8">
+          <span
+            class="text-6xl inline-block hover:rotate-12 transition-transform duration-300"
+            >🎧</span
+          >
+        </div>
+        <h1 class="text-4xl font-extrabold gradient-text leading-tight">
+          Kalau Hidupmu Jadi Lagu, Genre Apa yang Paling Cocok?
+        </h1>
+        <p class="text-slate-400 text-lg">
+          Cari tahu soundtrack hidupmu lewat kuis musik ini. Yuk mulai!
+        </p>
+
+        <button
+          onclick="startQuiz()"
+          class="mt-8 px-10 py-4 bg-indigo-600 hover:bg-indigo-500 rounded-full font-bold text-white shadow-lg transition transform hover:scale-105 active:scale-95"
+        >
+          Mulai Kuis
+        </button>
+      </div>
+
+      <!-- Quiz Screen -->
+      <div id="quiz-screen" class="hidden space-y-8">
+        <div
+          class="flex justify-between items-center text-sm text-slate-400 font-medium"
+        >
+          <span id="question-counter">Sedang bertanya... (1/7)</span>
+          <div class="w-32 h-2 bg-slate-700 rounded-full overflow-hidden">
+            <div
+              id="progress-bar"
+              class="progress-bar h-full bg-indigo-500 w-0"
+            ></div>
+          </div>
+        </div>
+
+        <h2
+          id="question-text"
+          class="text-2xl font-bold leading-tight min-h-[4rem]"
+        ></h2>
+
+        <div id="options-container" class="grid gap-3">
+          <!-- Options will be injected here -->
+        </div>
+      </div>
+
+      <!-- Result Screen -->
+      <div
+        id="result-screen"
+        class="hidden text-center space-y-6 animate-fade-in"
+      >
+        <div class="result-image-container">
+          <img id="result-img" src="" alt="Hasil Musik" class="result-image" />
+        </div>
+
+        <h3
+          class="text-lg text-slate-400 font-semibold tracking-widest uppercase"
+        >
+          Vibe Hidup Kamu Ternyata...
+        </h3>
+        <div
+          id="result-title"
+          class="text-5xl font-extrabold gradient-text py-2"
+        ></div>
+        <p
+          id="result-desc"
+          class="text-slate-300 text-lg leading-relaxed px-4"
+        ></p>
+
+        <div class="pt-8 flex flex-col sm:flex-row gap-4 justify-center">
+          <button
+            onclick="resetQuiz()"
+            class="px-8 py-3 bg-slate-700 hover:bg-slate-600 rounded-xl font-semibold transition order-2 sm:order-1"
+          >
+            Ulangi Lagi
+          </button>
+          <button
+            onclick="copyResult()"
+            id="share-btn"
+            class="px-8 py-3 bg-indigo-600 hover:bg-indigo-500 rounded-xl font-semibold transition order-1 sm:order-2 flex items-center justify-center gap-2"
+          >
+            Bagikan Hasil
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          q: "Senin pagi nih, apa yang ada di pikiran kamu pas bangun?",
+          options: [
+            {
+              text: "Semangat membara! Siap menaklukkan dunia.",
+              scores: { rock: 3 },
+            },
+            {
+              text: "Optimis dan ceria, hari ini pasti menyenangkan!",
+              scores: { pop: 3 },
+            },
+            {
+              text: "Santai, nikmati kopi sambil dengar lagu tenang.",
+              scores: { indie: 3 },
+            },
+            {
+              text: "Berpikir strategis untuk agenda hari ini.",
+              scores: { jazz: 3 },
+            },
+            {
+              text: "Bawa asyik aja, yang penting hati senang dan goyang tipis!",
+              scores: { dangdut: 3 },
+            },
+          ],
+        },
+        {
+          q: "Gimana cara kamu menghabiskan waktu luang di sore hari?",
+          options: [
+            {
+              text: "Olahraga atau aktivitas yang memacu adrenalin.",
+              scores: { rock: 3 },
+            },
+            {
+              text: "Scroll sosmed atau ngobrol seru bareng teman.",
+              scores: { pop: 3 },
+            },
+            {
+              text: "Membaca buku di taman atau kafe estetik.",
+              scores: { indie: 3 },
+            },
+            {
+              text: "Mendengarkan piringan hitam atau musik instrumen.",
+              scores: { jazz: 3 },
+            },
+            {
+              text: "Kumpul tetangga atau kerabat sambil dengerin musik bareng.",
+              scores: { dangdut: 3 },
+            },
+          ],
+        },
+        {
+          q: "Apa reaksi kamu kalau denger kabar yang mengejutkan?",
+          options: [
+            {
+              text: "Langsung bereaksi tegas dan penuh energi.",
+              scores: { rock: 3 },
+            },
+            {
+              text: "Cari teman buat berbagi perasaan biar lega.",
+              scores: { pop: 3 },
+            },
+            {
+              text: "Merenung dan mencoba mencari makna di baliknya.",
+              scores: { indie: 3 },
+            },
+            {
+              text: "Menganalisis situasi dengan kepala dingin.",
+              scores: { jazz: 3 },
+            },
+            {
+              text: "Bawa santai, toh hidup harus terus berputar.",
+              scores: { dangdut: 3 },
+            },
+          ],
+        },
+        {
+          q: "Pilih gaya berpakaian yang paling mencerminkan diri kamu:",
+          options: [
+            {
+              text: "Jaket kulit, kaos band, atau gaya yang bold.",
+              scores: { rock: 3 },
+            },
+            {
+              text: "Trendi, mengikuti zaman, dan terlihat fresh.",
+              scores: { pop: 3 },
+            },
+            {
+              text: "Gaya vintage, earthy tone, atau yang unik/beda.",
+              scores: { indie: 3 },
+            },
+            {
+              text: "Rapi, elegan, dan terlihat sangat profesional.",
+              scores: { jazz: 3 },
+            },
+            {
+              text: "Berwarna, mencolok, dan penuh rasa percaya diri.",
+              scores: { dangdut: 3 },
+            },
+          ],
+        },
+        {
+          q: "Acara pesta seperti apa yang paling kamu sukai?",
+          options: [
+            {
+              text: "Konser rock/metal dengan volume musik kencang.",
+              scores: { rock: 3 },
+            },
+            {
+              text: "Pesta ulang tahun meriah di kafe hits.",
+              scores: { pop: 3 },
+            },
+            {
+              text: "Acara intim dengan sedikit orang dan obrolan dalam.",
+              scores: { indie: 3 },
+            },
+            {
+              text: "Makan malam formal dengan iringan musik piano.",
+              scores: { jazz: 3 },
+            },
+            {
+              text: "Hajatan atau festival yang bikin semua orang joget.",
+              scores: { dangdut: 3 },
+            },
+          ],
+        },
+        {
+          q: "Saat sedih, apa yang biasanya kamu lakukan?",
+          options: [
+            {
+              text: "Melampiaskannya dengan teriak atau aktivitas fisik.",
+              scores: { rock: 3 },
+            },
+            {
+              text: "Cari hiburan atau belanja buat naikin mood.",
+              scores: { pop: 3 },
+            },
+            {
+              text: "Menyendiri dan mendengarkan lagu yang puitis.",
+              scores: { indie: 3 },
+            },
+            {
+              text: "Menikmati segelas minuman sambil merenung tenang.",
+              scores: { jazz: 3 },
+            },
+            {
+              text: "Dengerin lagu galau tapi tetap ada irama buat goyang.",
+              scores: { dangdut: 3 },
+            },
+          ],
+        },
+        {
+          q: "Apa impian terbesar kamu dalam menjalani hidup?",
+          options: [
+            {
+              text: "Menjadi orang yang berpengaruh dan punya prinsip kuat.",
+              scores: { rock: 3 },
+            },
+            {
+              text: "Dikenal banyak orang dan sukses di bidang kreatif.",
+              scores: { pop: 3 },
+            },
+            {
+              text: "Menjalani hidup yang tenang dan penuh kejujuran diri.",
+              scores: { indie: 3 },
+            },
+            {
+              text: "Mencapai puncak karier dengan gaya yang elegan.",
+              scores: { jazz: 3 },
+            },
+            {
+              text: "Hidup rukun, merakyat, dan selalu bisa menghibur sesama.",
+              scores: { dangdut: 3 },
+            },
+          ],
+        },
+      ];
+
+      const results = {
+        rock: {
+          title: "Rockstar Sejati!",
+          image:
+            "https://media.suara.com/pictures/653x366/2023/08/06/61925-wacken-open-air-2023-festival-musik-metal-metalhead.jpg",
+          desc: "Hidup kamu penuh energi dan semangat yang membara! Kamu tidak takut menjadi berbeda dan selalu berani menyuarakan apa yang kamu inginkan. Prinsip kamu kuat dan semangatmu tidak pernah padam.",
+        },
+        pop: {
+          title: "Bintang Pop!",
+          image:
+            "https://media.suara.com/pictures/653x366/2025/11/17/74090-raisa-instagram-raisa6690.jpg",
+          desc: "Hidup kamu ceria sekali seperti lagu yang sedang populer! Kamu mudah bergaul, asyik diajak berteman, dan selalu membawa vibe positif. Kehadiranmu selalu membuat suasana jadi lebih cerah.",
+        },
+        indie: {
+          title: "Indie Soul",
+          image:
+            "https://media.suara.com/pictures/653x366/2021/07/02/78743-baskara-putra-alias-hindia.jpg",
+          desc: "Hidup kamu penuh makna dan puitis. Kamu menghargai kejujuran dan keindahan dalam hal-hal sederhana. Kamu menemukan kebahagiaan di momen-momen kecil yang tenang.",
+        },
+        jazz: {
+          title: "Classy Jazz",
+          image:
+            "https://media.suara.com/pictures/653x366/2021/11/21/60038-yura-yunita-di-prambanan-jazz-virtual-festival-2021-prambanan-jazz-rajawali-indonesia-media.jpg",
+          desc: "Hidup kamu elegan dan penuh dengan kejutan yang berkelas. Kamu tetap tenang saat sedang stres dan memiliki gaya yang sangat menarik. Kamu cerdas dan penuh strategi.",
+        },
+        dangdut: {
+          title: "Raja/Ratu Dangdut!",
+          image:
+            "https://media.suara.com/pictures/653x366/2024/11/02/31869-king-nassar.jpg",
+          desc: "Hidup kamu penuh warna, merakyat, dan selalu bikin orang ingin ikut goyang! Kamu punya jiwa yang tangguh, jujur, dan selalu bisa menemukan kebahagiaan di tengah kesulitan.",
+        },
+      };
+
+      let currentQuestion = 0;
+      let totalScores = { rock: 0, pop: 0, indie: 0, jazz: 0, dangdut: 0 };
+
+      function startQuiz() {
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const q = questions[currentQuestion];
+        document.getElementById("question-text").innerText = q.q;
+        document.getElementById("question-counter").innerText =
+          `Pertanyaan ${currentQuestion + 1}/${questions.length}`;
+
+        const progress = ((currentQuestion + 1) / questions.length) * 100;
+        document.getElementById("progress-bar").style.width = `${progress}%`;
+
+        const container = document.getElementById("options-container");
+        container.innerHTML = "";
+
+        q.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.className =
+            "option-btn w-full p-4 text-left rounded-xl border border-slate-700 bg-slate-800/50 hover:bg-slate-700 hover:border-indigo-400 font-medium text-slate-200 transition-all duration-200 text-sm sm:text-base";
+          btn.innerText = opt.text;
+          btn.onclick = () => selectOption(opt.scores);
+          container.appendChild(btn);
+        });
+      }
+
+      function selectOption(points) {
+        for (let genre in points) {
+          totalScores[genre] += points[genre];
+        }
+        currentQuestion++;
+        if (currentQuestion < questions.length) {
+          showQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+        const winner = Object.keys(totalScores).reduce((a, b) =>
+          totalScores[a] > totalScores[b] ? a : b,
+        );
+        const resultData = results[winner];
+        document.getElementById("result-img").src = resultData.image;
+        document.getElementById("result-title").innerText = resultData.title;
+        document.getElementById("result-desc").innerText = resultData.desc;
+      }
+
+      function resetQuiz() {
+        currentQuestion = 0;
+        totalScores = { rock: 0, pop: 0, indie: 0, jazz: 0, dangdut: 0 };
+        document.getElementById("result-screen").classList.add("hidden");
+        document.getElementById("start-screen").classList.remove("hidden");
+      }
+
+      function copyResult() {
+        const title = document.getElementById("result-title").innerText;
+        const text = `Hidup aku ternyata bergenre ${title}! Cek kuis genre musik kamu di sini.`;
+        const tempInput = document.createElement("input");
+        document.body.appendChild(tempInput);
+        tempInput.value = text;
+        tempInput.select();
+        document.execCommand("copy");
+        document.body.removeChild(tempInput);
+        const btn = document.getElementById("share-btn");
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = "<span>✅ Tersalin!</span>";
+        setTimeout(() => (btn.innerHTML = originalHTML), 2000);
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

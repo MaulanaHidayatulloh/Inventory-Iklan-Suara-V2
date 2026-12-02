@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KUIS: Apa Kabar Kamu Hari Ini?</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&family=Playfair+Display:wght@700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        /* Palette: High Contrast Aurora Night */
+        --bg-deep: #050510;
+        --aurora-bright-green: #00ffcc;
+        --aurora-vibrant-blue: #00d2ff;
+        --aurora-neon-purple: #bc61eb;
+        --card-glass: rgba(30, 30, 60, 0.8);
+        --text-pure: #ffffff;
+        --text-high-contrast: #e0e0ff;
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: "Quicksand", sans-serif;
+        background-color: var(--bg-deep);
+        background-image:
+          radial-gradient(
+            circle at 20% 30%,
+            rgba(157, 80, 187, 0.15) 0%,
+            transparent 40%
+          ),
+          radial-gradient(
+            circle at 80% 70%,
+            rgba(0, 255, 204, 0.15) 0%,
+            transparent 40%
+          );
+        color: var(--text-pure);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      #app-container {
+        width: 92%;
+        max-width: 500px;
+        margin: 20px auto;
+      }
+
+      .card {
+        background: var(--card-glass);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        padding: 40px 30px;
+        border-radius: 32px;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+        text-align: center;
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        animation: slideUp 0.7s ease-out;
+      }
+
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Hero Image for Start Screen */
+      .hero-image-container {
+        width: 100%;
+        border-radius: 20px;
+        overflow: hidden;
+        margin-bottom: 25px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      }
+
+      .hero-image {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      h1 {
+        font-family: "Playfair Display", serif;
+        font-size: 2rem;
+        margin-bottom: 15px;
+        background: linear-gradient(
+          to right,
+          var(--aurora-bright-green),
+          var(--aurora-vibrant-blue)
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        line-height: 1.2;
+      }
+
+      p.subtitle {
+        font-size: 1rem;
+        color: var(--text-high-contrast);
+        margin-bottom: 30px;
+        line-height: 1.6;
+      }
+
+      .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        margin-bottom: 30px;
+        overflow: hidden;
+      }
+
+      #progress-fill {
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          var(--aurora-bright-green),
+          var(--aurora-neon-purple)
+        );
+        width: 0%;
+        box-shadow: 0 0 10px var(--aurora-bright-green);
+        transition: width 0.5s ease;
+      }
+
+      #question-number {
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: var(--aurora-bright-green);
+        margin-bottom: 10px;
+      }
+
+      .question-text {
+        font-weight: 700;
+        font-size: 1.2rem;
+        margin-bottom: 25px;
+        line-height: 1.4;
+      }
+
+      .options-container {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .option-btn {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 16px 20px;
+        border-radius: 15px;
+        text-align: left;
+        cursor: pointer;
+        font-family: inherit;
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text-pure);
+        transition: var(--transition);
+      }
+
+      .option-btn:hover {
+        border-color: var(--aurora-vibrant-blue);
+        background: rgba(0, 210, 255, 0.1);
+        transform: translateX(5px);
+      }
+
+      /* Result Specific Styles */
+      .result-image-container {
+        width: 100%;
+        border-radius: 20px;
+        overflow: hidden;
+        margin-bottom: 20px;
+        border: 2px solid var(--aurora-vibrant-blue);
+        box-shadow: 0 0 20px rgba(0, 210, 255, 0.3);
+      }
+
+      .result-image {
+        width: 100%;
+        height: auto;
+        display: block;
+        object-fit: cover;
+      }
+
+      .quote-box {
+        background: rgba(0, 0, 0, 0.4);
+        padding: 25px;
+        border-radius: 20px;
+        margin: 20px 0;
+        border: 1px solid var(--aurora-neon-purple);
+        font-style: italic;
+        font-size: 1.15rem;
+        line-height: 1.6;
+        color: var(--aurora-bright-green);
+        text-align: left;
+      }
+
+      .drama-title {
+        display: block;
+        margin-top: 15px;
+        font-weight: 700;
+        font-style: normal;
+        color: var(--aurora-vibrant-blue);
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+      }
+
+      .btn-restart {
+        background: linear-gradient(
+          90deg,
+          var(--aurora-neon-purple),
+          var(--aurora-vibrant-blue)
+        );
+        color: #ffffff;
+        border: none;
+        padding: 15px 40px;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        margin-top: 20px;
+        font-family: inherit;
+        box-shadow: 0 8px 20px rgba(188, 97, 235, 0.3);
+        transition: var(--transition);
+      }
+
+      .btn-restart:hover {
+        transform: translateY(-3px);
+        filter: brightness(1.2);
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      @media (max-width: 480px) {
+        .card {
+          padding: 30px 20px;
+        }
+        h1 {
+          font-size: 1.6rem;
+        }
+        .question-text {
+          font-size: 1.1rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app-container">
+      <!-- Screen: Start -->
+      <div id="start-screen" class="card">
+        <div class="hero-image-container">
+          <img
+            src="https://media.suara.com/pictures/653x366/2024/06/04/60738-reply-1988-viucom.jpg"
+            alt="Pesan Drakor"
+            class="hero-image"
+          />
+        </div>
+        <h1>Apa Kabar Kamu Hari Ini?</h1>
+        <p class="subtitle">
+          Dapatkan pesan spesial dari semesta melalui kutipan drakor pilihan. ✨
+        </p>
+        <button class="btn-restart" onclick="startQuiz()">
+          Mulai Cek Kabar 💌
+        </button>
+      </div>
+
+      <!-- Screen: Quiz -->
+      <div id="quiz-screen" class="card hidden">
+        <div id="question-number">Pertanyaan 1/10</div>
+        <div class="progress-bar">
+          <div id="progress-fill"></div>
+        </div>
+        <div class="question-text" id="question-text">
+          Teks Pertanyaan Disini?
+        </div>
+        <div class="options-container" id="options-container"></div>
+      </div>
+
+      <!-- Screen: Result -->
+      <div id="result-screen" class="card hidden">
+        <h2
+          id="result-greeting"
+          style="
+            color: var(--aurora-bright-green);
+            font-family: &quot;Playfair Display&quot;, serif;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+          "
+        >
+          Pesan Untukmu... 🌤️
+        </h2>
+
+        <div class="result-image-container">
+          <img id="result-img" src="" alt="Poster Drama" class="result-image" />
+        </div>
+
+        <div class="quote-box">
+          <span id="quote-text">"Kutipan akan muncul di sini."</span>
+          <span class="drama-title" id="drama-title">— Judul Drama</span>
+        </div>
+
+        <p
+          id="result-desc"
+          style="
+            line-height: 1.6;
+            color: var(--text-high-contrast);
+            font-size: 0.95rem;
+          "
+        >
+          Simpan pesan ini di hatimu hari ini.
+        </p>
+        <button class="btn-restart" onclick="location.reload()">
+          Coba Lagi 🔄
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          q: "Jika pagi ini adalah sebuah cuaca, seperti apa suasana hatimu?",
+          options: [
+            { text: "Cerah terik, siap lari! ☀️", type: "A" },
+            { text: "Mendung abu-abu, ingin rebahan ☁️", type: "B" },
+            { text: "Hujan rintik yang tenang 🌧️", type: "C" },
+            { text: "Berangin sejuk, santai saja 🍃", type: "D" },
+          ],
+        },
+        {
+          q: "Bayangkan kamu duduk di halte bus sendirian, apa isi pikiranmu?",
+          options: [
+            { text: "Daftar tugas yang menumpuk 📋", type: "A" },
+            { text: "Menyesali sesuatu di masa lalu 🕰️", type: "B" },
+            { text: "Harapan manis di masa depan ✨", type: "C" },
+            { text: "Rasa lelah, merasa stagnan 🚶", type: "D" },
+          ],
+        },
+        {
+          q: "OST drakor seperti apa yang ingin kamu dengar sekarang?",
+          options: [
+            { text: "Upbeat yang membakar semangat 🔥", type: "A" },
+            { text: "Balada sedih yang mengerti aku 😭", type: "B" },
+            { text: "Akustik hangat dan tenang 🎸", type: "C" },
+            { text: "Instrumental yang fokus 🎹", type: "D" },
+          ],
+        },
+        {
+          q: "Punya waktu luang sore ini, apa kegiatan pilihanmu?",
+          options: [
+            { text: "Belajar skill baru atau beres-beres ✍️", type: "A" },
+            { text: "Tidur seharian tanpa gangguan 🛌", type: "B" },
+            { text: "Ngobrol sama orang tersayang ☕", type: "C" },
+            { text: "Jalan-jalan ke tempat baru sendirian 🗺️", type: "D" },
+          ],
+        },
+        {
+          q: "Apa kalimat yang paling ingin kamu dengar saat ini?",
+          options: [
+            { text: '"Hebat, kamu sudah kerja keras!" 🏆', type: "A" },
+            { text: '"Menangislah, tak perlu pura-pura kuat" 🫂', type: "B" },
+            { text: '"Tenang, semua akan baik-baik saja" 🌈', type: "C" },
+            { text: '"Aku bangga padamu apa adanya" ❤️', type: "D" },
+          ],
+        },
+        {
+          q: "Melihat orang sukses di media sosial, jujur perasaanmu...",
+          options: [
+            { text: "Termotivasi ingin seperti mereka 🚀", type: "A" },
+            { text: "Minder dan merasa tertinggal 📉", type: "B" },
+            { text: "Ikut senang tapi lelah juga 🙃", type: "C" },
+            { text: "Biasa saja, tiap orang punya waktunya ⏳", type: "D" },
+          ],
+        },
+        {
+          q: "Comfort food untuk 'mengobati' harimu hari ini?",
+          options: [
+            { text: "Kopi pahit biar tetap fokus ☕", type: "A" },
+            { text: "Tteokbokki pedas buat luapin emosi 🌶️", type: "B" },
+            { text: "Sup hangat yang nyaman 🍲", type: "C" },
+            { text: "Es krim manis buat hiburan 🍦", type: "D" },
+          ],
+        },
+        {
+          q: "Ada masalah datang tiba-tiba, reaksimu?",
+          options: [
+            { text: "Cari solusi detik itu juga 🧠", type: "A" },
+            { text: "Menghindar sejenak karena capek 🛑", type: "B" },
+            { text: "Tarik napas dan coba tenang 🧘", type: "C" },
+            { text: "Cari bantuan orang lain 🤝", type: "D" },
+          ],
+        },
+        {
+          q: "Keajaiban drakor apa yang kamu butuhkan?",
+          options: [
+            { text: "Kekuatan agar tidak pernah lelah 💪", type: "A" },
+            { text: "Mesin waktu buat perbaiki masa lalu 🕒", type: "B" },
+            { text: "Baca pikiran biar tak salah paham 🔮", type: "C" },
+            { text: "Tiket gratis ke desa pinggir laut 🌊", type: "D" },
+          ],
+        },
+        {
+          q: "Deskripsikan hatimu dalam satu kata sekarang...",
+          options: [
+            { text: "Berapi-api 🔥", type: "A" },
+            { text: "Rapuh 🧊", type: "B" },
+            { text: "Berharap 🌟", type: "C" },
+            { text: "Kosong 🌑", type: "D" },
+          ],
+        },
+      ];
+
+      const results = {
+        A: {
+          greeting: "Untuk Kamu yang Sedang Berjuang Keras... 🚀",
+          quote:
+            "Jangan biarkan pendapat orang lain menjadi kenyataanmu. Kamu bersinar apa adanya dan teruslah berlari ke arah mimpimu.",
+          drama: "Itaewon Class",
+          image:
+            "https://media.suara.com/pictures/653x366/2022/03/25/69160-park-seo-joon-dan-kim-da-mi-pemeran-utama-drama-itaewon-class.jpg",
+          desc: "Kamu memiliki energi yang luar biasa hari ini. Teruslah melangkah, masa depan cerah sudah menunggumu!",
+        },
+        B: {
+          greeting: "Untuk Kamu yang Butuh Pelukan Warm... 🫂",
+          quote:
+            "Jika kamu ingin membuat orang di sekitarmu bahagia, kamu harus menemukan kebahagiaanmu sendiri dulu.",
+          drama: "It's Okay to Not Be Okay",
+          image:
+            "https://media.suara.com/pictures/653x366/2023/11/19/79465-poster-drakor-its-okay-to-not-be-okay-instagramnetflix.jpg",
+          desc: "Hari ini mungkin terasa melelahkan. Beristirahatlah sejenak dan cintai dirimu sendiri lebih banyak.",
+        },
+        C: {
+          greeting: "Untuk Kamu yang Sedang Mencari Kedamaian... 🌊",
+          quote:
+            "Hidup tidak selalu adil bagi semua orang. Tapi setidaknya, jangan menyerah pada keadaan.",
+          drama: "Hometown Cha-Cha-Cha",
+          image:
+            "https://media.suara.com/pictures/653x366/2023/01/13/36005-hometown-cha-cha-cha-imdb.jpg",
+          desc: "Ingatlah bahwa setiap badai pasti berlalu. Pelangi akan muncul pada waktu yang tepat.",
+        },
+        D: {
+          greeting: "Untuk Kamu yang Sedang Belajar Menerima... 🏠",
+          quote:
+            "Tak apa untuk merasa bingung, karena ini pertama kalinya kita menjalani hidup ini.",
+          drama: "Reply 1988",
+          image:
+            "https://media.suara.com/pictures/653x366/2024/11/19/94908-reply-1988-netflix.jpg",
+          desc: "Jangan merasa tertinggal. Setiap bunga mekar di musimnya masing-masing. Nikmati perjalananmu.",
+        },
+      };
+
+      let currentQuestionIndex = 0;
+      let scores = { A: 0, B: 0, C: 0, D: 0 };
+
+      function startQuiz() {
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const q = questions[currentQuestionIndex];
+        document.getElementById("question-text").innerText = q.q;
+        document.getElementById("question-number").innerText =
+          `Pertanyaan ${currentQuestionIndex + 1}/${questions.length}`;
+
+        const optionsContainer = document.getElementById("options-container");
+        optionsContainer.innerHTML = "";
+
+        q.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn";
+          btn.innerText = opt.text;
+          btn.onclick = () => handleAnswer(opt.type);
+          optionsContainer.appendChild(btn);
+        });
+
+        const progress = (currentQuestionIndex / questions.length) * 100;
+        document.getElementById("progress-fill").style.width = `${progress}%`;
+      }
+
+      function handleAnswer(type) {
+        scores[type]++;
+        currentQuestionIndex++;
+
+        if (currentQuestionIndex < questions.length) {
+          showQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+
+        let dominantType = "A";
+        let maxScore = -1;
+        for (let type in scores) {
+          if (scores[type] > maxScore) {
+            maxScore = scores[type];
+            dominantType = type;
+          }
+        }
+
+        const res = results[dominantType];
+        document.getElementById("result-greeting").innerText = res.greeting;
+        document.getElementById("result-img").src = res.image;
+        document.getElementById("quote-text").innerText = `"${res.quote}"`;
+        document.getElementById("drama-title").innerText = `— ${res.drama}`;
+        document.getElementById("result-desc").innerText = res.desc;
+      }
+    </script>
+
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

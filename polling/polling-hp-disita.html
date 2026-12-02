@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Polling Interaktif: HP di Sekolah</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap");
+
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background-color: #f3f4f6;
+      }
+
+      .poll-card {
+        box-shadow:
+          0 10px 25px -5px rgba(0, 0, 0, 0.1),
+          0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      }
+
+      .progress-bar-fill {
+        transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .option-button:active {
+        transform: scale(0.98);
+      }
+    </style>
+  </head>
+  <body class="flex items-center justify-center min-h-screen p-4">
+    <div class="poll-card w-full max-w-md bg-white rounded-3xl overflow-hidden">
+      <!-- Cover Illustration -->
+      <div class="relative h-48 w-full overflow-hidden">
+        <img
+          src="https://media.suara.com/pictures/653x366/2025/04/15/52407-ilustrasi-orang-melihat-smartphone.jpg"
+          alt="Ilustrasi orang melihat smartphone"
+          class="w-full h-full object-cover"
+          onerror="
+            this.src =
+              'https://via.placeholder.com/600x400?text=Ilustrasi+Smartphone'
+          "
+        />
+        <div
+          class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-6"
+        >
+          <!-- Kata "Pendidikan" telah dihapus dari label di bawah ini -->
+          <span
+            class="text-white text-xs font-semibold tracking-wider uppercase bg-blue-600 px-3 py-1 rounded-full"
+            >Polling</span
+          >
+        </div>
+      </div>
+
+      <!-- Content Area -->
+      <div class="p-6">
+        <h2
+          id="poll-question"
+          class="text-xl font-bold text-gray-800 mb-6 leading-tight"
+        >
+          Setuju Nggak HP Disita Selama Jam Belajar?
+        </h2>
+
+        <!-- Options Section -->
+        <div id="options-container" class="space-y-3">
+          <button
+            onclick="handleVote('setuju')"
+            class="option-button w-full flex items-center justify-between p-4 border-2 border-gray-100 rounded-2xl hover:border-blue-500 hover:bg-blue-50 transition-all duration-200 group"
+          >
+            <span class="font-semibold text-gray-700 group-hover:text-blue-700"
+              >Setuju</span
+            >
+            <div
+              class="w-6 h-6 rounded-full border-2 border-gray-300 group-hover:border-blue-500 flex items-center justify-center"
+            >
+              <div
+                class="w-3 h-3 bg-blue-500 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+              ></div>
+            </div>
+          </button>
+
+          <button
+            onclick="handleVote('nggak')"
+            class="option-button w-full flex items-center justify-between p-4 border-2 border-gray-100 rounded-2xl hover:border-red-500 hover:bg-red-50 transition-all duration-200 group"
+          >
+            <span class="font-semibold text-gray-700 group-hover:text-red-700"
+              >Nggak</span
+            >
+            <div
+              class="w-6 h-6 rounded-full border-2 border-gray-300 group-hover:border-red-500 flex items-center justify-center"
+            >
+              <div
+                class="w-3 h-3 bg-red-500 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+              ></div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Results Section (Hidden by default) -->
+        <div id="results-container" class="hidden space-y-6">
+          <!-- Result Item: Setuju -->
+          <div>
+            <div class="flex justify-between mb-2">
+              <span class="font-bold text-gray-700">Setuju</span>
+              <span id="percent-setuju" class="font-bold text-blue-600"
+                >0%</span
+              >
+            </div>
+            <div class="w-full bg-gray-100 h-4 rounded-full overflow-hidden">
+              <div
+                id="bar-setuju"
+                class="progress-bar-fill h-full bg-blue-500"
+                style="width: 0%"
+              ></div>
+            </div>
+          </div>
+
+          <!-- Result Item: Nggak -->
+          <div>
+            <div class="flex justify-between mb-2">
+              <span class="font-bold text-gray-700">Nggak</span>
+              <span id="percent-nggak" class="font-bold text-red-600">0%</span>
+            </div>
+            <div class="w-full bg-gray-100 h-4 rounded-full overflow-hidden">
+              <div
+                id="bar-nggak"
+                class="progress-bar-fill h-full bg-red-500"
+                style="width: 0%"
+              ></div>
+            </div>
+          </div>
+
+          <div class="text-center pt-4 border-t border-gray-100">
+            <p id="total-votes" class="text-sm text-gray-500 italic">
+              Total suara: 0
+            </p>
+            <button
+              onclick="resetPoll()"
+              class="mt-4 text-xs font-bold text-gray-400 hover:text-gray-600 uppercase tracking-widest"
+            >
+              Pilih Ulang
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="bg-gray-50 px-6 py-4 text-center">
+        <p
+          class="text-[10px] text-gray-400 uppercase tracking-widest font-bold"
+        >
+          Interaktif Media Polling &copy; 2024
+        </p>
+      </div>
+    </div>
+
+    <script>
+      // Data simulasi
+      let pollData = {
+        setuju: 45,
+        nggak: 32,
+      };
+
+      function handleVote(choice) {
+        pollData[choice]++;
+        showResults();
+      }
+
+      function showResults() {
+        const containerOptions = document.getElementById("options-container");
+        const containerResults = document.getElementById("results-container");
+
+        const total = pollData.setuju + pollData.nggak;
+        const pSetuju = Math.round((pollData.setuju / total) * 100);
+        const pNggak = 100 - pSetuju;
+
+        containerOptions.classList.add("hidden");
+        containerResults.classList.remove("hidden");
+
+        document.getElementById("percent-setuju").innerText = pSetuju + "%";
+        document.getElementById("bar-setuju").style.width = pSetuju + "%";
+
+        document.getElementById("percent-nggak").innerText = pNggak + "%";
+        document.getElementById("bar-nggak").style.width = pNggak + "%";
+
+        document.getElementById("total-votes").innerText =
+          `Total suara: ${total}`;
+      }
+
+      function resetPoll() {
+        document.getElementById("options-container").classList.remove("hidden");
+        document.getElementById("results-container").classList.add("hidden");
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

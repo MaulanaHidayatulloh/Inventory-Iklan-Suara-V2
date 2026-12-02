@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis: Seberapa Ngefans Kamu Sama Lisa BLACKPINK?</title>
+    <style>
+      :root {
+        --primary-color: #f7d716; /* Kuning emas khas Lisa */
+        --secondary-color: #000000;
+        --accent-color: #ff007f; /* Pink aksen */
+        --bg-color: #1a1a1a;
+        --text-color: #ffffff;
+        --card-bg: rgba(
+          45,
+          45,
+          45,
+          0.9
+        ); /* Transparansi agar background terlihat */
+        --whatsapp-color: #25d366;
+      }
+
+      * {
+        box-sizing: border-box;
+        font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+
+      body {
+        background-image:
+          linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
+          url("https://media.suara.com/pictures/653x366/2026/01/30/80758-lisa-blackpink.jpg");
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      #quiz-container {
+        background-color: var(--card-bg);
+        backdrop-filter: blur(10px);
+        width: 100%;
+        max-width: 500px;
+        padding: 40px 30px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+        border: 2px solid var(--primary-color);
+        text-align: center;
+        transition: all 0.3s ease;
+      }
+
+      h1 {
+        color: var(--primary-color);
+        font-size: 1.8rem;
+        margin-bottom: 15px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+      }
+
+      p.intro-text {
+        font-size: 1.1rem;
+        line-height: 1.6;
+        margin-bottom: 30px;
+        color: #ddd;
+      }
+
+      .progress-bar {
+        width: 100%;
+        height: 8px;
+        background-color: #444;
+        border-radius: 4px;
+        margin-bottom: 25px;
+        overflow: hidden;
+      }
+
+      #progress-fill {
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          var(--primary-color),
+          var(--accent-color)
+        );
+        width: 0%;
+        transition: width 0.3s ease;
+      }
+
+      .question {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 20px;
+        line-height: 1.4;
+      }
+
+      .options-container {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .option-btn,
+      .start-btn,
+      .restart-btn,
+      .share-btn {
+        border: 2px solid #555;
+        color: white;
+        padding: 15px;
+        border-radius: 12px;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: all 0.2s;
+        text-transform: uppercase;
+        font-weight: bold;
+        text-decoration: none;
+        display: inline-block;
+      }
+
+      .option-btn {
+        background-color: rgba(255, 255, 255, 0.05);
+        text-align: left;
+        text-transform: none;
+        font-weight: normal;
+      }
+
+      .option-btn:hover {
+        border-color: var(--primary-color);
+        background-color: rgba(247, 215, 22, 0.2);
+      }
+
+      .start-btn,
+      .restart-btn {
+        background-color: var(--primary-color);
+        color: black;
+        border: none;
+        padding: 15px 40px;
+        font-size: 1.1rem;
+        margin-top: 10px;
+      }
+
+      .share-btn {
+        background-color: var(--whatsapp-color);
+        color: white;
+        border: none;
+        padding: 15px 20px;
+        font-size: 1.1rem;
+        margin-top: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+      }
+
+      .start-btn:hover,
+      .restart-btn:hover,
+      .share-btn:hover {
+        transform: scale(1.03);
+        opacity: 0.9;
+      }
+
+      .action-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      .option-btn.correct {
+        background-color: #28a745 !important;
+        border-color: #28a745 !important;
+      }
+
+      .option-btn.wrong {
+        background-color: #dc3545 !important;
+        border-color: #dc3545 !important;
+      }
+
+      /* Screen Visibility */
+      #quiz-screen,
+      #result-screen {
+        display: none;
+      }
+
+      .score-circle {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        border: 5px solid var(--primary-color);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0 auto 20px;
+        font-size: 2.5rem;
+        font-weight: bold;
+        color: var(--primary-color);
+        background: rgba(0, 0, 0, 0.3);
+      }
+
+      .feedback-text {
+        font-size: 1.1rem;
+        margin-bottom: 25px;
+        color: #eee;
+      }
+
+      @media (max-width: 400px) {
+        #quiz-container {
+          padding: 25px 20px;
+        }
+        h1 {
+          font-size: 1.4rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="quiz-container">
+      <!-- LAYAR START -->
+      <div id="start-screen">
+        <h1>LISA FANS QUIZ</h1>
+        <p class="intro-text">
+          Apakah kamu benar-benar seorang LILIES? Buktikan pengetahuanmu tentang
+          sang Idol asal Thailand ini dalam 8 pertanyaan berikut!
+        </p>
+        <button class="start-btn" onclick="startQuiz()">Mulai Kuis</button>
+      </div>
+
+      <!-- LAYAR KUIS -->
+      <div id="quiz-screen">
+        <h1 style="font-size: 1.2rem">PERTANYAAN</h1>
+        <div class="progress-bar">
+          <div id="progress-fill"></div>
+        </div>
+        <div id="question-box">
+          <div class="question" id="question-text">Memuat pertanyaan...</div>
+          <div class="options-container" id="options-box"></div>
+        </div>
+      </div>
+
+      <!-- LAYAR HASIL -->
+      <div id="result-screen">
+        <h1>HASIL KUIS</h1>
+        <div class="score-circle" id="final-score">0</div>
+        <p
+          id="result-title"
+          style="font-weight: bold; font-size: 1.3rem; margin-bottom: 10px"
+        ></p>
+        <p class="feedback-text" id="result-desc"></p>
+
+        <div class="action-buttons">
+          <a id="whatsapp-share" class="share-btn" target="_blank">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.319 1.592 5.548 0 10.064-4.516 10.066-10.066.002-5.546-4.52-10.065-10.063-10.065-2.69 0-5.216 1.048-7.114 2.946-1.898 1.898-2.943 4.425-2.944 7.113-.001 2.112.603 4.15 1.74 5.86l-1.121 4.09 4.117-1.08zm11.233-7.514c-.105-.174-.383-.28-.804-.49-.421-.21-2.486-1.226-2.871-1.365-.385-.14-.666-.21-.947.21-.281.42-1.087 1.365-1.332 1.645-.245.28-.49.315-.912.105-.421-.21-1.78-.656-3.391-2.093-1.253-1.118-2.099-2.5-2.345-2.92-.245-.42-.026-.647.185-.855.19-.188.421-.49.632-.735.21-.245.281-.42.421-.7.14-.28.07-.525-.035-.735-.105-.21-.947-2.279-1.298-3.123-.341-.83-.688-.718-.947-.73-.245-.011-.526-.013-.807-.013-.281 0-.737.105-1.123.525-.386.42-1.474 1.44-1.474 3.51s1.509 4.07 1.72 4.35c.21.28 2.97 4.535 7.194 6.36 1.005.433 1.789.691 2.399.885 1.01.32 1.93.275 2.657.168.81-.12 2.486-.1.226 2.871-1.226.385-.385.666-.525.666-1.54 0-.174-.105-.384-.28-.525z"
+              />
+            </svg>
+            BAGIKAN KE WHATSAPP
+          </a>
+          <button class="restart-btn" onclick="location.reload()">
+            Coba Lagi
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const quizData = [
+        {
+          question: "Siapa nama asli Lisa BLACKPINK?",
+          options: [
+            "Pranpriya Manobal",
+            "Lalisa Manoban",
+            "Panpriya Manoban",
+            "Lalisa Manobal",
+          ],
+          correct: 0,
+        },
+        {
+          question:
+            "Tahun berapa Lisa pertama kali bergabung dengan YG Entertainment sebagai trainee?",
+          options: ["2010", "2011", "2012", "2013"],
+          correct: 1,
+        },
+        {
+          question: "Apa judul lagu debut solo pertama Lisa?",
+          options: ["MONEY", "ROCKSTAR", "LALISA", "NEW WOMAN"],
+          correct: 2,
+        },
+        {
+          question: "Lisa lahir di provinsi mana di Thailand?",
+          options: ["Bangkok", "Phuket", "Buriram", "Chiang Mai"],
+          correct: 2,
+        },
+        {
+          question: "Apa nama grup dance Lisa saat masih di Thailand?",
+          options: [
+            "We Zaa Cool",
+            "Thai Queens",
+            "Black Pinkies",
+            "Dance Monster",
+          ],
+          correct: 0,
+        },
+        {
+          question:
+            "Lisa merupakan brand ambassador global untuk brand fashion mewah asal Prancis, yaitu...",
+          options: ["Chanel", "Celine", "Dior", "Gucci"],
+          correct: 1,
+        },
+        {
+          question:
+            "Manakah dari nama berikut yang merupakan salah satu kucing peliharaan Lisa (L Family)?",
+          options: ["Kai", "Kuma", "Leo", "Dalgom"],
+          correct: 2,
+        },
+        {
+          question:
+            "Lagu kolaborasi Lisa dengan Rosalía yang dirilis tahun 2024 berjudul...",
+          options: ["SG", "New Woman", "Rockstar", "Moonlit Floor"],
+          correct: 1,
+        },
+      ];
+
+      let currentQuestionIndex = 0;
+      let score = 0;
+      let canAnswer = true;
+
+      const startScreen = document.getElementById("start-screen");
+      const quizScreen = document.getElementById("quiz-screen");
+      const resultScreen = document.getElementById("result-screen");
+      const questionText = document.getElementById("question-text");
+      const optionsBox = document.getElementById("options-box");
+      const progressFill = document.getElementById("progress-fill");
+      const finalScore = document.getElementById("final-score");
+
+      function startQuiz() {
+        startScreen.style.display = "none";
+        quizScreen.style.display = "block";
+        loadQuestion();
+      }
+
+      function loadQuestion() {
+        canAnswer = true;
+        const currentQuestion = quizData[currentQuestionIndex];
+
+        const progress = (currentQuestionIndex / quizData.length) * 100;
+        progressFill.style.width = `${progress}%`;
+
+        questionText.innerText = currentQuestion.question;
+        optionsBox.innerHTML = "";
+
+        currentQuestion.options.forEach((option, index) => {
+          const button = document.createElement("button");
+          button.innerText = option;
+          button.classList.add("option-btn");
+          button.onclick = () => checkAnswer(index, button);
+          optionsBox.appendChild(button);
+        });
+      }
+
+      function checkAnswer(selectedIndex, button) {
+        if (!canAnswer) return;
+        canAnswer = false;
+
+        const correctIndex = quizData[currentQuestionIndex].correct;
+        const buttons = optionsBox.getElementsByClassName("option-btn");
+
+        if (selectedIndex === correctIndex) {
+          score++;
+          button.classList.add("correct");
+        } else {
+          button.classList.add("wrong");
+          buttons[correctIndex].classList.add("correct");
+        }
+
+        setTimeout(() => {
+          currentQuestionIndex++;
+          if (currentQuestionIndex < quizData.length) {
+            loadQuestion();
+          } else {
+            showResults();
+          }
+        }, 1200);
+      }
+
+      function showResults() {
+        progressFill.style.width = `100%`;
+        quizScreen.style.display = "none";
+        resultScreen.style.display = "block";
+
+        finalScore.innerText = score;
+
+        const resTitle = document.getElementById("result-title");
+        const resDesc = document.getElementById("result-desc");
+        let category = "";
+
+        if (score === 8) {
+          category = "LILIES SEJATI! 👑";
+          resTitle.innerText = category;
+          resDesc.innerText =
+            "Kamu tahu segalanya tentang Lisa. Kamu pasti sudah mengikuti perjalanannya sejak awal!";
+        } else if (score >= 5) {
+          category = "FANS SETIA ✨";
+          resTitle.innerText = category;
+          resDesc.innerText =
+            "Pengetahuanmu tentang Lisa cukup impresif. Sedikit lagi jadi pakar!";
+        } else {
+          category = "FANS PEMULA 🌱";
+          resTitle.innerText = category;
+          resDesc.innerText =
+            "Sepertinya kamu baru menyukai Lisa. Ayo tonton lagi musik video dan interview-nya!";
+        }
+
+        prepareWhatsAppShare(score, category);
+      }
+
+      function prepareWhatsAppShare(score, category) {
+        const text = `Aku baru saja menyelesaikan kuis 'Seberapa Ngefans Kamu Sama Lisa BLACKPINK?' dan skor aku adalah ${score}/8. Predikat aku: ${category}! %0A%0AAYO COBA SEKARANG: [https://www.suara.com/tag/kuis]`;
+        const whatsappUrl = `https://wa.me/?text=${text}`;
+        document.getElementById("whatsapp-share").href = whatsappUrl;
+      }
+    </script>
+
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>
