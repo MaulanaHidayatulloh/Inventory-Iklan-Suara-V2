@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=no"
+    />
+    <title>Ramadan Trivia Quiz</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.55.2/phaser.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #1a1a3e 0%, #0f3460 100%);
+        font-family: "Arial", sans-serif;
+        overflow: hidden;
+      }
+      #game-container {
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        border-radius: 10px;
+        overflow: hidden;
+        max-width: 100vw;
+        max-height: 100vh;
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="game-container"></div>
+
+    <script>
+      const config = {
+        type: Phaser.AUTO,
+        width: 414,
+        height: 736,
+        parent: "game-container",
+        scene: {
+          preload: preload,
+          create: create,
+          update: update,
+        },
+        scale: {
+          mode: Phaser.Scale.FIT,
+          autoCenter: Phaser.Scale.CENTER_BOTH,
+        },
+      };
+
+      const game = new Phaser.Game(config);
+
+      let currentQuestion = 0;
+      let score = 0;
+      let totalQuestions = 0;
+      let scoreText;
+      let questionText;
+      let answerButtons = [];
+      let gameStarted = false;
+      let isMuted = false;
+      let backgroundMusic;
+      let correctSound;
+      let wrongSound;
+      let winSound;
+
+      // Ramadan Trivia Questions
+      const questions = [
+        {
+          question:
+            "In which month of the Islamic calendar is Ramadan observed?",
+          answers: ["8th month", "9th month", "10th month", "11th month"],
+          correct: 1,
+        },
+        {
+          question: "What is the pre-dawn meal called during Ramadan?",
+          answers: ["Iftar", "Suhoor", "Taraweeh", "Zakat"],
+          correct: 1,
+        },
+        {
+          question: "What is the meal to break the fast at sunset called?",
+          answers: ["Suhoor", "Iftar", "Eid", "Maghrib"],
+          correct: 1,
+        },
+        {
+          question:
+            "Which pillar of Islam does fasting during Ramadan represent?",
+          answers: ["First", "Second", "Third", "Fourth"],
+          correct: 3,
+        },
+        {
+          question:
+            "What is the Night of Power (Laylat al-Qadr) believed to be?",
+          answers: [
+            "The first night of Ramadan",
+            "The night the Quran was revealed",
+            "The last night of Ramadan",
+            "The middle night of Ramadan",
+          ],
+          correct: 1,
+        },
+        {
+          question: "What is traditionally eaten first when breaking the fast?",
+          answers: ["Rice", "Dates", "Bread", "Water only"],
+          correct: 1,
+        },
+        {
+          question: "What are the special night prayers during Ramadan called?",
+          answers: ["Fajr", "Taraweeh", "Maghrib", "Isha"],
+          correct: 1,
+        },
+        {
+          question: "Which groups are exempt from fasting?",
+          answers: [
+            "Children and elderly only",
+            "Sick, traveling, pregnant, nursing",
+            "Only the sick",
+            "No one is exempt",
+          ],
+          correct: 1,
+        },
+        {
+          question: "What is the charity given at the end of Ramadan called?",
+          answers: ["Zakat", "Sadaqah", "Zakat al-Fitr", "Khums"],
+          correct: 2,
+        },
+        {
+          question: "What festival marks the end of Ramadan?",
+          answers: ["Eid al-Adha", "Eid al-Fitr", "Mawlid", "Ashura"],
+          correct: 1,
+        },
+        {
+          question: "How many days does Ramadan last?",
+          answers: ["28 days", "29 or 30 days", "30 days exactly", "31 days"],
+          correct: 1,
+        },
+        {
+          question: "What must Muslims abstain from during fasting hours?",
+          answers: [
+            "Food only",
+            "Food and water only",
+            "Food, drink, smoking, intimate relations",
+            "Speaking",
+          ],
+          correct: 2,
+        },
+        {
+          question: "What determines the start of Ramadan?",
+          answers: [
+            "Fixed calendar date",
+            "Moon sighting",
+            "Government decision",
+            "Temperature",
+          ],
+          correct: 1,
+        },
+        {
+          question: "What does 'Ramadan' literally mean?",
+          answers: [
+            "Holy month",
+            "Scorching heat",
+            "Blessed time",
+            "Night of power",
+          ],
+          correct: 1,
+        },
+        {
+          question: "Which Surah in the Quran mentions Ramadan?",
+          answers: ["Al-Fatiha", "Al-Baqarah", "Al-Ikhlas", "An-Nas"],
+          correct: 1,
+        },
+      ];
+
+      function preload() {
+        // Load sounds
+        this.load.audio("bgMusic", [
+          "assets/sounds/background.mp3",
+          "assets/sounds/background.ogg",
+        ]);
+        this.load.audio("correctSound", [
+          "assets/sounds/correct.mp3",
+          "assets/sounds/correct.ogg",
+        ]);
+        this.load.audio("wrongSound", [
+          "assets/sounds/wrong.mp3",
+          "assets/sounds/wrong.ogg",
+        ]);
+        this.load.audio("winSound", [
+          "assets/sounds/win.mp3",
+          "assets/sounds/win.ogg",
+        ]);
+      }
+
+      function create() {
+        totalQuestions = questions.length;
+
+        // Shuffle questions for variety
+        Phaser.Utils.Array.Shuffle(questions);
+
+        // Background with Islamic pattern
+        const bg = this.add.graphics();
+        bg.fillGradientStyle(0x0a2540, 0x0a2540, 0x1a3a5a, 0x1a3a5a, 1);
+        bg.fillRect(0, 0, 414, 736);
+
+        // Add decorative stars
+        for (let i = 0; i < 30; i++) {
+          const x = Phaser.Math.Between(0, 414);
+          const y = Phaser.Math.Between(0, 200);
+          const star = this.add.graphics();
+          star.fillStyle(0xffd700, 0.6);
+          star.beginPath();
+          const spikes = 5,
+            outerRadius = 3,
+            innerRadius = 1.5;
+          for (let j = 0; j < spikes * 2; j++) {
+            const radius = j % 2 === 0 ? outerRadius : innerRadius;
+            const angle = (j * Math.PI) / spikes - Math.PI / 2;
+            const sx = x + Math.cos(angle) * radius;
+            const sy = y + Math.sin(angle) * radius;
+            if (j === 0) star.moveTo(sx, sy);
+            else star.lineTo(sx, sy);
+          }
+          star.closePath();
+          star.fillPath();
+        }
+
+        // Title
+        this.add
+          .text(207, 30, "Ramadan Trivia", {
+            fontSize: "32px",
+            fill: "#FFD700",
+            fontStyle: "bold",
+            stroke: "#000000",
+            strokeThickness: 5,
+          })
+          .setOrigin(0.5);
+
+        // Score display
+        scoreText = this.add
+          .text(207, 80, "Question 0/" + totalQuestions + " | Score: 0", {
+            fontSize: "18px",
+            fill: "#FFFFFF",
+            stroke: "#000000",
+            strokeThickness: 3,
+          })
+          .setOrigin(0.5);
+
+        // Mute button
+        const muteBtn = this.add
+          .text(380, 25, "🔊", {
+            fontSize: "24px",
+          })
+          .setInteractive();
+
+        muteBtn.on("pointerdown", () => {
+          isMuted = !isMuted;
+          muteBtn.setText(isMuted ? "🔇" : "🔊");
+          if (backgroundMusic) {
+            isMuted ? backgroundMusic.pause() : backgroundMusic.resume();
+          }
+        });
+
+        // Load sounds
+        try {
+          if (this.cache.audio.exists("bgMusic")) {
+            backgroundMusic = this.sound.add("bgMusic", {
+              loop: true,
+              volume: 0.2,
+            });
+          }
+          if (this.cache.audio.exists("correctSound")) {
+            correctSound = this.sound.add("correctSound", { volume: 0.5 });
+          }
+          if (this.cache.audio.exists("wrongSound")) {
+            wrongSound = this.sound.add("wrongSound", { volume: 0.5 });
+          }
+          if (this.cache.audio.exists("winSound")) {
+            winSound = this.sound.add("winSound", { volume: 0.5 });
+          }
+        } catch (e) {
+          console.error("Error loading sounds:", e);
+        }
+
+        // Start screen
+        showStartScreen.call(this);
+      }
+
+      function showStartScreen() {
+        const startOverlay = this.add.graphics();
+        startOverlay.fillStyle(0x000000, 0.8);
+        startOverlay.fillRect(0, 0, 414, 736);
+        startOverlay.setDepth(100);
+
+        const startTitle = this.add
+          .text(207, 250, "Ramadan\nTrivia Quiz", {
+            fontSize: "36px",
+            fill: "#FFD700",
+            fontStyle: "bold",
+            stroke: "#000000",
+            strokeThickness: 6,
+            align: "center",
+          })
+          .setOrigin(0.5)
+          .setDepth(101);
+
+        const startInstructions = this.add
+          .text(
+            207,
+            350,
+            "Test your knowledge about\nthe blessed month of Ramadan!\n\n" +
+              totalQuestions +
+              " Questions",
+            {
+              fontSize: "18px",
+              fill: "#FFFFFF",
+              align: "center",
+              stroke: "#000000",
+              strokeThickness: 3,
+            },
+          )
+          .setOrigin(0.5)
+          .setDepth(101);
+
+        const startButton = this.add
+          .text(207, 450, "START QUIZ", {
+            fontSize: "24px",
+            fill: "#FFFFFF",
+            backgroundColor: "#8B4513",
+            padding: { x: 30, y: 15 },
+          })
+          .setOrigin(0.5)
+          .setInteractive()
+          .setDepth(101);
+
+        startButton.on("pointerdown", () => {
+          gameStarted = true;
+
+          // Start background music
+          if (backgroundMusic && !isMuted) {
+            try {
+              backgroundMusic.play();
+            } catch (e) {
+              console.error("Error playing background music:", e);
+            }
+          }
+
+          // Remove start overlay
+          startOverlay.destroy();
+          startTitle.destroy();
+          startInstructions.destroy();
+          startButton.destroy();
+
+          // Show first question
+          showQuestion.call(this);
+        });
+      }
+
+      function showQuestion() {
+        // Clear previous answer buttons
+        answerButtons.forEach((btn) => {
+          if (btn.button) btn.button.destroy();
+          if (btn.text) btn.text.destroy();
+        });
+        answerButtons = [];
+
+        // Update score display
+        scoreText.setText(
+          `Question ${currentQuestion + 1}/${totalQuestions} | Score: ${score}`,
+        );
+
+        const q = questions[currentQuestion];
+
+        // Question container
+        const questionBox = this.add.graphics();
+        questionBox.fillStyle(0x1a3a5a, 0.9);
+        questionBox.fillRoundedRect(20, 120, 374, 140, 10);
+        questionBox.lineStyle(3, 0xffd700, 1);
+        questionBox.strokeRoundedRect(20, 120, 374, 140, 10);
+
+        // Question text
+        questionText = this.add
+          .text(207, 190, q.question, {
+            fontSize: "18px",
+            fill: "#FFFFFF",
+            align: "center",
+            wordWrap: { width: 350 },
+            stroke: "#000000",
+            strokeThickness: 2,
+          })
+          .setOrigin(0.5);
+
+        // Answer buttons
+        const startY = 290;
+        const buttonHeight = 70;
+        const buttonSpacing = 15;
+
+        q.answers.forEach((answer, index) => {
+          const y = startY + index * (buttonHeight + buttonSpacing);
+
+          // Button background
+          const button = this.add.graphics();
+          button.fillStyle(0x2c5f7c, 1);
+          button.fillRoundedRect(30, y, 354, buttonHeight, 8);
+          button.lineStyle(2, 0x4a90b5, 1);
+          button.strokeRoundedRect(30, y, 354, buttonHeight, 8);
+          button.setInteractive(
+            new Phaser.Geom.Rectangle(30, y, 354, buttonHeight),
+            Phaser.Geom.Rectangle.Contains,
+          );
+
+          // Answer text
+          const text = this.add
+            .text(207, y + 35, answer, {
+              fontSize: "16px",
+              fill: "#FFFFFF",
+              align: "center",
+              wordWrap: { width: 330 },
+            })
+            .setOrigin(0.5);
+
+          // Hover effect
+          button.on("pointerover", () => {
+            button.clear();
+            button.fillStyle(0x3a7f9c, 1);
+            button.fillRoundedRect(30, y, 354, buttonHeight, 8);
+            button.lineStyle(3, 0xffd700, 1);
+            button.strokeRoundedRect(30, y, 354, buttonHeight, 8);
+          });
+
+          button.on("pointerout", () => {
+            if (button.getData("answered")) return;
+            button.clear();
+            button.fillStyle(0x2c5f7c, 1);
+            button.fillRoundedRect(30, y, 354, buttonHeight, 8);
+            button.lineStyle(2, 0x4a90b5, 1);
+            button.strokeRoundedRect(30, y, 354, buttonHeight, 8);
+          });
+
+          // Click handler
+          button.on("pointerdown", () => {
+            if (button.getData("answered")) return;
+            checkAnswer.call(this, index, button, y, buttonHeight);
+          });
+
+          answerButtons.push({ button, text, y, height: buttonHeight });
+        });
+      }
+
+      function checkAnswer(selectedIndex, button, y, buttonHeight) {
+        const q = questions[currentQuestion];
+        const isCorrect = selectedIndex === q.correct;
+
+        // Disable all buttons
+        answerButtons.forEach((btn) => {
+          if (btn.button) {
+            btn.button.setData("answered", true);
+            btn.button.removeInteractive();
+          }
+        });
+
+        // Show correct/wrong feedback
+        button.clear();
+        if (isCorrect) {
+          button.fillStyle(0x28a745, 1);
+          button.fillRoundedRect(30, y, 354, buttonHeight, 8);
+          button.lineStyle(3, 0x00ff00, 1);
+          button.strokeRoundedRect(30, y, 354, buttonHeight, 8);
+          score++;
+
+          // Play correct sound
+          if (correctSound && !isMuted) {
+            correctSound.play();
+          }
+        } else {
+          button.fillStyle(0xdc3545, 1);
+          button.fillRoundedRect(30, y, 354, buttonHeight, 8);
+          button.lineStyle(3, 0xff0000, 1);
+          button.strokeRoundedRect(30, y, 354, buttonHeight, 8);
+
+          // Show correct answer
+          const correctButton = answerButtons[q.correct].button;
+          const correctY = answerButtons[q.correct].y;
+          const correctHeight = answerButtons[q.correct].height;
+          correctButton.clear();
+          correctButton.fillStyle(0x28a745, 1);
+          correctButton.fillRoundedRect(30, correctY, 354, correctHeight, 8);
+          correctButton.lineStyle(3, 0x00ff00, 1);
+          correctButton.strokeRoundedRect(30, correctY, 354, correctHeight, 8);
+
+          // Play wrong sound
+          if (wrongSound && !isMuted) {
+            wrongSound.play();
+          }
+        }
+
+        // Move to next question or end game
+        this.time.delayedCall(2000, () => {
+          currentQuestion++;
+          if (currentQuestion < totalQuestions) {
+            showQuestion.call(this);
+          } else {
+            showResults.call(this);
+          }
+        });
+      }
+
+      function showResults() {
+        gameStarted = false;
+
+        // Stop background music
+        if (backgroundMusic) {
+          backgroundMusic.stop();
+        }
+
+        // Calculate percentage
+        const percentage = Math.round((score / totalQuestions) * 100);
+        const passed = percentage >= 70;
+
+        // Play win/lose sound
+        if (passed && winSound && !isMuted) {
+          winSound.play();
+        }
+
+        // Results overlay
+        const overlay = this.add.graphics();
+        overlay.fillStyle(0x000000, 0.85);
+        overlay.fillRect(0, 0, 414, 736);
+        overlay.setDepth(100);
+
+        // Title
+        const resultTitle = this.add
+          .text(207, 200, passed ? "Excellent!" : "Good Try!", {
+            fontSize: "36px",
+            fill: passed ? "#00FF00" : "#FFD700",
+            fontStyle: "bold",
+            stroke: "#000000",
+            strokeThickness: 6,
+          })
+          .setOrigin(0.5)
+          .setDepth(101);
+
+        // Score
+        const scoreResult = this.add
+          .text(207, 280, `Your Score\n${score} / ${totalQuestions}`, {
+            fontSize: "28px",
+            fill: "#FFFFFF",
+            align: "center",
+            stroke: "#000000",
+            strokeThickness: 4,
+          })
+          .setOrigin(0.5)
+          .setDepth(101);
+
+        // Percentage
+        const percentResult = this.add
+          .text(207, 370, `${percentage}%`, {
+            fontSize: "48px",
+            fill: "#FFD700",
+            fontStyle: "bold",
+            stroke: "#000000",
+            strokeThickness: 5,
+          })
+          .setOrigin(0.5)
+          .setDepth(101);
+
+        // Message
+        let message = "";
+        if (percentage >= 90) message = "Mashallah! Outstanding knowledge!";
+        else if (percentage >= 70) message = "Great job! Well done!";
+        else if (percentage >= 50) message = "Good effort! Keep learning!";
+        else message = "Keep studying! Try again!";
+
+        this.add
+          .text(207, 450, message, {
+            fontSize: "18px",
+            fill: "#FFFFFF",
+            align: "center",
+            stroke: "#000000",
+            strokeThickness: 3,
+          })
+          .setOrigin(0.5)
+          .setDepth(101);
+
+        if (passed) {
+          // Redirect button for winners (70% or above)
+          const redirectText = this.add
+            .text(207, 550, "Redirecting...", {
+              fontSize: "20px",
+              fill: "#FFFFFF",
+              backgroundColor: "#28a745",
+              padding: { x: 25, y: 12 },
+            })
+            .setOrigin(0.5)
+            .setDepth(101);
+
+          // Redirect after 3 seconds
+          this.time.delayedCall(3000, () => {
+            window.location.href = "https://example.com/ramadan-stuff";
+          });
+        } else {
+          // Retry button for those who didn't pass
+          const retryButton = this.add
+            .text(207, 550, "TRY AGAIN", {
+              fontSize: "22px",
+              fill: "#FFFFFF",
+              backgroundColor: "#8B4513",
+              padding: { x: 30, y: 12 },
+            })
+            .setOrigin(0.5)
+            .setInteractive()
+            .setDepth(101);
+
+          retryButton.on("pointerdown", () => {
+            // Reset game
+            currentQuestion = 0;
+            score = 0;
+            gameStarted = false;
+
+            // Shuffle questions again
+            Phaser.Utils.Array.Shuffle(questions);
+
+            // Restart scene
+            this.scene.restart();
+          });
+        }
+      }
+
+      function update() {
+        // Game loop
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

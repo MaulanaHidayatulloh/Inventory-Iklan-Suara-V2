@@ -1,6 +1,6 @@
 // Creative Catalog: daftar konten diambil dari creativedesign.html.
 (() => {
-  const CREATIVE_BUCKET_URL = "."; // Menggunakan folder lokal di dalam proyek
+  const CREATIVE_BUCKET_URL = ".";
   const CREATIVE_ITEMS = {
     quiz: [
       { path: "quiz/Kuis_MBTI_20_Januari_2026.html" },
@@ -312,7 +312,7 @@
       return;
     }
 
-    count.textContent = `${items.length} konten`;
+    count.textContent = `${items.length} Content`;
 
     cards.innerHTML = visibleItems
       .map((item, index) => creativeCard(item, start + index, category))
