@@ -165,6 +165,7 @@
     --default-mono-font-family: var(--font-mono);
     --color-biru: #41227a;
     --color-merah: #e82724;
+    --color-item: #272829;
   }
 }
 @layer base {
@@ -514,6 +515,9 @@
   .my-auto {
     margin-block: auto;
   }
+  .-mt-2 {
+    margin-top: calc(var(--spacing) * -2);
+  }
   .mt-0 {
     margin-top: 0px;
   }
@@ -826,6 +830,9 @@
   .max-w-xs {
     max-width: var(--container-xs);
   }
+  .min-w-\[180px\] {
+    min-width: 180px;
+  }
   .flex-1 {
     flex: 1;
   }
@@ -857,6 +864,9 @@
   }
   .rotate-2 {
     rotate: 2deg;
+  }
+  .rotate-180 {
+    rotate: 180deg;
   }
   .transform {
     transform: var(--tw-rotate-x,) var(--tw-rotate-y,) var(--tw-rotate-z,) var(--tw-skew-x,) var(--tw-skew-y,);
@@ -1642,9 +1652,6 @@
   .py-10 {
     padding-block: calc(var(--spacing) * 10);
   }
-  .py-16 {
-    padding-block: calc(var(--spacing) * 16);
-  }
   .py-24 {
     padding-block: calc(var(--spacing) * 24);
   }
@@ -1930,6 +1937,9 @@
   }
   .text-indigo-600 {
     color: var(--color-indigo-600);
+  }
+  .text-item {
+    color: var(--color-item);
   }
   .text-orange-500 {
     color: var(--color-orange-500);
@@ -2507,15 +2517,6 @@
     .sm\:flex-row {
       flex-direction: row;
     }
-    .sm\:items-center {
-      align-items: center;
-    }
-    .sm\:items-end {
-      align-items: flex-end;
-    }
-    .sm\:justify-between {
-      justify-content: space-between;
-    }
     .sm\:gap-\[25px\] {
       gap: 25px;
     }
@@ -2583,9 +2584,6 @@
     .md\:p-12 {
       padding: calc(var(--spacing) * 12);
     }
-    .md\:px-8 {
-      padding-inline: calc(var(--spacing) * 8);
-    }
     .md\:text-left {
       text-align: left;
     }
@@ -2651,11 +2649,8 @@
     .lg\:px-10 {
       padding-inline: calc(var(--spacing) * 10);
     }
-    .lg\:px-12 {
-      padding-inline: calc(var(--spacing) * 12);
-    }
-    .lg\:py-20 {
-      padding-block: calc(var(--spacing) * 20);
+    .lg\:py-10 {
+      padding-block: calc(var(--spacing) * 10);
     }
     .lg\:pt-10 {
       padding-top: calc(var(--spacing) * 10);
@@ -2663,8 +2658,8 @@
     .lg\:pt-32 {
       padding-top: calc(var(--spacing) * 32);
     }
-    .lg\:pb-20 {
-      padding-bottom: calc(var(--spacing) * 20);
+    .lg\:pb-10 {
+      padding-bottom: calc(var(--spacing) * 10);
     }
     .lg\:text-sm {
       font-size: var(--text-sm);
@@ -2815,6 +2810,15 @@
 }
 .highlight-animate {
   animation: highlightPulse 0.8s ease-out;
+}
+#dropdown-btn.is-active {
+  color: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+  background-image: linear-gradient( to right, var(--color-merah), var(--color-biru) );
+}
+#dropdown-menu a.is-active-item {
+  color: #fff;
+  background-image: linear-gradient( to right, var(--color-merah), var(--color-biru) );
 }
 @property --tw-translate-x {
   syntax: "*";
