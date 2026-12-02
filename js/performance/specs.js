@@ -230,66 +230,66 @@ const specs = {
   "article-read-body-1-desktop": {
     title: "Read Body 1 Desktop",
     items: {
-      avg_daily_impressions: "92779",
-      avg_daily_clicks: "439",
-      total_impressions_7d: "649450",
-      total_clicks_7d: "3070",
-      viewability_pct: "32.07",
+      avg_daily_impressions: "15236",
+      avg_daily_clicks: "1",
+      total_impressions_7d: "106653",
+      total_clicks_7d: "6",
+      viewability_pct: "33.96",
     },
   },
 
   "article-read-body-1-mobile": {
     title: "Read Body 1 Mobile",
     items: {
-      avg_daily_impressions: "92779",
-      avg_daily_clicks: "439",
-      total_impressions_7d: "649450",
-      total_clicks_7d: "3070",
-      viewability_pct: "32.07",
+      avg_daily_impressions: "59277",
+      avg_daily_clicks: "11",
+      total_impressions_7d: "414941",
+      total_clicks_7d: "80",
+      viewability_pct: "42.2",
     },
   },
 
   "article-read-body-2-desktop": {
     title: "Read Body 2 Desktop",
     items: {
-      avg_daily_impressions: "92779",
-      avg_daily_clicks: "439",
-      total_impressions_7d: "649450",
-      total_clicks_7d: "3070",
-      viewability_pct: "32.07",
+      avg_daily_impressions: "13240",
+      avg_daily_clicks: "1",
+      total_impressions_7d: "92680",
+      total_clicks_7d: "8",
+      viewability_pct: "30.3",
     },
   },
 
   "article-read-body-2-mobile": {
     title: "Read Body 2 Mobile",
     items: {
-      avg_daily_impressions: "92779",
-      avg_daily_clicks: "439",
-      total_impressions_7d: "649450",
-      total_clicks_7d: "3070",
-      viewability_pct: "32.07",
+      avg_daily_impressions: "55346",
+      avg_daily_clicks: "44",
+      total_impressions_7d: "387421",
+      total_clicks_7d: "311",
+      viewability_pct: "36.64",
     },
   },
 
   "article-read-body-3-desktop": {
     title: "Read Body 3 Desktop",
     items: {
-      avg_daily_impressions: "92779",
-      avg_daily_clicks: "439",
-      total_impressions_7d: "649450",
-      total_clicks_7d: "3070",
-      viewability_pct: "32.07",
+      avg_daily_impressions: "10352",
+      avg_daily_clicks: "1",
+      total_impressions_7d: "72461",
+      total_clicks_7d: "9",
+      viewability_pct: "28.57",
     },
   },
 
   "article-read-body-3-mobile": {
     title: "Read Body 3 Mobile",
     items: {
-      avg_daily_impressions: "92779",
-      avg_daily_clicks: "439",
-      total_impressions_7d: "649450",
-      total_clicks_7d: "3070",
-      viewability_pct: "32.07",
+      avg_daily_impressions: "38334",
+      avg_daily_clicks: "12",
+      total_impressions_7d: "268337",
+      total_clicks_7d: "82",
+      viewability_pct: "35.12",
     },
   },
 };
