@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=no"
+    />
+    <title>Ramadan Match-3 Game</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.55.2/phaser.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #1a1a3e 0%, #0f3460 100%);
+        font-family: "Arial", sans-serif;
+        overflow: hidden;
+      }
+      #game-container {
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        border-radius: 10px;
+        overflow: hidden;
+        max-width: 100vw;
+        max-height: 100vh;
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="game-container"></div>
+
+    <script>
+      const config = {
+        type: Phaser.AUTO,
+        width: 414,
+        height: 736,
+        parent: "game-container",
+        scene: {
+          preload: preload,
+          create: create,
+          update: update,
+        },
+        scale: {
+          mode: Phaser.Scale.FIT,
+          autoCenter: Phaser.Scale.CENTER_BOTH,
+        },
+      };
+
+      const game = new Phaser.Game(config);
+
+      const GRID_SIZE = 8;
+      const TILE_SIZE = 45;
+      const GRID_X = 27;
+      const GRID_Y = 150;
+      const ITEM_TYPES = 6; // 6 different Ramadan items
+
+      let grid = [];
+      let selectedTile = null;
+      let canSelect = true;
+      let score = 0;
+      let moves = 30;
+      let targetScore = 1000;
+      let scoreText;
+      let movesText;
+      let targetText;
+      let gameStarted = false;
+      let gameOver = false;
+      let isMuted = false;
+      let backgroundMusic;
+      let matchSound;
+      let swapSound;
+      let winSound;
+
+      // Item names: dates, crescent, lantern, beads, mosque, quran
+      const ITEMS = [
+        "dates",
+        "crescent",
+        "lantern",
+        "beads",
+        "mosque",
+        "quran",
+      ];
+
+      function preload() {
+        // Load item images
+        this.load.image("dates", "assets/images/dates.png");
+        this.load.image("crescent", "assets/images/crescent.png");
+        this.load.image("lantern", "assets/images/lantern.png");
+        this.load.image("beads", "assets/images/beads.png");
+        this.load.image("mosque", "assets/images/mosque.png");
+        this.load.image("quran", "assets/images/quran.png");
+
+        // Load sounds
+        this.load.audio("bgMusic", [
+          "assets/sounds/background.mp3",
+          "assets/sounds/background.ogg",
+        ]);
+        this.load.audio("matchSound", [
+          "assets/sounds/match.mp3",
+          "assets/sounds/match.ogg",
+        ]);
+        this.load.audio("swapSound", [
+          "assets/sounds/swap.mp3",
+          "assets/sounds/swap.ogg",
+        ]);
+        this.load.audio("winSound", [
+          "assets/sounds/win.mp3",
+          "assets/sounds/win.ogg",
+        ]);
+
+        // Create fallback graphics
+        const failedImages = [];
+        this.load.on("loaderror", (file) => {
+          failedImages.push(file.key);
+        });
+
+        this.load.on("complete", () => {
+          createFallbackGraphics(this, failedImages);
+        });
+      }
+
+      function createFallbackGraphics(scene, failedImages) {
+        if (!failedImages || failedImages.length === 0) return;
+
+        const colors = [
+          0x8b4513, 0xffd700, 0xff6b6b, 0x654321, 0x4ecdc4, 0x95e1d3,
+        ];
+        const shapes = [
+          "circle",
+          "star",
+          "rect",
+          "hexagon",
+          "triangle",
+          "diamond",
+        ];
+
+        ITEMS.forEach((item, index) => {
+          if (!failedImages.includes(item)) return;
+
+          const gfx = scene.add.graphics();
+          gfx.fillStyle(colors[index], 1);
+          gfx.lineStyle(2, 0xffffff, 1);
+
+          switch (shapes[index]) {
+            case "circle":
+              gfx.fillCircle(22, 22, 18);
+              gfx.strokeCircle(22, 22, 18);
+              break;
+            case "star":
+              drawStar(gfx, 22, 22, 5, 18, 10);
+              break;
+            case "rect":
+              gfx.fillRoundedRect(4, 4, 36, 36, 6);
+              gfx.strokeRoundedRect(4, 4, 36, 36, 6);
+              break;
+            case "hexagon":
+              drawHexagon(gfx, 22, 22, 18);
+              break;
+            case "triangle":
+              drawTriangle(gfx, 22, 8, 32);
+              break;
+            case "diamond":
+              gfx.fillRect(22, 4, 20, 20);
+              gfx.strokeRect(22, 4, 20, 20);
+              gfx.angle = 45;
+              break;
+          }
+
+          gfx.generateTexture(item, 44, 44);
+          gfx.destroy();
+        });
+      }
+
+      function drawStar(graphics, x, y, points, outerRadius, innerRadius) {
+        graphics.beginPath();
+        for (let i = 0; i < points * 2; i++) {
+          const radius = i % 2 === 0 ? outerRadius : innerRadius;
+          const angle = (i * Math.PI) / points - Math.PI / 2;
+          const sx = x + Math.cos(angle) * radius;
+          const sy = y + Math.sin(angle) * radius;
+          if (i === 0) graphics.moveTo(sx, sy);
+          else graphics.lineTo(sx, sy);
+        }
+        graphics.closePath();
+        graphics.fillPath();
+        graphics.strokePath();
+      }
+
+      function drawHexagon(graphics, x, y, radius) {
+        graphics.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const angle = (i * Math.PI * 2) / 6 - Math.PI / 2;
+          const hx = x + Math.cos(angle) * radius;
+          const hy = y + Math.sin(angle) * radius;
+          if (i === 0) graphics.moveTo(hx, hy);
+          else graphics.lineTo(hx, hy);
+        }
+        graphics.closePath();
+        graphics.fillPath();
+        graphics.strokePath();
+      }
+
+      function drawTriangle(graphics, x, y, size) {
+        graphics.beginPath();
+        graphics.moveTo(x, y);
+        graphics.lineTo(x - size / 2, y + size);
+        graphics.lineTo(x + size / 2, y + size);
+        graphics.closePath();
+        graphics.fillPath();
+        graphics.strokePath();
+      }
+
+      function create() {
+        // Background
+        const bg = this.add.graphics();
+        bg.fillGradientStyle(0x0a2540, 0x0a2540, 0x1a3a5a, 0x1a3a5a, 1);
+        bg.fillRect(0, 0, 414, 736);
+
+        // Title
+        this.add
+          .text(207, 30, "Match-3", {
+            fontSize: "32px",
+            fill: "#FFD700",
+            fontStyle: "bold",
+            stroke: "#000000",
+            strokeThickness: 5,
+          })
+          .setOrigin(0.5);
+
+        // Game info
+        targetText = this.add.text(20, 70, "Target: " + targetScore, {
+          fontSize: "18px",
+          fill: "#FFD700",
+          stroke: "#000000",
+          strokeThickness: 3,
+        });
+
+        scoreText = this.add
+          .text(207, 70, "Score: 0", {
+            fontSize: "18px",
+            fill: "#FFFFFF",
+            stroke: "#000000",
+            strokeThickness: 3,
+          })
+          .setOrigin(0.5);
+
+        movesText = this.add
+          .text(394, 70, "Moves: 30", {
+            fontSize: "18px",
+            fill: "#FF6B6B",
+            stroke: "#000000",
+            strokeThickness: 3,
+          })
+          .setOrigin(1, 0);
+
+        // Mute button
+        const muteBtn = this.add
+          .text(380, 100, "🔊", {
+            fontSize: "24px",
+          })
+          .setInteractive();
+
+        muteBtn.on("pointerdown", () => {
+          isMuted = !isMuted;
+          muteBtn.setText(isMuted ? "🔇" : "🔊");
+          if (backgroundMusic) {
+            isMuted ? backgroundMusic.pause() : backgroundMusic.resume();
+          }
+        });
+
+        // Load sounds
+        try {
+          if (this.cache.audio.exists("bgMusic")) {
+            backgroundMusic = this.sound.add("bgMusic", {
+              loop: true,
+              volume: 0.2,
+            });
+          }
+          if (this.cache.audio.exists("matchSound")) {
+            matchSound = this.sound.add("matchSound", { volume: 0.4 });
+          }
+          if (this.cache.audio.exists("swapSound")) {
+            swapSound = this.sound.add("swapSound", { volume: 0.3 });
+          }
+          if (this.cache.audio.exists("winSound")) {
+            winSound = this.sound.add("winSound", { volume: 0.5 });
+          }
+        } catch (e) {
+          console.error("Error loading sounds:", e);
+        }
+
+        // Draw grid background
+        const gridBg = this.add.graphics();
+        gridBg.fillStyle(0x1a2332, 0.8);
+        gridBg.fillRoundedRect(
+          GRID_X - 5,
+          GRID_Y - 5,
+          GRID_SIZE * TILE_SIZE + 10,
+          GRID_SIZE * TILE_SIZE + 10,
+          10,
+        );
+
+        // Start screen
+        showStartScreen.call(this);
+      }
+
+      function showStartScreen() {
+        const startOverlay = this.add.graphics();
+        startOverlay.fillStyle(0x000000, 0.85);
+        startOverlay.fillRect(0, 0, 414, 736);
+        startOverlay.setDepth(100);
+
+        const startTitle = this.add
+          .text(207, 250, "Ramadan\nMatch-3", {
+            fontSize: "36px",
+            fill: "#FFD700",
+            fontStyle: "bold",
+            stroke: "#000000",
+            strokeThickness: 6,
+            align: "center",
+          })
+          .setOrigin(0.5)
+          .setDepth(101);
+
+        const startInstructions = this.add
+          .text(
+            207,
+            350,
+            "Match 3 or more items!\nReach " +
+              targetScore +
+              " points\nin 30 moves to win",
+            {
+              fontSize: "18px",
+              fill: "#FFFFFF",
+              align: "center",
+              stroke: "#000000",
+              strokeThickness: 3,
+            },
+          )
+          .setOrigin(0.5)
+          .setDepth(101);
+
+        const startButton = this.add
+          .text(207, 450, "START GAME", {
+            fontSize: "24px",
+            fill: "#FFFFFF",
+            backgroundColor: "#8B4513",
+            padding: { x: 30, y: 15 },
+          })
+          .setOrigin(0.5)
+          .setInteractive()
+          .setDepth(101);
+
+        startButton.on("pointerdown", () => {
+          gameStarted = true;
+
+          if (backgroundMusic && !isMuted) {
+            try {
+              backgroundMusic.play();
+            } catch (e) {
+              console.error("Error playing background music:", e);
+            }
+          }
+
+          startOverlay.destroy();
+          startTitle.destroy();
+          startInstructions.destroy();
+          startButton.destroy();
+
+          initializeGrid.call(this);
+        });
+      }
+
+      function initializeGrid() {
+        // Create initial grid without matches
+        for (let row = 0; row < GRID_SIZE; row++) {
+          grid[row] = [];
+          for (let col = 0; col < GRID_SIZE; col++) {
+            let itemType;
+            do {
+              itemType = Phaser.Math.Between(0, ITEM_TYPES - 1);
+            } while (wouldCreateMatch(row, col, itemType));
+
+            const x = GRID_X + col * TILE_SIZE;
+            const y = GRID_Y + row * TILE_SIZE;
+
+            const tile = this.add.image(x, y, ITEMS[itemType]).setOrigin(0);
+            tile.setDisplaySize(TILE_SIZE - 2, TILE_SIZE - 2);
+            tile.setInteractive();
+            tile.setData("row", row);
+            tile.setData("col", col);
+            tile.setData("type", itemType);
+
+            tile.on("pointerdown", () => selectTile.call(this, tile));
+
+            grid[row][col] = tile;
+          }
+        }
+      }
+
+      function wouldCreateMatch(row, col, type) {
+        // Check horizontal match
+        if (col >= 2) {
+          const tile1 = grid[row][col - 1];
+          const tile2 = grid[row][col - 2];
+          if (
+            tile1 &&
+            tile2 &&
+            tile1.getData("type") === type &&
+            tile2.getData("type") === type
+          ) {
+            return true;
+          }
+        }
+
+        // Check vertical match
+        if (row >= 2) {
+          const tile1 = grid[row - 1][col];
+          const tile2 = grid[row - 2][col];
+          if (
+            tile1 &&
+            tile2 &&
+            tile1.getData("type") === type &&
+            tile2.getData("type") === type
+          ) {
+            return true;
+          }
+        }
+
+        return false;
+      }
+
+      function selectTile(tile) {
+        if (!canSelect || !gameStarted || gameOver) return;
+
+        if (!selectedTile) {
+          // First tile selected
+          selectedTile = tile;
+          tile.setTint(0xffff00);
+        } else {
+          // Second tile selected
+          const row1 = selectedTile.getData("row");
+          const col1 = selectedTile.getData("col");
+          const row2 = tile.getData("row");
+          const col2 = tile.getData("col");
+
+          // Check if adjacent
+          const rowDiff = Math.abs(row1 - row2);
+          const colDiff = Math.abs(col1 - col2);
+
+          if (
+            (rowDiff === 1 && colDiff === 0) ||
+            (rowDiff === 0 && colDiff === 1)
+          ) {
+            // Adjacent tiles - swap them
+            swapTiles.call(this, selectedTile, tile);
+          } else {
+            // Not adjacent - deselect first and select new
+            selectedTile.clearTint();
+            selectedTile = tile;
+            tile.setTint(0xffff00);
+          }
+        }
+      }
+
+      function swapTiles(tile1, tile2) {
+        canSelect = false;
+
+        const row1 = tile1.getData("row");
+        const col1 = tile1.getData("col");
+        const row2 = tile2.getData("row");
+        const col2 = tile2.getData("col");
+
+        // Swap in grid
+        grid[row1][col1] = tile2;
+        grid[row2][col2] = tile1;
+
+        // Update data
+        tile1.setData("row", row2);
+        tile1.setData("col", col2);
+        tile2.setData("row", row1);
+        tile2.setData("col", col1);
+
+        // Animate swap
+        const x1 = GRID_X + col2 * TILE_SIZE;
+        const y1 = GRID_Y + row2 * TILE_SIZE;
+        const x2 = GRID_X + col1 * TILE_SIZE;
+        const y2 = GRID_Y + row1 * TILE_SIZE;
+
+        tile1.clearTint();
+
+        if (swapSound && !isMuted) {
+          swapSound.play();
+        }
+
+        this.tweens.add({
+          targets: tile1,
+          x: x1,
+          y: y1,
+          duration: 200,
+          ease: "Power2",
+        });
+
+        this.tweens.add({
+          targets: tile2,
+          x: x2,
+          y: y2,
+          duration: 200,
+          ease: "Power2",
+          onComplete: () => {
+            checkMatches.call(this, tile1, tile2);
+          },
+        });
+
+        selectedTile = null;
+      }
+
+      function checkMatches(tile1, tile2) {
+        const matches = findMatches();
+
+        if (matches.length > 0) {
+          // Valid move - decrease moves
+          moves--;
+          movesText.setText("Moves: " + moves);
+
+          removeMatches.call(this, matches);
+        } else {
+          // Invalid move - swap back without checking again
+          swapTilesBack.call(this, tile1, tile2);
+        }
+      }
+
+      function swapTilesBack(tile1, tile2) {
+        const row1 = tile1.getData("row");
+        const col1 = tile1.getData("col");
+        const row2 = tile2.getData("row");
+        const col2 = tile2.getData("col");
+
+        // Swap back in grid
+        grid[row1][col1] = tile2;
+        grid[row2][col2] = tile1;
+
+        // Update data
+        tile1.setData("row", row2);
+        tile1.setData("col", col2);
+        tile2.setData("row", row1);
+        tile2.setData("col", col1);
+
+        // Animate swap back
+        const x1 = GRID_X + col2 * TILE_SIZE;
+        const y1 = GRID_Y + row2 * TILE_SIZE;
+        const x2 = GRID_X + col1 * TILE_SIZE;
+        const y2 = GRID_Y + row1 * TILE_SIZE;
+
+        this.tweens.add({
+          targets: tile1,
+          x: x1,
+          y: y1,
+          duration: 200,
+          ease: "Power2",
+        });
+
+        this.tweens.add({
+          targets: tile2,
+          x: x2,
+          y: y2,
+          duration: 200,
+          ease: "Power2",
+          onComplete: () => {
+            canSelect = true;
+          },
+        });
+      }
+
+      function findMatches() {
+        const matches = [];
+        const checked = Array(GRID_SIZE)
+          .fill(null)
+          .map(() => Array(GRID_SIZE).fill(false));
+
+        // Check horizontal matches
+        for (let row = 0; row < GRID_SIZE; row++) {
+          for (let col = 0; col < GRID_SIZE - 2; col++) {
+            const type = grid[row][col].getData("type");
+            let matchLength = 1;
+
+            for (let i = col + 1; i < GRID_SIZE; i++) {
+              if (grid[row][i].getData("type") === type) {
+                matchLength++;
+              } else {
+                break;
+              }
+            }
+
+            if (matchLength >= 3) {
+              for (let i = 0; i < matchLength; i++) {
+                if (!checked[row][col + i]) {
+                  matches.push(grid[row][col + i]);
+                  checked[row][col + i] = true;
+                }
+              }
+            }
+          }
+        }
+
+        // Check vertical matches
+        for (let col = 0; col < GRID_SIZE; col++) {
+          for (let row = 0; row < GRID_SIZE - 2; row++) {
+            const type = grid[row][col].getData("type");
+            let matchLength = 1;
+
+            for (let i = row + 1; i < GRID_SIZE; i++) {
+              if (grid[i][col].getData("type") === type) {
+                matchLength++;
+              } else {
+                break;
+              }
+            }
+
+            if (matchLength >= 3) {
+              for (let i = 0; i < matchLength; i++) {
+                if (!checked[row + i][col]) {
+                  matches.push(grid[row + i][col]);
+                  checked[row + i][col] = true;
+                }
+              }
+            }
+          }
+        }
+
+        return matches;
+      }
+
+      function removeMatches(matches) {
+        // Play match sound
+        if (matchSound && !isMuted) {
+          matchSound.play();
+        }
+
+        // Calculate score (more items = more points)
+        const points = matches.length * 50;
+        score += points;
+        scoreText.setText("Score: " + score);
+
+        // Animate and remove matched tiles
+        matches.forEach((tile) => {
+          this.tweens.add({
+            targets: tile,
+            alpha: 0,
+            scale: 0,
+            duration: 300,
+            onComplete: () => {
+              tile.destroy();
+            },
+          });
+        });
+
+        this.time.delayedCall(350, () => {
+          fillEmptySpaces.call(this);
+        });
+      }
+
+      function fillEmptySpaces() {
+        // Drop existing tiles
+        for (let col = 0; col < GRID_SIZE; col++) {
+          let emptySpaces = 0;
+
+          for (let row = GRID_SIZE - 1; row >= 0; row--) {
+            if (!grid[row][col] || grid[row][col].active === false) {
+              emptySpaces++;
+            } else if (emptySpaces > 0) {
+              const tile = grid[row][col];
+              const newRow = row + emptySpaces;
+
+              grid[row][col] = null;
+              grid[newRow][col] = tile;
+              tile.setData("row", newRow);
+
+              const newY = GRID_Y + newRow * TILE_SIZE;
+              this.tweens.add({
+                targets: tile,
+                y: newY,
+                duration: 300,
+                ease: "Bounce.easeOut",
+              });
+            }
+          }
+
+          // Create new tiles for empty spaces
+          for (let row = 0; row < emptySpaces; row++) {
+            const itemType = Phaser.Math.Between(0, ITEM_TYPES - 1);
+            const x = GRID_X + col * TILE_SIZE;
+            const y = GRID_Y + row * TILE_SIZE;
+
+            const tile = this.add
+              .image(x, y - emptySpaces * TILE_SIZE, ITEMS[itemType])
+              .setOrigin(0);
+            tile.setDisplaySize(TILE_SIZE - 2, TILE_SIZE - 2);
+            tile.setInteractive();
+            tile.setData("row", row);
+            tile.setData("col", col);
+            tile.setData("type", itemType);
+
+            tile.on("pointerdown", () => selectTile.call(this, tile));
+
+            grid[row][col] = tile;
+
+            this.tweens.add({
+              targets: tile,
+              y: y,
+              duration: 300,
+              ease: "Bounce.easeOut",
+            });
+          }
+        }
+
+        this.time.delayedCall(350, () => {
+          checkCascadeMatches.call(this);
+        });
+      }
+
+      function checkCascadeMatches() {
+        const matches = findMatches();
+
+        if (matches.length > 0) {
+          removeMatches.call(this, matches);
+        } else {
+          canSelect = true;
+
+          // Check win/lose conditions
+          if (score >= targetScore) {
+            endGame.call(this, true);
+          } else if (moves <= 0) {
+            endGame.call(this, false);
+          }
+        }
+      }
+
+      function endGame(won) {
+        gameOver = true;
+        gameStarted = false;
+        canSelect = false;
+
+        if (backgroundMusic) {
+          backgroundMusic.stop();
+        }
+
+        if (won && winSound && !isMuted) {
+          winSound.play();
+        }
+
+        const overlay = this.add.graphics();
+        overlay.fillStyle(0x000000, 0.85);
+        overlay.fillRect(0, 0, 414, 736);
+        overlay.setDepth(100);
+
+        const resultTitle = this.add
+          .text(207, 250, won ? "Ramadan Mubarak!\nYou Won!" : "Game Over!", {
+            fontSize: "32px",
+            fill: won ? "#00FF00" : "#FF6B6B",
+            fontStyle: "bold",
+            stroke: "#000000",
+            strokeThickness: 6,
+            align: "center",
+          })
+          .setOrigin(0.5)
+          .setDepth(101);
+
+        const scoreResult = this.add
+          .text(207, 350, `Final Score: ${score}\nTarget: ${targetScore}`, {
+            fontSize: "24px",
+            fill: "#FFD700",
+            align: "center",
+            stroke: "#000000",
+            strokeThickness: 4,
+          })
+          .setOrigin(0.5)
+          .setDepth(101);
+
+        if (won) {
+          const redirectText = this.add
+            .text(207, 450, "Redirecting...", {
+              fontSize: "20px",
+              fill: "#FFFFFF",
+              backgroundColor: "#28a745",
+              padding: { x: 25, y: 12 },
+            })
+            .setOrigin(0.5)
+            .setDepth(101);
+
+          this.time.delayedCall(3000, () => {
+            window.location.href = "https://example.com/ramadan-stuff";
+          });
+        } else {
+          const retryButton = this.add
+            .text(207, 450, "TRY AGAIN", {
+              fontSize: "22px",
+              fill: "#FFFFFF",
+              backgroundColor: "#8B4513",
+              padding: { x: 30, y: 12 },
+            })
+            .setOrigin(0.5)
+            .setInteractive()
+            .setDepth(101);
+
+          retryButton.on("pointerdown", () => {
+            this.scene.restart();
+            score = 0;
+            moves = 30;
+            gameOver = false;
+            gameStarted = false;
+            grid = [];
+            selectedTile = null;
+            canSelect = true;
+          });
+        }
+      }
+
+      function update() {
+        // Game loop
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>
