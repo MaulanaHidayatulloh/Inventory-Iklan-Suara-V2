@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simulasi Latihan Soal Bahasa Indonesia SD</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap");
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+        min-height: 100vh;
+      }
+
+      .glass-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+      }
+
+      .option-btn {
+        transition: all 0.2s ease;
+        border: 2px solid #e2e8f0;
+      }
+
+      .option-btn:hover {
+        border-color: #3b82f6;
+        background-color: #eff6ff;
+        transform: translateY(-2px);
+      }
+
+      .option-btn.selected {
+        border-color: #3b82f6;
+        background-color: #3b82f6;
+        color: white;
+      }
+
+      .progress-bar {
+        transition: width 0.3s ease-in-out;
+      }
+    </style>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  </head>
+  <body class="p-4 md:p-8">
+    <div class="max-w-2xl mx-auto">
+      <!-- Header Section -->
+      <header class="text-center mb-8">
+        <h1 class="text-3xl font-bold text-blue-800">Simulasi TKA SD</h1>
+        <p class="text-blue-600">Mata Pelajaran: Bahasa Indonesia</p>
+      </header>
+
+      <!-- Main Container -->
+      <div id="app" class="glass-card p-6 md:p-10">
+        <!-- Screen 1: Welcome -->
+        <div id="screen-welcome" class="space-y-6">
+          <div class="text-center">
+            <div class="inline-block p-4 bg-blue-100 rounded-full mb-4">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-12 w-12 text-blue-600"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+                />
+              </svg>
+            </div>
+            <h2 class="text-2xl font-semibold text-gray-800">
+              Halo, Pelajar Hebat!
+            </h2>
+            <p class="text-gray-500 mt-2">
+              Siap untuk menguji kemampuan Bahasa Indonesiamu?
+            </p>
+          </div>
+
+          <div class="space-y-4">
+            <button
+              onclick="startQuiz()"
+              class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-lg transition duration-300"
+            >
+              Mulai Latihan Sekarang
+            </button>
+          </div>
+        </div>
+
+        <!-- Screen 2: Quiz -->
+        <div id="screen-quiz" class="hidden">
+          <div class="flex justify-between items-center mb-6">
+            <span class="text-sm font-medium text-blue-600" id="question-number"
+              >Soal 1 dari 5</span
+            >
+            <span class="text-sm font-bold text-gray-400" id="timer"
+              >00:00</span
+            >
+          </div>
+
+          <div class="w-full bg-gray-200 rounded-full h-2 mb-8">
+            <div
+              id="progress-indicator"
+              class="progress-bar bg-blue-500 h-2 rounded-full"
+              style="width: 0%"
+            ></div>
+          </div>
+
+          <div id="question-container" class="space-y-6">
+            <p
+              id="question-text"
+              class="text-xl font-medium text-gray-800 leading-relaxed"
+            ></p>
+            <div id="options-container" class="grid grid-cols-1 gap-3">
+              <!-- Options will be injected here -->
+            </div>
+          </div>
+
+          <div class="mt-8 flex justify-end">
+            <button
+              id="next-btn"
+              onclick="nextQuestion()"
+              class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold hidden"
+            >
+              Lanjut
+            </button>
+          </div>
+        </div>
+
+        <!-- Screen 3: Name Input (After Quiz) -->
+        <div id="screen-name-input" class="hidden space-y-6">
+          <div class="text-center">
+            <h2 class="text-2xl font-bold text-gray-800">Latihan Selesai!</h2>
+            <p class="text-gray-500 mt-2">
+              Masukkan namamu untuk melihat skor dan masuk ke papan peringkat.
+            </p>
+          </div>
+          <div class="space-y-4">
+            <input
+              type="text"
+              id="username"
+              placeholder="Nama Lengkap"
+              class="w-full p-4 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none text-lg text-center"
+            />
+            <button
+              onclick="submitResult()"
+              class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 rounded-xl shadow-lg transition duration-300"
+            >
+              Lihat Skor Saya
+            </button>
+          </div>
+        </div>
+
+        <!-- Screen 4: Result -->
+        <div id="screen-result" class="hidden text-center space-y-6">
+          <h2 class="text-3xl font-bold text-gray-800">Hasil Akhir</h2>
+          <div class="py-6">
+            <p class="text-gray-500">
+              Selamat,
+              <span id="display-name" class="font-bold text-blue-600"></span>!
+            </p>
+            <div class="text-6xl font-bold text-blue-600 my-4" id="final-score">
+              0
+            </div>
+            <p id="score-message" class="text-lg font-medium"></p>
+          </div>
+
+          <div class="border-t pt-6">
+            <h3 class="text-xl font-bold text-gray-700 mb-4">
+              🏆 Papan Peringkat
+            </h3>
+            <div
+              id="leaderboard"
+              class="text-left space-y-2 max-h-48 overflow-y-auto"
+            >
+              <!-- Leaderboard items -->
+            </div>
+          </div>
+
+          <button
+            onclick="restartQuiz()"
+            class="w-full bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold py-4 rounded-xl transition duration-300"
+          >
+            Coba Lagi
+          </button>
+        </div>
+      </div>
+
+      <footer class="mt-8 text-center text-gray-500 text-sm">
+        Simulasi TKA SD © 2024 - Dibuat untuk Tujuan Pendidikan
+      </footer>
+    </div>
+
+    <script>
+      const quizData = [
+        {
+          question:
+            "Bacalah teks berikut!<br><br>'Pohon kelapa sering disebut pohon serbaguna. Bagian batang, daun, hingga buahnya bisa dimanfaatkan manusia.'<br><br>Ide pokok paragraf di atas adalah...",
+          options: [
+            "Manfaat buah kelapa",
+            "Pohon kelapa adalah pohon serbaguna",
+            "Bagian-bagian pohon kelapa",
+            "Cara menanam pohon kelapa",
+          ],
+          correct: 1,
+        },
+        {
+          question: "Antonim dari kata 'subur' adalah...",
+          options: ["Gersang", "Hijau", "Basah", "Lebat"],
+          correct: 0,
+        },
+        {
+          question:
+            "Ibu membeli sayur ... pasar. Kata depan yang tepat untuk melengkapi kalimat tersebut adalah...",
+          options: ["ke", "di", "dari", "pada"],
+          correct: 1,
+        },
+        {
+          question: "Manakah kalimat yang menggunakan ejaan yang benar?",
+          options: [
+            "Budi pergi ke bandung.",
+            "Siti sedang membaca buku Cerita.",
+            "Ayah bekerja di Jakarta.",
+            "Dimana rumahmu?",
+          ],
+          correct: 2,
+        },
+        {
+          question:
+            "Penulisan kata depan 'ke' yang menunjukkan tempat yang benar adalah...",
+          options: ["Kemana", "Kesamping", "Ke sekolah", "Keluar"],
+          correct: 2,
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+      let userAnswers = [];
+      let currentUser = "";
+      let timerInterval;
+      let seconds = 0;
+      let firebaseInitialized = false;
+      let database = null;
+
+      document.addEventListener("DOMContentLoaded", () => init());
+
+      function init() {
+        // updateLeaderboardDisplay();
+        initializeFirebase();
+      }
+
+      function decryptConfig() {
+        try {
+          return {
+            apiKey: "AIzaSyBEgka3bdU5YtzRkAna2KCO0EfoFeXkGPA",
+            authDomain: "guide-17e15.firebaseapp.com",
+            databaseURL: "https://guide-17e15.firebaseio.com",
+            projectId: "guide-17e15",
+            storageBucket: "guide-17e15.firebasestorage.app",
+            messagingSenderId: "291571684086",
+            appId: "1:291571684086:web:a7a80e74e2c90a3c6212d7",
+          };
+        } catch (error) {
+          console.error("Error decrypting config:", error);
+          return null;
+        }
+      }
+
+      function initializeFirebase() {
+        try {
+          const firebaseConfig = this.decryptConfig();
+          if (!firebaseConfig) {
+            console.warn("Using demo mode - scores won't be saved online");
+            return false;
+          }
+
+          if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+          }
+
+          database = firebase.database();
+          firebaseInitialized = true;
+          console.log("Firebase initialized successfully");
+          return true;
+        } catch (error) {
+          console.error("Firebase initialization error:", error);
+          return false;
+        }
+      }
+
+      function startQuiz() {
+        document.getElementById("screen-welcome").classList.add("hidden");
+        document.getElementById("screen-quiz").classList.remove("hidden");
+
+        startTimer();
+        showQuestion();
+      }
+
+      function startTimer() {
+        seconds = 0;
+        timerInterval = setInterval(() => {
+          seconds++;
+          const mins = Math.floor(seconds / 60)
+            .toString()
+            .padStart(2, "0");
+          const secs = (seconds % 60).toString().padStart(2, "0");
+          document.getElementById("timer").innerText = `${mins}:${secs}`;
+        }, 1000);
+      }
+
+      function showQuestion() {
+        const q = quizData[currentQuestion];
+        document.getElementById("question-number").innerText =
+          `Soal ${currentQuestion + 1} dari ${quizData.length}`;
+        document.getElementById("question-text").innerHTML = q.question;
+
+        const progress = (currentQuestion / quizData.length) * 100;
+        document.getElementById("progress-indicator").style.width =
+          `${progress}%`;
+
+        const optionsContainer = document.getElementById("options-container");
+        optionsContainer.innerHTML = "";
+
+        q.options.forEach((option, index) => {
+          const btn = document.createElement("button");
+          btn.className =
+            "option-btn w-full text-left p-4 rounded-xl text-gray-700 font-medium";
+          btn.innerText = option;
+          btn.onclick = () => selectOption(index);
+          optionsContainer.appendChild(btn);
+        });
+
+        document.getElementById("next-btn").classList.add("hidden");
+      }
+
+      function selectOption(index) {
+        const btns = document.querySelectorAll(".option-btn");
+        btns.forEach((b) =>
+          b.classList.remove("selected", "bg-blue-600", "text-white"),
+        );
+
+        btns[index].classList.add("selected", "bg-blue-600", "text-white");
+        userAnswers[currentQuestion] = index;
+
+        document.getElementById("next-btn").classList.remove("hidden");
+      }
+
+      function nextQuestion() {
+        if (
+          userAnswers[currentQuestion] === quizData[currentQuestion].correct
+        ) {
+          score += 100 / quizData.length;
+        }
+
+        currentQuestion++;
+
+        if (currentQuestion < quizData.length) {
+          showQuestion();
+        } else {
+          finishQuiz();
+        }
+      }
+
+      function finishQuiz() {
+        clearInterval(timerInterval);
+        document.getElementById("screen-quiz").classList.add("hidden");
+        document.getElementById("screen-name-input").classList.remove("hidden");
+      }
+
+      async function submitResult() {
+        const nameInput = document.getElementById("username");
+        if (nameInput.value.trim() === "") {
+          alert("Harap masukkan namamu dulu ya!");
+          return;
+        }
+        currentUser = nameInput.value.trim();
+
+        document.getElementById("screen-name-input").classList.add("hidden");
+        document.getElementById("screen-result").classList.remove("hidden");
+
+        const finalScore = Math.round(score);
+        document.getElementById("final-score").innerText = finalScore;
+        document.getElementById("display-name").innerText = currentUser;
+
+        const sanitizedUsername = currentUser
+          .replace(/[^a-zA-Z0-9_-]/g, "_")
+          .substring(0, 15);
+
+        if (firebaseInitialized && database) {
+          try {
+            const scoreData = {
+              id_game: "Simulasi_TKA_Kelas6SD_BahasaIndonesia",
+              username: sanitizedUsername,
+              score: finalScore,
+              timestamp: Date.now(),
+              date: new Date().toISOString().split("T")[0],
+            };
+
+            const scoresRef = database.ref(
+              "scores/Simulasi_TKA_Kelas6SD_BahasaIndonesia",
+            );
+            const newScoreRef = scoresRef.push();
+            await newScoreRef.set(scoreData);
+
+            console.log("Score saved to Firebase:", scoreData);
+
+            setTimeout(() => {
+              displayLeaderboard();
+            }, 1000);
+          } catch (error) {
+            console.error("Error saving score:", error);
+            alert("Failed to save score. Please try again.");
+          }
+        } else {
+          try {
+            const scoreData = {
+              username: sanitizedUsername,
+              score: finalScore,
+              timestamp: Date.now(),
+              date: new Date().toISOString().split("T")[0],
+            };
+
+            const existingScores = JSON.parse(
+              localStorage.getItem("Simulasi_TKA_Kelas6SD_BahasaIndonesia") ||
+                "[]",
+            );
+            existingScores.push(scoreData);
+
+            existingScores.sort((a, b) => b.score - a.score);
+            const topScores = existingScores.slice(0, 50);
+
+            localStorage.setItem(
+              "Simulasi_TKA_Kelas6SD_BahasaIndonesia",
+              JSON.stringify(topScores),
+            );
+
+            console.log("Score saved locally:", scoreData);
+
+            setTimeout(() => {
+              displayLeaderboard();
+            }, 1000);
+          } catch (error) {
+            console.error("Error saving score locally:", error);
+            alert("Score saved locally!");
+            showScreen("startScreen");
+          }
+        }
+
+        // Message based on score
+        let msg = "";
+        if (finalScore >= 80) msg = "Luar biasa! Kamu pintar sekali! 🎉";
+        else if (finalScore >= 60) msg = "Bagus! Teruslah berlatih! 👍";
+        else msg = "Jangan menyerah, ayo belajar lagi! 📚";
+        document.getElementById("score-message").innerText = msg;
+      }
+
+      async function displayLeaderboard() {
+        let leaderboard = [];
+        if (firebaseInitialized && database) {
+          const scoresRef = database.ref(
+            "scores/Simulasi_TKA_Kelas6SD_BahasaIndonesia",
+          );
+          const snapshot = await scoresRef
+            .orderByChild("score")
+            .limitToLast(20)
+            .once("value");
+
+          if (snapshot.exists()) {
+            snapshot.forEach((childSnapshot) => {
+              const scoreData = childSnapshot.val();
+              leaderboard.push({
+                id: childSnapshot.key,
+                ...scoreData,
+              });
+            });
+          }
+        } else {
+          const localScores = JSON.parse(
+            localStorage.getItem("Simulasi_TKA_Kelas6SD_BahasaIndonesia") ||
+              "[]",
+          );
+          leaderboard = localScores.map((score, index) => ({
+            id: "local-" + index,
+            ...score,
+          }));
+        }
+
+        const container = document.getElementById("leaderboard");
+        container.innerHTML = "";
+
+        if (leaderboard.length === 0) {
+          container.innerHTML =
+            "<p class='text-center text-gray-400'>Belum ada data.</p>";
+          return;
+        }
+
+        leaderboard.forEach((entry, index) => {
+          const item = document.createElement("div");
+          item.className =
+            "flex justify-between items-center p-3 bg-gray-50 rounded-lg border border-gray-100";
+          item.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="font-bold text-blue-500">#${index + 1}</span>
+                        <span class="font-medium text-gray-700">${entry.username}</span>
+                    </div>
+                    <span class="font-bold text-gray-800">${entry.score}</span>
+                `;
+          container.appendChild(item);
+        });
+      }
+
+      function restartQuiz() {
+        currentQuestion = 0;
+        score = 0;
+        userAnswers = [];
+        document.getElementById("screen-result").classList.add("hidden");
+        document.getElementById("screen-welcome").classList.remove("hidden");
+        document.getElementById("username").value = "";
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inspektur Mobil - Checklist Per Sektor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap");
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f1f5f9;
+      }
+      .step-transition {
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .btn-toggle {
+        transition: all 0.2s;
+      }
+      .btn-active-yes {
+        background-color: #10b981 !important;
+        color: white !important;
+        border-color: #059669 !important;
+      }
+      .btn-active-no {
+        background-color: #ef4444 !important;
+        color: white !important;
+        border-color: #dc2626 !important;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="bg-slate-900 text-white py-6 px-4 text-center shadow-md">
+      <h1 class="text-2xl font-bold mb-1">🚗 Inspektur Mobil Bekas</h1>
+      <p class="text-slate-400 text-sm">
+        Pengecekan Bertahap Per Sektor Kendaraan
+      </p>
+    </header>
+
+    <main class="max-w-2xl mx-auto w-full mt-6 px-4 flex-grow">
+      <!-- Progress Indicator -->
+      <div
+        class="bg-white rounded-2xl p-4 mb-6 shadow-sm border border-slate-200"
+      >
+        <div class="flex justify-between items-center mb-2">
+          <span
+            id="category-name"
+            class="text-indigo-600 font-bold uppercase tracking-wider text-xs"
+            >Kategori</span
+          >
+          <span id="step-indicator" class="text-slate-500 font-medium text-xs"
+            >Sektor 1 dari 6</span
+          >
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+          <div
+            id="progress-bar"
+            class="bg-indigo-600 h-full transition-all duration-500"
+            style="width: 16.6%"
+          ></div>
+        </div>
+      </div>
+
+      <!-- Question Container -->
+      <div
+        id="sector-container"
+        class="step-transition bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-24"
+      >
+        <div
+          id="sector-header"
+          class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex items-center gap-3"
+        >
+          <span id="sector-icon" class="text-2xl">🎨</span>
+          <h3 id="sector-title" class="text-lg font-bold text-slate-800">
+            Nama Sektor
+          </h3>
+        </div>
+        <div id="questions-list" class="divide-y divide-slate-100">
+          <!-- Questions will be injected here -->
+        </div>
+      </div>
+    </main>
+
+    <!-- Navigation Footer -->
+    <footer
+      class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 p-4 shadow-[0_-4px_10px_rgba(0,0,0,0.05)]"
+    >
+      <div class="max-w-2xl mx-auto flex justify-between gap-4">
+        <button
+          id="prev-btn"
+          onclick="prevSector()"
+          class="flex-1 py-3 px-6 rounded-xl border border-slate-300 text-slate-600 font-bold hover:bg-slate-50 transition disabled:opacity-30 disabled:cursor-not-allowed"
+        >
+          Kembali
+        </button>
+        <button
+          id="next-btn"
+          onclick="nextSector()"
+          class="flex-1 py-3 px-6 rounded-xl bg-indigo-600 text-white font-bold shadow-lg hover:bg-indigo-700 transition"
+        >
+          Lanjut
+        </button>
+      </div>
+    </footer>
+
+    <!-- Result Modal -->
+    <div
+      id="result-modal"
+      class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-sm"
+    >
+      <div class="bg-white rounded-3xl p-8 max-w-lg w-full shadow-2xl">
+        <div id="result-icon" class="text-6xl text-center mb-4"></div>
+        <h2 id="result-title" class="text-3xl font-black text-center mb-2"></h2>
+        <div
+          id="result-score-final"
+          class="text-center text-lg font-bold text-slate-500 mb-2"
+        ></div>
+        <div
+          id="critical-alert"
+          class="hidden bg-red-50 text-red-600 p-3 rounded-lg text-sm font-semibold mb-6 text-center border border-red-100 italic"
+        >
+          ⚠️ Masalah fatal ditemukan pada Mesin atau Dokumen Utama!
+        </div>
+        <p
+          id="result-text"
+          class="text-slate-600 text-center leading-relaxed mb-8"
+        ></p>
+        <div class="flex gap-3">
+          <button
+            onclick="closeModal()"
+            class="flex-1 bg-slate-100 text-slate-700 font-bold py-3 rounded-xl"
+          >
+            Edit Jawaban
+          </button>
+          <button
+            onclick="location.reload()"
+            class="flex-1 bg-indigo-600 text-white font-bold py-3 rounded-xl"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const checklistData = [
+        {
+          category: "Bodi & Eksterior",
+          icon: "🎨",
+          questions: [
+            {
+              text: "Apakah cat bodi seragam tanpa perbedaan warna yang mencolok?",
+              critical: false,
+            },
+            {
+              text: "Apakah celah panel pintu, kap mesin, dan bagasi rapi dan simetris?",
+              critical: false,
+            },
+            {
+              text: "Apakah tidak ada bekas las, dempul berlebih, atau permukaan cat yang kasar?",
+              critical: false,
+            },
+            {
+              text: "Apakah kaca, lampu, dan spion dalam kondisi utuh tanpa retak signifikan?",
+              critical: false,
+            },
+            {
+              text: "Apakah rangka bodi dan sasis tampak bebas karat berat atau kerusakan struktural?",
+              critical: false,
+            },
+          ],
+        },
+        {
+          category: "Mesin & Performa",
+          icon: "⚙️",
+          questions: [
+            {
+              text: "Apakah mesin menyala halus tanpa bunyi kasar atau ketukan abnormal?",
+              critical: true,
+            },
+            {
+              text: "Apakah tidak ada asap berlebih dari knalpot saat mesin panas?",
+              critical: true,
+            },
+            {
+              text: "Apakah tidak ada kebocoran oli, pendingin, atau cairan lain di bawah mesin?",
+              critical: true,
+            },
+            {
+              text: "Apakah akselerasi responsif tanpa tersendat atau kehilangan tenaga?",
+              critical: true,
+            },
+            {
+              text: "Apakah indikator peringatan di panel instrumen mati setelah mesin hidup?",
+              critical: true,
+            },
+          ],
+        },
+        {
+          category: "Kelistrikan",
+          icon: "⚡",
+          questions: [
+            {
+              text: "Apakah semua lampu depan, belakang, sein, dan rem berfungsi normal?",
+              critical: false,
+            },
+            {
+              text: "Apakah sistem audio, layar touch screen, dan konektivitas bekerja tanpa gangguan?",
+              critical: false,
+            },
+            {
+              text: "Apakah power window, central lock, dan spion elektrik berfungsi baik?",
+              critical: false,
+            },
+            {
+              text: "Apakah aki dalam kondisi sehat tanpa tanda korosi parah pada terminal?",
+              critical: false,
+            },
+            {
+              text: "Apakah semua indikator dan meter digital bekerja akurat saat diuji?",
+              critical: false,
+            },
+          ],
+        },
+        {
+          category: "Kaki-Kaki & Suspensi",
+          icon: "🛣️",
+          questions: [
+            {
+              text: "Apakah tidak ada bunyi ketok atau gesekan saat melewati jalan bergelombang?",
+              critical: false,
+            },
+            {
+              text: "Apakah mobil tetap stabil dan tidak menarik ke satu sisi saat dikendarai lurus?",
+              critical: false,
+            },
+            {
+              text: "Apakah rem bekerja kuat tanpa getaran atau bunyi berlebih saat pengereman?",
+              critical: false,
+            },
+            {
+              text: "Apakah kondisi ban seragam dan tidak menunjukkan keausan tidak wajar?",
+              critical: false,
+            },
+            {
+              text: "Apakah suspensi tidak terasa lembek atau terlalu keras saat melewati polisi tidur?",
+              critical: false,
+            },
+          ],
+        },
+        {
+          category: "Interior & Kenyamanan",
+          icon: "💺",
+          questions: [
+            {
+              text: "Apakah jok dan pelapis interior bebas sobek, noda berat, atau bau apek?",
+              critical: false,
+            },
+            {
+              text: "Apakah AC mendingin dengan cepat dan blower berfungsi di semua kecepatan?",
+              critical: false,
+            },
+            {
+              text: "Apakah semua tombol kontrol dan tuas berada pada posisi normal dan responsif?",
+              critical: false,
+            },
+            {
+              text: "Apakah ruang kabin rapi tanpa tanda perbaikan interior yang mencurigakan?",
+              critical: false,
+            },
+            {
+              text: "Apakah fitur keselamatan kabin seperti sabuk pengaman dan airbag terlihat utuh?",
+              critical: false,
+            },
+          ],
+        },
+        {
+          category: "Dokumen & Riwayat",
+          icon: "📄",
+          questions: [
+            {
+              text: "Apakah STNK dan BPKB asli tersedia dan nama pemilik sesuai penjual?",
+              critical: true,
+            },
+            {
+              text: "Apakah riwayat servis tercatat rapi dan menunjukkan perawatan berkala?",
+              critical: false,
+            },
+            {
+              text: "Apakah tidak ada catatan kecelakaan berat atau klaim asuransi besar pada kendaraan?",
+              critical: false,
+            },
+            {
+              text: "Apakah nomor rangka dan nomor mesin sesuai dengan dokumen resmi?",
+              critical: true,
+            },
+            {
+              text: "Apakah pajak kendaraan dan denda administrasi telah lunas atau jelas statusnya?",
+              critical: true,
+            },
+          ],
+        },
+      ];
+
+      let currentSector = 0;
+      let answers = {}; // Key: "sector-questionIndex"
+
+      function renderSector() {
+        const sector = checklistData[currentSector];
+        document.getElementById("category-name").innerText = sector.category;
+        document.getElementById("sector-title").innerText = sector.category;
+        document.getElementById("sector-icon").innerText = sector.icon;
+        document.getElementById("step-indicator").innerText =
+          `Sektor ${currentSector + 1} dari ${checklistData.length}`;
+
+        const progress = ((currentSector + 1) / checklistData.length) * 100;
+        document.getElementById("progress-bar").style.width = progress + "%";
+
+        const list = document.getElementById("questions-list");
+        list.innerHTML = "";
+
+        sector.questions.forEach((q, idx) => {
+          const answerKey = `${currentSector}-${idx}`;
+          const isYes = answers[answerKey] === true;
+          const isNo = answers[answerKey] === false;
+
+          const item = document.createElement("div");
+          item.className = "check-item px-6 py-5";
+          item.innerHTML = `
+                    <p class="text-slate-700 text-sm md:text-base leading-relaxed pr-4">${q.text}</p>
+                    <div class="flex gap-2 shrink-0">
+                        <button onclick="setAnswer(${currentSector}, ${idx}, true, this)" 
+                                class="btn-toggle w-12 h-10 rounded-lg border-2 border-slate-200 text-xs font-bold ${isYes ? "btn-active-yes" : ""}">Ya</button>
+                        <button onclick="setAnswer(${currentSector}, ${idx}, false, this)" 
+                                class="btn-toggle w-12 h-10 rounded-lg border-2 border-slate-200 text-xs font-bold ${isNo ? "btn-active-no" : ""}">Tidak</button>
+                    </div>
+                `;
+          list.appendChild(item);
+        });
+
+        document.getElementById("prev-btn").disabled = currentSector === 0;
+        document.getElementById("next-btn").innerText =
+          currentSector === checklistData.length - 1
+            ? "Lihat Hasil Akhir"
+            : "Sektor Berikutnya";
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function setAnswer(sIdx, qIdx, val, el) {
+        const key = `${sIdx}-${qIdx}`;
+        answers[key] = val;
+
+        const buttons = el.parentElement.querySelectorAll("button");
+        buttons.forEach((b) =>
+          b.classList.remove("btn-active-yes", "btn-active-no"),
+        );
+        el.classList.add(val ? "btn-active-yes" : "btn-active-no");
+      }
+
+      function nextSector() {
+        const unanswered = [];
+        for (let i = 0; i < 5; i++) {
+          if (answers[`${currentSector}-${i}`] === undefined)
+            unanswered.push(i);
+        }
+
+        if (unanswered.length > 0) {
+          alert("Harap jawab semua pertanyaan di sektor ini sebelum lanjut.");
+          return;
+        }
+
+        if (currentSector < checklistData.length - 1) {
+          currentSector++;
+          renderSector();
+        } else {
+          showFinalResult();
+        }
+      }
+
+      function prevSector() {
+        if (currentSector > 0) {
+          currentSector--;
+          renderSector();
+        }
+      }
+
+      function showFinalResult() {
+        const total = 30;
+        const yesCount = Object.values(answers).filter(
+          (v) => v === true,
+        ).length;
+
+        // Cek Kegagalan Sektor Kritis Spesifik
+        let criticalFail = false;
+        checklistData.forEach((sector, sIdx) => {
+          sector.questions.forEach((q, qIdx) => {
+            if (q.critical && answers[`${sIdx}-${qIdx}`] === false) {
+              criticalFail = true;
+            }
+          });
+        });
+
+        const modal = document.getElementById("result-modal");
+        const icon = document.getElementById("result-icon");
+        const title = document.getElementById("result-title");
+        const desc = document.getElementById("result-text");
+        const scoreFinal = document.getElementById("result-score-final");
+        const alertDiv = document.getElementById("critical-alert");
+
+        scoreFinal.innerText = `Skor Kelayakan: ${yesCount} / ${total}`;
+        modal.classList.remove("hidden");
+
+        if (criticalFail) {
+          alertDiv.classList.remove("hidden");
+          icon.innerText = "❌";
+          title.innerText = "Sangat Berisiko!";
+          title.className = "text-3xl font-black text-center mb-2 text-red-600";
+          desc.innerText =
+            "Ditemukan masalah fatal pada poin kritis (Mesin, Keaslian Dokumen, Nomor Rangka/Mesin, atau Pajak). Masalah pada poin-poin ini sangat berisiko secara teknis maupun hukum. Sangat disarankan untuk membatalkan niat membeli unit ini.";
+        } else {
+          alertDiv.classList.add("hidden");
+          if (yesCount >= 27) {
+            icon.innerText = "🏆";
+            title.innerText = "Sangat Layak!";
+            title.className =
+              "text-3xl font-black text-center mb-2 text-emerald-600";
+            desc.innerText =
+              "Mobil dalam kondisi luar biasa. Investasi yang sangat aman dan sangat direkomendasikan.";
+          } else if (yesCount >= 22) {
+            icon.innerText = "👍";
+            title.innerText = "Layak Beli";
+            title.className =
+              "text-3xl font-black text-center mb-2 text-indigo-600";
+            desc.innerText =
+              "Kondisi baik secara umum. Semua poin kritis terpenuhi, hanya terdapat beberapa temuan minor yang masih wajar untuk mobil bekas.";
+          } else if (yesCount >= 15) {
+            icon.innerText = "⚠️";
+            title.innerText = "Pikirkan Kembali";
+            title.className =
+              "text-3xl font-black text-center mb-2 text-amber-500";
+            desc.innerText =
+              "Poin kritis aman, namun banyak temuan teknis di sektor pendukung. Jika tetap mantap mau beli, setidaknya belilah dengan menego agak jauh di bawah pasaran.";
+          } else {
+            icon.innerText = "❌";
+            title.innerText = "Kondisi Buruk";
+            title.className =
+              "text-3xl font-black text-center mb-2 text-red-600";
+            desc.innerText =
+              "Terlalu banyak komponen bermasalah meskipun poin kritis dokumen lolos. Perbaikan akan memakan banyak biaya.";
+          }
+        }
+      }
+
+      function closeModal() {
+        document.getElementById("result-modal").classList.add("hidden");
+      }
+
+      window.onload = renderSector;
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

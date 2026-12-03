@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Simulasi TKA Matematika SMA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap");
+
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+        min-height: 100vh;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .ocean-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        width: 100%;
+        max-width: 600px;
+        margin: 1rem;
+        border-radius: 2rem;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+      }
+
+      .option-btn {
+        transition: all 0.2s ease;
+        border: 2px solid #f1f5f9;
+        text-align: left;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        padding: 1rem;
+        border-radius: 1rem;
+        background: white;
+        margin-bottom: 0.75rem;
+        font-weight: 600;
+        color: #334155;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .option-btn:active {
+        transform: scale(0.98);
+      }
+
+      .option-btn.selected {
+        background-color: #0ea5e9;
+        color: white;
+        border-color: #0284c7;
+      }
+
+      .timer-badge {
+        background: #f0f9ff;
+        color: #0369a1;
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.875rem;
+        font-weight: 800;
+        border: 1px solid #bae6fd;
+      }
+
+      .math-float {
+        animation: float 4s ease-in-out infinite;
+        pointer-events: none;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0) rotate(0);
+        }
+        50% {
+          transform: translateY(-15px) rotate(5deg);
+        }
+      }
+
+      @media (max-width: 480px) {
+        .ocean-card {
+          margin: 0.5rem;
+          padding: 1.5rem !important;
+          border-radius: 1.5rem;
+        }
+        h1 {
+          font-size: 1.5rem !important;
+        }
+        .option-btn {
+          padding: 0.75rem;
+          font-size: 0.9rem;
+        }
+      }
+    </style>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  </head>
+  <body>
+    <div class="ocean-card p-6 md:p-10 relative overflow-hidden">
+      <!-- Welcome Screen -->
+      <div id="welcome-screen" class="text-center space-y-6 py-4">
+        <div class="absolute -top-6 -left-6 opacity-10 math-float">
+          <svg
+            width="100"
+            height="100"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            class="text-blue-900"
+          >
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </div>
+
+        <div class="relative inline-block">
+          <div
+            class="w-24 h-24 bg-blue-100 rounded-3xl flex items-center justify-center mx-auto shadow-inner"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-12 w-12 text-blue-600"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+                d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+              />
+            </svg>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <h1 class="text-3xl font-extrabold text-slate-900 leading-tight">
+            Simulasi TKA Matematika <br /><span class="text-blue-600"
+              >Kelas 12 SMA</span
+            >
+          </h1>
+          <div
+            class="inline-block px-4 py-2 bg-blue-50 text-blue-700 rounded-full font-bold text-sm border border-blue-100 shadow-sm animate-pulse"
+          >
+            🚀 Selamat Mengerjakan!
+          </div>
+          <p class="text-slate-500 text-sm font-medium">
+            Uji kemampuan persiapan ujianmu dengan 15 soal pilihan terbaik.
+          </p>
+        </div>
+
+        <button
+          onclick="window.startQuiz()"
+          class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-2xl transition-all shadow-lg shadow-blue-200 flex items-center justify-center gap-2"
+        >
+          Mulai Simulasi
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-5 w-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M13 7l5 5m0 0l-5 5m5-5H6"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Quiz Screen -->
+      <div id="quiz-screen" class="hidden space-y-6">
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex-1">
+            <div class="flex justify-between items-center mb-2">
+              <span
+                id="question-count"
+                class="text-[10px] font-black text-blue-500 uppercase"
+                >SOAL 1/15</span
+              >
+              <span id="timer-display" class="timer-badge">01:00</span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-1.5">
+              <div
+                id="progress-bar"
+                class="bg-blue-600 h-1.5 rounded-full transition-all duration-300"
+                style="width: 0%"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="question-container">
+          <h2
+            id="question-text"
+            class="text-lg font-bold text-slate-800 mb-6 leading-relaxed"
+          >
+            Pertanyaan sedang dimuat...
+          </h2>
+          <div id="options-container" class="space-y-3"></div>
+        </div>
+
+        <button
+          id="next-btn"
+          onclick="window.nextQuestion()"
+          class="w-full bg-slate-200 text-slate-400 font-bold py-4 rounded-xl cursor-not-allowed transition-all"
+          disabled
+        >
+          Lanjutkan
+        </button>
+      </div>
+
+      <!-- Registration Screen -->
+      <div id="registration-screen" class="hidden text-center space-y-6">
+        <h2 class="text-2xl font-bold text-slate-900">Selesai!</h2>
+        <p class="text-slate-500 text-sm">
+          Masukkan namamu untuk melihat skor akhir.
+        </p>
+        <input
+          type="text"
+          id="user-name"
+          placeholder="Nama Anda"
+          class="w-full px-4 py-3 rounded-xl border-2 border-slate-100 focus:border-blue-500 outline-none text-center font-bold"
+        />
+        <button
+          onclick="window.saveAndShowResults()"
+          class="w-full bg-blue-600 text-white font-bold py-4 rounded-xl shadow-lg"
+        >
+          Simpan & Lihat Hasil
+        </button>
+      </div>
+
+      <!-- Result Screen -->
+      <div id="result-screen" class="hidden space-y-6">
+        <div class="text-center p-6 bg-blue-50 rounded-3xl">
+          <p
+            id="result-user-name"
+            class="font-bold text-blue-900 uppercase text-sm mb-1"
+          >
+            USER
+          </p>
+          <div class="text-5xl font-black text-blue-600" id="final-score">
+            0
+          </div>
+          <p
+            id="correct-summary"
+            class="text-blue-800 font-bold text-sm mb-2 italic"
+          >
+            Benar 0 dari 15 soal
+          </p>
+          <p
+            class="text-slate-500 text-[10px] font-bold uppercase tracking-widest"
+          >
+            Skor Akhir (Skala 100)
+          </p>
+        </div>
+
+        <div
+          id="leaderboard-box"
+          class="border border-slate-100 rounded-2xl overflow-hidden"
+        >
+          <table class="w-full text-xs">
+            <thead class="bg-slate-50 text-slate-400 font-bold">
+              <tr>
+                <th class="p-3 text-left">Peringkat</th>
+                <th class="p-3 text-left">Nama</th>
+                <th class="p-3 text-right">Skor</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-list"></tbody>
+          </table>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <button
+            onclick="location.reload()"
+            class="bg-slate-100 py-3 rounded-xl font-bold text-slate-600"
+          >
+            Ulangi
+          </button>
+          <button
+            onclick="window.showExplanation()"
+            class="bg-slate-800 py-3 rounded-xl font-bold text-white"
+          >
+            Pembahasan
+          </button>
+        </div>
+      </div>
+
+      <!-- Explanation Screen -->
+      <div id="explanation-screen" class="hidden space-y-4">
+        <div class="flex justify-between items-center">
+          <h3 class="font-bold text-lg">Pembahasan</h3>
+          <button
+            onclick="window.backToResult()"
+            class="text-blue-600 font-bold text-sm"
+          >
+            Kembali
+          </button>
+        </div>
+        <div
+          id="explanation-list"
+          class="space-y-4 max-h-[400px] overflow-y-auto pr-2"
+        ></div>
+      </div>
+    </div>
+
+    <script type="module">
+      // import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+      // import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+      // import { getFirestore, collection, addDoc, query, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+      let firebaseInitialized = false;
+      let database = null;
+
+      const init = () => {
+        initializeFirebase();
+      };
+
+      const decryptConfig = () => {
+        try {
+          return {
+            apiKey: "AIzaSyBEgka3bdU5YtzRkAna2KCO0EfoFeXkGPA",
+            authDomain: "guide-17e15.firebaseapp.com",
+            databaseURL: "https://guide-17e15.firebaseio.com",
+            projectId: "guide-17e15",
+            storageBucket: "guide-17e15.firebasestorage.app",
+            messagingSenderId: "291571684086",
+            appId: "1:291571684086:web:a7a80e74e2c90a3c6212d7",
+          };
+        } catch (error) {
+          console.error("Error decrypting config:", error);
+          return null;
+        }
+      };
+
+      const initializeFirebase = () => {
+        try {
+          const firebaseConfig = decryptConfig();
+          if (!firebaseConfig) {
+            console.warn("Using demo mode - scores won't be saved online");
+            return false;
+          }
+
+          if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+          }
+
+          database = firebase.database();
+          firebaseInitialized = true;
+          console.log("Firebase initialized successfully");
+          return true;
+        } catch (error) {
+          console.error("Firebase initialization error:", error);
+          return false;
+        }
+      };
+
+      // const firebaseConfig = {
+      // apiKey: "AIzaSyAzP34Z3cZ1_9DmtPi65I5wq7ZY7sSL2Dk",
+      // authDomain: "chat-38361.firebaseapp.com",
+      // databaseURL: "https://chat-38361.firebaseio.com",
+      // projectId: "chat-38361"
+      // };
+
+      // const app = initializeApp(firebaseConfig);
+      // const db = getDatabase(app);
+      // const pollId = "prediksi_tahun_baru";
+
+      // const appId = typeof __app_id !== 'undefined' ? __app_id : 'simulasi-math-v12-5-feb-2026';
+      // const app = initializeApp(firebaseConfig);
+      // const auth = getAuth(app);
+      // const db = getFirestore(app);
+
+      const quizData = [
+        {
+          q: "Jika x + y = 10 dan 2x - y = 8, maka x × y adalah...",
+          a: ["12", "16", "24", "30"],
+          c: 2,
+          e: "x=6, y=4. Jadi 6x4=24.",
+        },
+        {
+          q: "Determinan matriks [[3, 2], [1, 4]] adalah...",
+          a: ["10", "11", "12", "14"],
+          c: 0,
+          e: "3(4) - 2(1) = 10.",
+        },
+        {
+          q: "Panjang diagonal ruang kubus dengan rusuk 4 cm adalah...",
+          a: ["4 cm", "4√2 cm", "4√3 cm", "12 cm"],
+          c: 2,
+          e: "Rumus: s√3.",
+        },
+        {
+          q: "Rata-rata data {4, 6, 8, 10, 12} adalah...",
+          a: ["6", "7", "8", "9"],
+          c: 2,
+          e: "Total 40 / 5 = 8.",
+        },
+        {
+          q: "Nilai sin 150° adalah...",
+          a: ["-1/2", "1/2", "-1/2√3", "1/2√3"],
+          c: 1,
+          e: "sin(180-30) = sin 30 = 1/2.",
+        },
+        {
+          q: "Jika f(x) = 2x + 3, maka f(5) adalah...",
+          a: ["8", "10", "13", "15"],
+          c: 2,
+          e: "2(5) + 3 = 13.",
+        },
+        {
+          q: "Himpunan penyelesaian x² - 5x + 6 = 0 adalah...",
+          a: ["{1,6}", "{2,3}", "{-2,-3}", "{5,1}"],
+          c: 1,
+          e: "(x-2)(x-3)=0.",
+        },
+        {
+          q: "Nilai dari cos 60° adalah...",
+          a: ["0", "1/2", "1/2√2", "1"],
+          c: 1,
+          e: "Nilai trigonometri standar.",
+        },
+        {
+          q: "Turunan pertama f(x) = x² adalah...",
+          a: ["x", "2", "2x", "x/2"],
+          c: 2,
+          e: "f'(x) = 2x.",
+        },
+        {
+          q: "Integral dari 2x dx adalah...",
+          a: ["x² + C", "2x² + C", "x + C", "2 + C"],
+          c: 0,
+          e: "∫ 2x dx = x² + C.",
+        },
+        {
+          q: "Peluang muncul angka 6 pada dadu bermata enam adalah...",
+          a: ["1/2", "1/3", "1/6", "1"],
+          c: 2,
+          e: "Sisi dadu ada 6.",
+        },
+        {
+          q: "Modus dari data {2, 3, 3, 4, 5} adalah...",
+          a: ["2", "3", "4", "5"],
+          c: 1,
+          e: "Angka 3 muncul paling sering.",
+        },
+        {
+          q: "Bentuk sederhana dari √50 adalah...",
+          a: ["2√5", "5√2", "10√5", "25√2"],
+          c: 1,
+          e: "√(25x2) = 5√2.",
+        },
+        {
+          q: "Logaritama ²log 8 adalah...",
+          a: ["2", "3", "4", "8"],
+          c: 1,
+          e: "2 pangkat 3 = 8.",
+        },
+        {
+          q: "Volume balok p=10, l=5, t=2 adalah...",
+          a: ["17", "50", "100", "200"],
+          c: 2,
+          e: "10 x 5 x 2 = 100.",
+        },
+      ];
+
+      let state = {
+        current: 0,
+        correctCount: 0,
+        answers: [],
+        timeLeft: 60,
+        timer: null,
+        selected: null,
+        user: null,
+      };
+
+      // const initAuth = async () => {
+      //     try {
+      //         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+      //             await signInWithCustomToken(auth, __initial_auth_token);
+      //         } else {
+      //             await signInAnonymously(auth);
+      //         }
+      //     } catch (err) { console.error("Auth failed", err); }
+      // };
+
+      // onAuthStateChanged(auth, (user) => {
+      //     state.user = user;
+      // });
+
+      window.startQuiz = () => {
+        document.getElementById("welcome-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        loadQuestion();
+      };
+
+      const loadQuestion = () => {
+        const q = quizData[state.current];
+        document.getElementById("question-count").innerText =
+          `SOAL ${state.current + 1}/${quizData.length}`;
+        document.getElementById("progress-bar").style.width =
+          `${((state.current + 1) / quizData.length) * 100}%`;
+        document.getElementById("question-text").innerText = q.q;
+
+        const container = document.getElementById("options-container");
+        container.innerHTML = "";
+
+        q.a.forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn";
+          btn.innerHTML = `<span class="w-8 h-8 bg-slate-100 rounded-lg flex items-center justify-center mr-3 text-xs font-bold">${String.fromCharCode(65 + i)}</span> <span>${opt}</span>`;
+          btn.onclick = () => selectOption(i, btn);
+          container.appendChild(btn);
+        });
+
+        const nextBtn = document.getElementById("next-btn");
+        nextBtn.disabled = true;
+        nextBtn.className =
+          "w-full bg-slate-200 text-slate-400 font-bold py-4 rounded-xl cursor-not-allowed";
+        resetTimer();
+      };
+
+      const resetTimer = () => {
+        clearInterval(state.timer);
+        state.timeLeft = 60;
+        updateTimerUI();
+        state.timer = setInterval(() => {
+          state.timeLeft--;
+          updateTimerUI();
+          if (state.timeLeft <= 0) window.nextQuestion();
+        }, 1000);
+      };
+
+      const updateTimerUI = () => {
+        const el = document.getElementById("timer-display");
+        const m = Math.floor(state.timeLeft / 60);
+        const s = state.timeLeft % 60;
+        el.innerText = `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
+        if (state.timeLeft <= 10) el.style.color = "red";
+        else el.style.color = "";
+      };
+
+      const selectOption = (idx, btn) => {
+        state.selected = idx;
+        document
+          .querySelectorAll(".option-btn")
+          .forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        const nextBtn = document.getElementById("next-btn");
+        nextBtn.disabled = false;
+        nextBtn.className =
+          "w-full bg-blue-600 text-white font-bold py-4 rounded-xl shadow-lg";
+      };
+
+      window.nextQuestion = () => {
+        state.answers.push(state.selected);
+        if (state.selected === quizData[state.current].c) state.correctCount++;
+
+        state.current++;
+        state.selected = null;
+
+        if (state.current < quizData.length) {
+          loadQuestion();
+        } else {
+          clearInterval(state.timer);
+          document.getElementById("quiz-screen").classList.add("hidden");
+          document
+            .getElementById("registration-screen")
+            .classList.remove("hidden");
+        }
+      };
+
+      window.saveAndShowResults = async () => {
+        const name = document.getElementById("user-name").value.trim();
+        if (!name) return;
+
+        document.getElementById("registration-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+
+        const finalScore = Math.round(
+          (state.correctCount / quizData.length) * 100,
+        );
+        document.getElementById("final-score").innerText = finalScore;
+        document.getElementById("correct-summary").innerText =
+          `Benar ${state.correctCount} dari ${quizData.length} soal`;
+        document.getElementById("result-user-name").innerText = name;
+
+        const sanitizedUsername = name
+          .replace(/[^a-zA-Z0-9_-]/g, "_")
+          .substring(0, 15);
+
+        if (firebaseInitialized && database) {
+          try {
+            const scoreData = {
+              id_game: "Simulasi_TKA_MTK_12SMA_5Februari2026",
+              username: sanitizedUsername,
+              score: finalScore,
+              timestamp: Date.now(),
+              date: new Date().toISOString().split("T")[0],
+            };
+
+            const scoresRef = database.ref(
+              "scores/Simulasi_TKA_MTK_12SMA_5Februari2026",
+            );
+            const newScoreRef = scoresRef.push();
+            await newScoreRef.set(scoreData);
+
+            console.log("Score saved to Firebase:", scoreData);
+
+            await fetchLeaderboard();
+          } catch (error) {
+            console.error("Error saving score:", error);
+            alert("Failed to save score. Please try again.");
+          }
+        } else {
+          try {
+            const scoreData = {
+              username: sanitizedUsername,
+              score: score,
+              timestamp: Date.now(),
+              date: new Date().toISOString().split("T")[0],
+            };
+
+            const existingScores = JSON.parse(
+              localStorage.getItem("Simulasi_TKA_MTK_12SMA_5Februari2026") ||
+                "[]",
+            );
+            existingScores.push(scoreData);
+
+            existingScores.sort((a, b) => b.score - a.score);
+            const topScores = existingScores.slice(0, 50);
+
+            localStorage.setItem(
+              "Simulasi_TKA_MTK_12SMA_5Februari2026",
+              JSON.stringify(topScores),
+            );
+
+            console.log("Score saved locally:", scoreData);
+
+            await fetchLeaderboard();
+          } catch (error) {
+            console.error("Error saving score locally:", error);
+            alert("Score saved locally!");
+            showScreen("startScreen");
+          }
+        }
+      };
+
+      const fetchLeaderboard = async () => {
+        const list = document.getElementById("leaderboard-list");
+        list.innerHTML =
+          '<tr><td colspan="3" class="p-4 text-center">Loading...</td></tr>';
+
+        let leaderboard = [];
+
+        if (firebaseInitialized && database) {
+          const scoresRef = database.ref(
+            "scores/Simulasi_TKA_MTK_12SMA_5Februari2026",
+          );
+          const snapshot = await scoresRef
+            .orderByChild("score")
+            .limitToLast(20)
+            .once("value");
+
+          if (snapshot.exists()) {
+            snapshot.forEach((childSnapshot) => {
+              const scoreData = childSnapshot.val();
+              leaderboard.push({
+                id: childSnapshot.key,
+                ...scoreData,
+              });
+            });
+          }
+        } else {
+          const localScores = JSON.parse(
+            localStorage.getItem("Simulasi_TKA_MTK_12SMA_5Februari2026") ||
+              "[]",
+          );
+          leaderboard = localScores.map((score, index) => ({
+            id: "local-" + index,
+            ...score,
+          }));
+        }
+
+        leaderboard.sort((a, b) => b.score - a.score);
+
+        list.innerHTML = leaderboard
+          .map(
+            (s, i) => `
+                    <tr class="border-t border-slate-50">
+                        <td class="p-3 font-bold text-slate-400">#${i + 1}</td>
+                        <td class="p-3 font-bold">${s.username}</td>
+                        <td class="p-3 text-right font-black text-blue-600">${s.score}</td>
+                    </tr>
+                `,
+          )
+          .join("");
+      };
+
+      window.showExplanation = () => {
+        document.getElementById("result-screen").classList.add("hidden");
+        document
+          .getElementById("explanation-screen")
+          .classList.remove("hidden");
+        document.getElementById("explanation-list").innerHTML = quizData
+          .map((q, i) => {
+            const isCorrect = state.answers[i] === q.c;
+            return `
+                <div class="p-4 rounded-2xl ${isCorrect ? "bg-emerald-50 border-emerald-100" : "bg-rose-50 border-rose-100"} border">
+                    <p class="font-bold text-sm mb-2">${i + 1}. ${q.q}</p>
+                    <p class="text-xs ${isCorrect ? "text-emerald-700" : "text-rose-700"} font-bold mb-1">Kunci: ${q.a[q.c]}</p>
+                    <p class="text-[11px] text-slate-500"><strong>Penjelasan:</strong> ${q.e}</p>
+                </div>
+            `;
+          })
+          .join("");
+      };
+
+      window.backToResult = () => {
+        document.getElementById("explanation-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+      };
+
+      init();
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

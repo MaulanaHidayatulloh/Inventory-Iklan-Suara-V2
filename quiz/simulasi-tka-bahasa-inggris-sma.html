@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simulasi TKA Bahasa Inggris - Space Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Poppins", sans-serif;
+        background-color: #0b0d17;
+        color: #e2e8f0;
+        overflow-x: hidden;
+        background-image:
+          radial-gradient(
+            circle at 20% 30%,
+            rgba(124, 58, 237, 0.1) 0%,
+            transparent 40%
+          ),
+          radial-gradient(
+            circle at 80% 70%,
+            rgba(219, 39, 119, 0.1) 0%,
+            transparent 40%
+          );
+      }
+      .stars {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: url("https://www.transparenttextures.com/patterns/stardust.png");
+        opacity: 0.3;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .glass-card {
+        background: rgba(30, 41, 59, 0.6);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      }
+      .btn-space {
+        background: linear-gradient(90deg, #7c3aed 0%, #db2777 100%);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .btn-space:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 0 30px rgba(124, 58, 237, 0.4);
+      }
+      .option-card {
+        background: rgba(255, 255, 255, 0.03);
+        transition: all 0.2s ease;
+        cursor: pointer;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+      .option-card.correct {
+        border-color: #10b981 !important;
+        background-color: rgba(16, 185, 129, 0.15) !important;
+      }
+      .option-card.wrong {
+        border-color: #ef4444 !important;
+        background-color: rgba(239, 68, 68, 0.15) !important;
+      }
+      .hidden {
+        display: none;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .animate-fade-in {
+        animation: fadeIn 0.5s ease-out forwards;
+      }
+      .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.05);
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: rgba(124, 58, 237, 0.3);
+        border-radius: 10px;
+      }
+    </style>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+  </head>
+  <body class="min-h-screen flex items-center justify-center p-4">
+    <div class="stars"></div>
+
+    <main class="w-full max-w-3xl relative z-10">
+      <!-- START SCREEN -->
+      <div
+        id="start-screen"
+        class="glass-card rounded-[2.5rem] overflow-hidden animate-fade-in"
+      >
+        <div
+          class="bg-gradient-to-b from-purple-900/40 to-transparent pt-12 pb-8 px-6 text-center border-b border-white/5"
+        >
+          <h1
+            class="text-4xl md:text-5xl font-extrabold text-white tracking-tight mb-2"
+          >
+            Simulasi TKA
+          </h1>
+          <p class="text-purple-300 text-lg font-medium opacity-90">
+            Soal Bahasa Inggris Kelas 12 SMA
+          </p>
+        </div>
+
+        <div class="p-8 md:p-12 text-center space-y-6">
+          <p class="text-slate-300 text-lg leading-relaxed max-w-xl mx-auto">
+            Simulasi ini terdiri dari
+            <span class="text-white font-semibold">10 soal pilihan ganda</span>.
+          </p>
+          <p class="text-indigo-300/80 text-sm mt-4 font-medium italic">
+            Mode: Tidak ada batasan waktu. Setiap soal dilengkapi dengan kunci
+            jawaban dan pembahasan.
+          </p>
+
+          <div
+            class="bg-indigo-500/10 border border-indigo-500/20 p-5 rounded-2xl text-left flex items-start space-x-4"
+          >
+            <span class="text-2xl">💡</span>
+            <p class="text-slate-300 italic text-sm md:text-base leading-snug">
+              Bacalah pertanyaan terlebih dahulu sebelum membaca teks panjang
+              untuk menghemat waktu pengerjaan Anda.
+            </p>
+          </div>
+
+          <div class="pt-4 max-w-sm mx-auto w-full">
+            <input
+              type="text"
+              id="username"
+              placeholder="Masukkan nama lengkap..."
+              class="w-full px-6 py-4 bg-slate-900/50 border border-white/10 rounded-2xl text-white outline-none placeholder:text-slate-600 focus:border-purple-500"
+            />
+          </div>
+
+          <div class="pt-6">
+            <button
+              onclick="startQuiz()"
+              class="btn-space text-white font-bold py-4 px-14 rounded-full text-lg shadow-xl uppercase tracking-widest"
+            >
+              Mulai Simulasi
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUIZ SCREEN -->
+      <div
+        id="quiz-screen"
+        class="hidden glass-card rounded-[2.5rem] p-8 md:p-12 animate-fade-in"
+      >
+        <div class="flex justify-between items-center mb-10">
+          <span
+            class="text-purple-300 font-bold uppercase text-xs tracking-widest"
+            id="question-counter"
+            >Soal 1/10</span
+          >
+          <span
+            id="player-name"
+            class="bg-white/5 px-4 py-2 rounded-xl border border-white/5 text-slate-300 text-xs font-medium"
+          ></span>
+        </div>
+
+        <div
+          id="text-container"
+          class="bg-black/20 p-6 rounded-3xl mb-8 text-sm md:text-base leading-relaxed max-h-60 overflow-y-auto border border-white/5 text-slate-300 custom-scrollbar"
+        ></div>
+
+        <h2
+          id="question-text"
+          class="text-xl md:text-2xl font-bold mb-8 text-white leading-tight"
+        ></h2>
+
+        <div id="options-container" class="grid gap-4"></div>
+
+        <!-- DISCUSSION BOX -->
+        <div
+          id="discussion-box"
+          class="hidden mt-8 p-6 bg-emerald-500/10 border border-emerald-500/30 rounded-3xl animate-fade-in"
+        >
+          <h4
+            class="text-emerald-400 font-bold text-sm uppercase tracking-widest mb-2"
+          >
+            Pembahasan:
+          </h4>
+          <p
+            id="discussion-text"
+            class="text-slate-300 text-sm leading-relaxed"
+          ></p>
+        </div>
+
+        <div class="mt-12 flex justify-end">
+          <button
+            id="next-btn"
+            onclick="handleNext()"
+            class="btn-space text-white font-bold py-4 px-10 rounded-2xl shadow-lg opacity-50 cursor-not-allowed"
+            disabled
+          >
+            Konfirmasi Jawaban
+          </button>
+        </div>
+      </div>
+
+      <!-- RESULT SCREEN -->
+      <div
+        id="result-screen"
+        class="hidden glass-card rounded-[2.5rem] p-10 text-center animate-fade-in"
+      >
+        <div
+          class="w-20 h-20 bg-purple-500/20 rounded-full flex items-center justify-center mx-auto mb-6"
+        >
+          <span class="text-4xl">🏆</span>
+        </div>
+        <h2 class="text-3xl font-bold text-white mb-2">Simulasi Selesai!</h2>
+        <div
+          id="final-score"
+          class="text-8xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500 my-6"
+        >
+          0
+        </div>
+        <p id="score-message" class="text-slate-400 mb-10 text-lg italic"></p>
+
+        <!-- LEADERBOARD SECTION -->
+        <div
+          class="bg-black/20 rounded-3xl p-6 mb-8 text-left border border-white/5"
+        >
+          <h3
+            class="font-bold text-purple-400 text-sm mb-4 uppercase tracking-widest flex items-center"
+          >
+            <span class="mr-3">⭐</span> Peringkat Teratas
+          </h3>
+          <ul id="leaderboard-list" class="space-y-3">
+            <!-- Leaderboard entries go here -->
+          </ul>
+        </div>
+
+        <button
+          onclick="location.reload()"
+          class="bg-white text-slate-950 font-bold py-4 px-12 rounded-full uppercase tracking-widest text-sm"
+        >
+          Ulangi Simulasi
+        </button>
+      </div>
+    </main>
+
+    <script>
+      const quizData = [
+        {
+          text: "The rapid development of technology has changed how people interact. Social media platforms allow instant communication across borders. However, experts warn that excessive screen time can lead to social isolation and mental health issues. A study in 2022 showed that teenagers who spend more than 5 hours on their phones tend to have lower sleep quality.",
+          question: "What is the main idea of the passage?",
+          options: [
+            "The history of social media platforms",
+            "The benefits and drawbacks of technological development on interaction",
+            "The specific software used for international communication",
+            "How to increase screen time for teenagers",
+            "The relationship between 2022 studies and mental health",
+          ],
+          correct: 1,
+          discussion:
+            "Teks tersebut membahas dampak positif (komunikasi instan) dan negatif (isolasi sosial, masalah kesehatan mental) dari perkembangan teknologi terhadap interaksi manusia.",
+        },
+        {
+          text: "The rapid development of technology has changed how people interact. Social media platforms allow instant communication across borders. However, experts warn that excessive screen time can lead to social isolation and mental health issues.",
+          question:
+            "According to the text, what is a potential consequence of too much screen time?",
+          options: [
+            "Improved international communication",
+            "Higher academic achievement",
+            "Social isolation and mental health issues",
+            "Better sleep quality for teenagers",
+            "Faster development of new technologies",
+          ],
+          correct: 2,
+          discussion:
+            "Dalam teks disebutkan secara eksplisit: 'excessive screen time can lead to social isolation and mental health issues'.",
+        },
+        {
+          text: "Renewable energy, such as solar and wind power, is crucial in the fight against climate change. Unlike fossil fuels, these sources do not emit greenhouse gases during operation. Although the initial cost of installing solar panels is high, the long-term savings on electricity bills and the environment are significant.",
+          question: "Why is renewable energy considered important?",
+          options: [
+            "Because it is more expensive than fossil fuels",
+            "Because it emits more greenhouse gases",
+            "Because it helps combat climate change",
+            "Because solar panels are easy to install",
+            "Because it has no long-term savings",
+          ],
+          correct: 2,
+          discussion:
+            "Energi terbarukan krusial karena membantu melawan perubahan iklim dengan tidak mengemisikan gas rumah kaca.",
+        },
+        {
+          text: "Renewable energy, such as solar and wind power, is crucial in the fight against climate change. Unlike fossil fuels, these sources do not emit greenhouse gases during operation. Although the initial cost of installing solar panels is high, the long-term savings on electricity bills and the environment are significant.",
+          question: "What is a disadvantage mentioned regarding solar panels?",
+          options: [
+            "They produce greenhouse gases",
+            "The long-term savings are low",
+            "The initial installation cost is high",
+            "They are not effective against climate change",
+            "They increase electricity bills",
+          ],
+          correct: 2,
+          discussion:
+            "Teks menyebutkan: 'Although the initial cost of installing solar panels is high', yang menunjukkan biaya awal yang mahal sebagai hambatan.",
+        },
+        {
+          text: "In many parts of the world, plastic waste is a major environmental problem. Microplastics have been found in the deepest parts of the ocean and even in human blood. Governments are starting to implement bans on single-use plastics like straws and bags to reduce the pollution level.",
+          question: "What is the primary concern discussed in the text?",
+          options: [
+            "The production of plastic straws",
+            "The discovery of human blood",
+            "Plastic waste as a major environmental problem",
+            "The depth of the ocean",
+            "The history of government bans",
+          ],
+          correct: 2,
+          discussion:
+            "Topik utama teks adalah masalah limbah plastik yang sudah mencemari lingkungan secara luas (bahkan masuk ke darah manusia).",
+        },
+        {
+          text: "In many parts of the world, plastic waste is a major environmental problem. Microplastics have been found in the deepest parts of the ocean and even in human blood. Governments are starting to implement bans on single-use plastics like straws and bags to reduce the pollution level.",
+          question: "What action are governments taking according to the text?",
+          options: [
+            "Increasing the production of plastic bags",
+            "Cleaning the deepest parts of the ocean",
+            "Banning single-use plastics",
+            "Conducting more research on human blood",
+            "Studying microplastics in space",
+          ],
+          correct: 2,
+          discussion:
+            "Pemerintah mulai menerapkan larangan penggunaan plastik sekali pakai (single-use plastics) untuk mengurangi polusi.",
+        },
+        {
+          text: "Traditional markets are often bustling centers of local culture. They offer fresh produce and handmade goods that you might not find in modern supermarkets. While supermarkets provide convenience, traditional markets foster a sense of community among local residents.",
+          question:
+            "What can be found in traditional markets but not usually in supermarkets?",
+          options: [
+            "Processed food items",
+            "A sense of isolation",
+            "Specific handmade goods and fresh produce",
+            "Canned products",
+            "Electronic devices",
+          ],
+          correct: 2,
+          discussion:
+            "Teks menyatakan pasar tradisional menawarkan 'handmade goods' yang mungkin tidak ditemukan di supermarket modern.",
+        },
+        {
+          text: "Traditional markets are often bustling centers of local culture. They offer fresh produce and handmade goods that you might not find in modern supermarkets. While supermarkets provide convenience, traditional markets foster a sense of community among local residents.",
+          question:
+            "What is an advantage of supermarkets over traditional markets mentioned?",
+          options: [
+            "Handmade goods",
+            "Convenience",
+            "Sense of community",
+            "Fresh produce",
+            "Local culture",
+          ],
+          correct: 1,
+          discussion:
+            "Keunggulan supermarket yang disebutkan dalam teks adalah 'convenience' (kenyamanan/kemudahan).",
+        },
+        {
+          text: "The Amazon Rainforest is often called the 'lungs of the Earth' because it produces a significant amount of the world's oxygen. However, deforestation for cattle ranching and agriculture is threatening its biodiversity. If the forest continues to shrink, global temperatures could rise significantly.",
+          question: "Why is the Amazon called the 'lungs of the Earth'?",
+          options: [
+            "Because it has a lot of animals",
+            "Because it produces oxygen",
+            "Because it is very large",
+            "Because people live there",
+            "Because it is located in South America",
+          ],
+          correct: 1,
+          discussion:
+            "Amazon disebut paru-paru dunia karena menghasilkan jumlah oksigen yang signifikan bagi planet ini.",
+        },
+        {
+          text: "The Amazon Rainforest is often called the 'lungs of the Earth' because it produces a significant amount of the world's oxygen. However, deforestation for cattle ranching and agriculture is threatening its biodiversity. If the forest continues to shrink, global temperatures could rise significantly.",
+          question: "What is a cause of deforestation mentioned in the text?",
+          options: [
+            "Oxygen production",
+            "Rise in global temperature",
+            "Cattle ranching and agriculture",
+            "Biodiversity studies",
+            "Naming the forest",
+          ],
+          correct: 2,
+          discussion:
+            "Penyebab deforestasi yang disebutkan adalah peternakan sapi (cattle ranching) dan pertanian (agriculture).",
+        },
+      ];
+
+      let currentQuestionIndex = 0;
+      let score = 0;
+      let selectedOption = null;
+      let state = "answering";
+      let userName = "";
+      let leaderboard = [];
+
+      let firebaseInitialized = false;
+      let database = null;
+
+      document.addEventListener("DOMContentLoaded", () => init());
+
+      function init() {
+        initializeFirebase();
+      }
+
+      function decryptConfig() {
+        try {
+          return {
+            apiKey: "AIzaSyBEgka3bdU5YtzRkAna2KCO0EfoFeXkGPA",
+            authDomain: "guide-17e15.firebaseapp.com",
+            databaseURL: "https://guide-17e15.firebaseio.com",
+            projectId: "guide-17e15",
+            storageBucket: "guide-17e15.firebasestorage.app",
+            messagingSenderId: "291571684086",
+            appId: "1:291571684086:web:a7a80e74e2c90a3c6212d7",
+          };
+        } catch (error) {
+          console.error("Error decrypting config:", error);
+          return null;
+        }
+      }
+
+      function initializeFirebase() {
+        try {
+          const firebaseConfig = decryptConfig();
+          if (!firebaseConfig) {
+            console.warn("Using demo mode - scores won't be saved online");
+            return false;
+          }
+
+          if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+          }
+
+          database = firebase.database();
+          firebaseInitialized = true;
+          console.log("Firebase initialized successfully");
+          return true;
+        } catch (error) {
+          console.error("Firebase initialization error:", error);
+          return false;
+        }
+      }
+
+      function startQuiz() {
+        const nameInput = document.getElementById("username").value;
+        if (!nameInput.trim()) {
+          alert("Masukkan nama Anda terlebih dahulu!");
+          return;
+        }
+        userName = nameInput;
+        document.getElementById("player-name").innerText = "ID: " + userName;
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        showQuestion();
+      }
+
+      function showQuestion() {
+        state = "answering";
+        const data = quizData[currentQuestionIndex];
+        document.getElementById("question-counter").innerText =
+          `Soal ${currentQuestionIndex + 1}/${quizData.length}`;
+        document.getElementById("text-container").innerHTML =
+          `<p class="text-purple-400 font-bold mb-3 uppercase text-[10px] tracking-[0.2em]">[Reading Text]</p>${data.text}`;
+        document.getElementById("question-text").innerText = data.question;
+        document.getElementById("discussion-box").classList.add("hidden");
+
+        const optionsContainer = document.getElementById("options-container");
+        optionsContainer.innerHTML = "";
+
+        data.options.forEach((opt, index) => {
+          const div = document.createElement("div");
+          div.className = "option-card p-5 rounded-2xl flex items-center group";
+          div.innerHTML = `
+                    <span class="w-10 h-10 rounded-full bg-slate-900/50 flex items-center justify-center mr-5 font-bold text-purple-400 border border-white/5 transition-colors">${String.fromCharCode(65 + index)}</span>
+                    <span class="text-slate-300 font-medium">${opt}</span>
+                `;
+          div.onclick = () => selectOption(index, div);
+          optionsContainer.appendChild(div);
+        });
+
+        selectedOption = null;
+        updateButtonState("Konfirmasi Jawaban", true);
+      }
+
+      function selectOption(index, element) {
+        if (state !== "answering") return;
+        selectedOption = index;
+        document.querySelectorAll(".option-card").forEach((opt) => {
+          opt.style.borderColor = "rgba(255, 255, 255, 0.05)";
+          opt.classList.remove("selected");
+        });
+        element.style.borderColor = "#7c3aed";
+        updateButtonState("Konfirmasi Jawaban", false);
+      }
+
+      function updateButtonState(text, disabled) {
+        const btn = document.getElementById("next-btn");
+        btn.innerText = text;
+        btn.disabled = disabled;
+        btn.className = disabled
+          ? "btn-space text-white font-bold py-4 px-10 rounded-2xl shadow-lg opacity-50 cursor-not-allowed"
+          : "btn-space text-white font-bold py-4 px-10 rounded-2xl shadow-lg opacity-100";
+      }
+
+      function handleNext() {
+        if (state === "answering") {
+          revealResult();
+        } else {
+          currentQuestionIndex++;
+          if (currentQuestionIndex < quizData.length) {
+            showQuestion();
+          } else {
+            showResult();
+          }
+        }
+      }
+
+      function revealResult() {
+        state = "showingDiscussion";
+        const correctIndex = quizData[currentQuestionIndex].correct;
+        const options = document.querySelectorAll(".option-card");
+
+        options[correctIndex].classList.add("correct");
+        if (selectedOption !== correctIndex) {
+          options[selectedOption].classList.add("wrong");
+        } else {
+          score += 10;
+        }
+
+        document.getElementById("discussion-text").innerText =
+          quizData[currentQuestionIndex].discussion;
+        document.getElementById("discussion-box").classList.remove("hidden");
+
+        updateButtonState(
+          currentQuestionIndex === quizData.length - 1
+            ? "Lihat Skor Akhir"
+            : "Soal Berikutnya",
+          false,
+        );
+      }
+
+      async function showResult() {
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+        document.getElementById("final-score").innerText = score;
+
+        let message = "";
+        if (score === 100) message = "Luar biasa! Anda meraih skor sempurna.";
+        else if (score >= 70)
+          message = "Sangat bagus! Pemahaman literasi Anda sudah kuat.";
+        else
+          message =
+            "Tetap semangat! Perbanyak latihan membaca teks bahasa Inggris.";
+
+        document.getElementById("score-message").innerText = message;
+
+        const sanitizedUsername = userName
+          .replace(/[^a-zA-Z0-9_-]/g, "_")
+          .substring(0, 15);
+
+        if (firebaseInitialized && database) {
+          try {
+            const scoreData = {
+              id_game: "kuis_simulasi_tka_bahasa_inggris_3februari2026",
+              username: sanitizedUsername,
+              score: score,
+              timestamp: Date.now(),
+              date: new Date().toISOString().split("T")[0],
+            };
+
+            const scoresRef = database.ref(
+              "scores/kuis_simulasi_tka_bahasa_inggris_3februari2026",
+            );
+            const newScoreRef = scoresRef.push();
+            await newScoreRef.set(scoreData);
+
+            console.log("Score saved to Firebase:", scoreData);
+
+            setTimeout(() => {
+              updateLeaderboardUI();
+            }, 1000);
+          } catch (error) {
+            console.error("Error saving score:", error);
+            alert("Failed to save score. Please try again.");
+          }
+        } else {
+          try {
+            const scoreData = {
+              username: sanitizedUsername,
+              score: score,
+              timestamp: Date.now(),
+              date: new Date().toISOString().split("T")[0],
+            };
+
+            const existingScores = JSON.parse(
+              localStorage.getItem(
+                "kuis_simulasi_tka_bahasa_inggris_3februari2026",
+              ) || "[]",
+            );
+            existingScores.push(scoreData);
+
+            existingScores.sort((a, b) => b.score - a.score);
+            const topScores = existingScores.slice(0, 20);
+
+            localStorage.setItem(
+              "kuis_simulasi_tka_bahasa_inggris_3februari2026",
+              JSON.stringify(topScores),
+            );
+
+            console.log("Score saved locally:", scoreData);
+
+            setTimeout(() => {
+              updateLeaderboardUI();
+            }, 1000);
+          } catch (error) {
+            console.error("Error saving score locally:", error);
+            alert("Score saved locally!");
+          }
+        }
+      }
+
+      async function updateLeaderboardUI() {
+        const list = document.getElementById("leaderboard-list");
+        list.innerHTML = "";
+
+        if (firebaseInitialized && database) {
+          const scoresRef = database.ref(
+            "scores/kuis_simulasi_tka_bahasa_inggris_3februari2026",
+          );
+          const snapshot = await scoresRef
+            .orderByChild("score")
+            .limitToLast(20)
+            .once("value");
+
+          if (snapshot.exists()) {
+            snapshot.forEach((childSnapshot) => {
+              const scoreData = childSnapshot.val();
+              leaderboard.push({
+                id: childSnapshot.key,
+                ...scoreData,
+              });
+            });
+          }
+        } else {
+          const localScores = JSON.parse(
+            localStorage.getItem(
+              "kuis_simulasi_tka_bahasa_inggris_3februari2026",
+            ) || "[]",
+          );
+          leaderboard = localScores.map((score, index) => ({
+            id: "local-" + index,
+            ...score,
+          }));
+        }
+
+        leaderboard.sort((a, b) => b.score - a.score);
+
+        leaderboard.forEach((entry, idx) => {
+          const li = document.createElement("li");
+          li.className =
+            "flex justify-between items-center p-4 bg-white/5 rounded-2xl border border-white/5";
+          li.innerHTML = `
+                    <span class="font-medium text-slate-300"><span class="text-purple-500 mr-3 font-bold">#${idx + 1}</span> ${entry.username}</span>
+                    <span class="font-bold text-pink-500">${entry.score} pts</span>
+                `;
+          list.appendChild(li);
+        });
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

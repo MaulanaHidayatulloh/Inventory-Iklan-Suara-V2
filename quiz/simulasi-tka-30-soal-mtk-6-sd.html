@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simulasi TKA SD Kelas 6 - Matematika</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap");
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .bg-custom-gradient {
+        background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+      }
+      .glass-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+      }
+      .custom-scrollbar::-webkit-scrollbar {
+        width: 4px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #fbbf24;
+        border-radius: 10px;
+      }
+      html,
+      body {
+        overflow-x: hidden;
+        width: 100%;
+        height: 100%;
+      }
+      .option-btn:active {
+        transform: scale(0.98);
+      }
+      .screen {
+        transition: opacity 0.3s ease-in-out;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-custom-gradient min-h-screen flex items-center justify-center p-4"
+  >
+    <div
+      id="app"
+      class="w-full max-w-[600px] h-[90vh] max-h-[600px] glass-card rounded-3xl shadow-2xl overflow-hidden flex flex-col relative border-4 border-yellow-400"
+    >
+      <!-- Start Screen -->
+      <div
+        id="screen-start"
+        class="screen flex flex-col items-center justify-center h-full p-8 text-center"
+      >
+        <div
+          class="w-20 h-20 md:w-24 md:h-24 bg-yellow-400 rounded-full flex items-center justify-center mb-6 shadow-lg animate-bounce"
+        >
+          <span class="text-4xl">📐</span>
+        </div>
+        <h1 class="text-2xl md:text-3xl font-extrabold text-blue-900 mb-2">
+          Simulasi TKA SD Kelas 6
+        </h1>
+        <p class="text-blue-700 font-semibold">
+          Mata Pelajaran: Matematika (30 Soal)
+        </p>
+        <p class="text-blue-500 font-medium italic mb-8">
+          Selamat Mengerjakan!
+        </p>
+        <button
+          onclick="showScreen('screen-quiz')"
+          class="w-full max-w-[300px] bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-2xl transition-all shadow-xl active:scale-95"
+        >
+          Mulai Simulasi
+        </button>
+      </div>
+
+      <!-- Quiz Screen -->
+      <div id="screen-quiz" class="screen hidden flex flex-col h-full">
+        <div
+          class="bg-blue-800 p-4 text-white flex justify-between items-center shadow-md"
+        >
+          <span id="quiz-progress" class="font-bold text-yellow-400 text-sm"
+            >Soal 1/30</span
+          >
+          <div
+            class="h-2 w-24 md:w-32 bg-blue-900 rounded-full overflow-hidden"
+          >
+            <div
+              id="progress-bar"
+              class="h-full bg-yellow-400 transition-all duration-300"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+        <div class="flex-1 overflow-y-auto p-5 md:p-6 custom-scrollbar">
+          <h2
+            id="question-text"
+            class="text-lg md:text-xl font-bold text-blue-900 mb-6 leading-relaxed"
+          >
+            Memuat soal...
+          </h2>
+          <div id="options-container" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- Result Screen -->
+      <div
+        id="screen-result"
+        class="screen hidden flex flex-col items-center justify-center h-full p-8 text-center"
+      >
+        <div
+          class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mb-4"
+        >
+          <span class="text-4xl">🎉</span>
+        </div>
+        <h2 class="text-2xl font-bold text-blue-900 mb-2">Simulasi Selesai!</h2>
+        <p class="text-blue-600 mb-2">Skor Akhir Anda:</p>
+        <div
+          id="final-score-display"
+          class="font-extrabold text-6xl text-yellow-500 mb-8"
+        >
+          0
+        </div>
+
+        <div class="w-full space-y-3 max-w-[320px]">
+          <button
+            onclick="showScreen('screen-discussion')"
+            class="w-full bg-yellow-400 hover:bg-yellow-500 text-blue-900 font-bold py-4 px-8 rounded-xl transition-all shadow-lg active:scale-95"
+          >
+            Lihat Kunci & Pembahasan
+          </button>
+          <button
+            onclick="location.reload()"
+            class="w-full bg-blue-100 text-blue-800 font-bold py-3 px-8 rounded-xl hover:bg-blue-200 transition-all active:scale-95"
+          >
+            Ulangi Simulasi
+          </button>
+        </div>
+      </div>
+
+      <!-- Discussion Screen -->
+      <div id="screen-discussion" class="screen hidden flex flex-col h-full">
+        <div class="bg-blue-900 p-5 text-center shadow-md">
+          <h2 class="text-white text-xl font-bold uppercase tracking-wider">
+            Kunci & Pembahasan
+          </h2>
+        </div>
+        <div
+          class="flex-1 overflow-y-auto p-5 custom-scrollbar text-blue-900 space-y-6"
+          id="discussion-content"
+        ></div>
+        <div class="p-4 bg-white border-t">
+          <button
+            onclick="showScreen('screen-result')"
+            class="w-full bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 active:scale-95 transition-all"
+          >
+            Kembali ke Skor
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let currentQuestion = 0;
+      let score = 0;
+      let userAnswers = [];
+
+      const quizData = [
+        {
+          q: "Hasil dari (2.450 + 3.125) - (1.200 : 15) adalah...",
+          a: ["5.495", "5.575", "5.475", "5.485"],
+          c: 0,
+          p: "(2.450 + 3.125) = 5.575. (1.200 : 15) = 80. Maka 5.575 - 80 = 5.495.",
+        },
+        {
+          q: "FPB dari 72, 96, dan 120 adalah...",
+          a: ["24", "12", "16", "48"],
+          c: 0,
+          p: "72 = 2³x3², 96 = 2⁵x3, 120 = 2³x3x5. FPB = 2³x3 = 8x3 = 24.",
+        },
+        {
+          q: "KPK dari 28, 42, dan 56 adalah...",
+          a: ["168", "112", "84", "336"],
+          c: 0,
+          p: "28 = 2²x7, 42 = 2x3x7, 56 = 2³x7. KPK = 2³x3x7 = 8x21 = 168.",
+        },
+        {
+          q: "Hasil dari 24² - √1.225 + 15² adalah...",
+          a: ["766", "786", "801", "721"],
+          c: 0,
+          p: "576 - 35 + 225 = 766.",
+        },
+        {
+          q: "Hasil dari 3/4 + 0,625 - 1/2 adalah...",
+          a: ["0,875", "0,750", "0,625", "1,125"],
+          c: 0,
+          p: "0,75 + 0,625 - 0,5 = 1,375 - 0,5 = 0,875.",
+        },
+        {
+          q: "Sebuah bak mandi berbentuk kubus memiliki volume 343 liter. Berapa cm panjang rusuknya?",
+          a: ["70 cm", "7 cm", "17 cm", "49 cm"],
+          c: 0,
+          p: "V = 343 liter = 343.000 cm³. Rusuk = ³√343.000 = 70 cm.",
+        },
+        {
+          q: "Luas lingkaran yang memiliki diameter 28 cm adalah...",
+          a: ["616 cm²", "154 cm²", "2.464 cm²", "308 cm²"],
+          c: 0,
+          p: "r = 14 cm. L = 22/7 x 14 x 14 = 616 cm².",
+        },
+        {
+          q: "Pak Joni memiliki dua jenis lampu hias. Lampu merah menyala setiap 15 menit, dan lampu hijau menyala setiap 20 menit. Jika kedua lampu menyala bersamaan pada pukul 18.15, pada pukul berapakah kedua lampu akan menyala bersamaan kembali untuk kedua kalinya?",
+          a: ["19.15", "18.55", "19.35", "19.00"],
+          c: 0,
+          p: "KPK dari 15 dan 20 adalah 60 menit. 18.15 + 60 menit = 19.15.",
+        },
+        {
+          q: "Hasil dari -24 - (-30) + (-12) x 3 adalah...",
+          a: ["-30", "-42", "-54", "18"],
+          c: 0,
+          p: "-24 + 30 - 36 = 6 - 36 = -30.",
+        },
+        {
+          q: "Bentuk persen dari 7/20 adalah...",
+          a: ["35%", "70%", "14%", "3,5%"],
+          c: 0,
+          p: "7/20 x 100% = 35%.",
+        },
+        {
+          q: "Sebuah taman berbentuk gabungan persegi panjang (10m x 6m) dan setengah lingkaran yang menempel pada sisi panjangnya. Jika di sekeliling taman akan ditanam pohon dengan jarak 2m, berapa banyak pohon yang dibutuhkan? (Gunakan π=3,14)",
+          a: ["18 pohon", "16 pohon", "14 pohon", "20 pohon"],
+          c: 0,
+          p: "Keliling luar = 10 (bawah) + 6 (kiri) + 6 (kanan) + Busur 1/2 lingkaran (1/2 * 3.14 * 10) = 22 + 15.7 = 37.7 m. Jumlah pohon = 37.7 / 2 ≈ 18.85, secara fisik butuh 18 pohon dengan jarak merata.",
+        },
+        {
+          q: "Keliling sebuah persegi adalah 64 cm. Berapa luas persegi tersebut?",
+          a: ["256 cm²", "128 cm²", "64 cm²", "512 cm²"],
+          c: 0,
+          p: "Sisi = 64/4 = 16 cm. Luas = 16 x 16 = 256 cm².",
+        },
+        {
+          q: "Nilai rata-rata dari data: 7, 8, 6, 9, 10, 7, 8, 9 adalah...",
+          a: ["8", "7,5", "8,5", "7"],
+          c: 0,
+          p: "Total = 64. Data = 8. Rata-rata = 64/8 = 8.",
+        },
+        {
+          q: "Jarak kota A ke kota B pada peta adalah 12 cm. Jika skala peta tersebut adalah 1 : 1.500.000, maka jarak sebenarnya kedua kota tersebut adalah...",
+          a: ["180 km", "18 km", "1.800 km", "150 km"],
+          c: 0,
+          p: "Jarak sebenarnya = 12 x 1.500.000 = 18.000.000 cm = 180 km.",
+        },
+        {
+          q: "Sebuah tabung memiliki jari-jari 10 cm dan tinggi 20 cm. Berapa volumenya? (π=3,14)",
+          a: ["6.280 cm³", "3.140 cm³", "1.570 cm³", "12.560 cm³"],
+          c: 0,
+          p: "V = 3,14 x 10 x 10 x 20 = 6.280 cm³.",
+        },
+        {
+          q: "Modus dari data: 12, 15, 12, 14, 13, 15, 12, 16, 15, 15 adalah...",
+          a: ["15", "12", "13", "14"],
+          c: 0,
+          p: "15 muncul 4 kali, sedangkan 12 muncul 3 kali. Modusnya 15.",
+        },
+        {
+          q: "Hasil dari (15 + 5)² - 10³ : 4 adalah...",
+          a: ["150", "200", "250", "100"],
+          c: 0,
+          p: "20² - 1000 : 4 = 400 - 250 = 150.",
+        },
+        {
+          q: "Sebuah trapesium memiliki sisi sejajar 12 cm and 18 cm, serta tinggi 10 cm. Berapa luasnya?",
+          a: ["150 cm²", "300 cm²", "120 cm²", "180 cm²"],
+          c: 0,
+          p: "L = 1/2 x (12+18) x 10 = 1/2 x 30 x 10 = 150 cm².",
+        },
+        {
+          q: "Urutkan pecahan dari yang terkecil: 0,4 ; 1/2 ; 25% ; 0,75",
+          a: [
+            "25% ; 0,4 ; 1/2 ; 0,75",
+            "25% ; 1/2 ; 0,4 ; 0,75",
+            "0,4 ; 25% ; 1/2 ; 0,75",
+            "1/2 ; 0,4 ; 25% ; 0,75",
+          ],
+          c: 0,
+          p: "25%(0,25) < 0,4 < 1/2(0,5) < 0,75.",
+        },
+        {
+          q: "Besar sudut terkecil yang dibentuk jarum jam pada pukul 04.00 adalah...",
+          a: ["120°", "90°", "150°", "60°"],
+          c: 0,
+          p: "4 jam x 30° = 120°.",
+        },
+        {
+          q: "Sebuah gudang penyimpanan beras memiliki persediaan 1,5 ton. Hari ini terjual 3,5 kuintal dan menerima kiriman baru sebanyak 500 kg. Berapa kg persediaan beras sekarang?",
+          a: ["1.650 kg", "1.550 kg", "1.450 kg", "1.750 kg"],
+          c: 0,
+          p: "1.500 kg - 350 kg + 500 kg = 1.150 + 500 = 1.650 kg.",
+        },
+        {
+          q: "Hasil dari √2.025 + √1.225 adalah...",
+          a: ["80", "70", "75", "85"],
+          c: 0,
+          p: "45 + 35 = 80.",
+        },
+        {
+          q: "Banyak titik sudut pada prisma segienam adalah...",
+          a: ["12", "6", "8", "18"],
+          c: 0,
+          p: "Prisma segienam punya 2 x 6 = 12 titik sudut.",
+        },
+        {
+          q: "Faktor prima dari 210 adalah...",
+          a: ["2, 3, 5, 7", "2, 3, 7", "3, 5, 7", "2, 5, 7"],
+          c: 0,
+          p: "210 = 2 x 3 x 5 x 7.",
+        },
+        {
+          q: "Sebuah limas segiempat memiliki alas persegi dengan sisi 10 cm and tinggi limas 12 cm. Berapa volumenya?",
+          a: ["400 cm³", "1.200 cm³", "600 cm³", "200 cm³"],
+          c: 0,
+          p: "V = 1/3 x L.alas x t = 1/3 x 100 x 12 = 400 cm³.",
+        },
+        {
+          q: "Median dari data: 5, 8, 7, 9, 6, 10, 8 adalah...",
+          a: ["8", "7", "7,5", "9"],
+          c: 0,
+          p: "Urutkan: 5, 6, 7, 8, 8, 9, 10. Nilai tengahnya adalah 8.",
+        },
+        {
+          q: "Sebuah jaring-jaring terdiri dari 2 lingkaran dan 1 persegi panjang. Bangun apakah itu?",
+          a: ["Tabung", "Kerucut", "Bola", "Prisma"],
+          c: 0,
+          p: "Tabung memiliki alas dan tutup lingkaran serta selimut persegi panjang.",
+        },
+        {
+          q: "Data nilai ujian Matematika 5 siswa adalah 80, 75, 90, 85, dan x. Jika nilai rata-rata mereka adalah 82, berapakah nilai x (siswa kelima)?",
+          a: ["80", "82", "78", "85"],
+          c: 0,
+          p: "Total nilai = 82 x 5 = 410. x = 410 - (80+75+90+85) = 410 - 330 = 80.",
+        },
+        {
+          q: "Hasil dari 2,5 gross + 4 lusin adalah...",
+          a: ["408 buah", "360 buah", "412 buah", "384 buah"],
+          c: 0,
+          p: "2,5 x 144 + 4 x 12 = 360 + 48 = 408 buah.",
+        },
+        {
+          q: "Perbandingan uang Ali dan Budi adalah 3 : 5. Jika jumlah uang mereka Rp400.000, berapa uang Budi?",
+          a: ["Rp250.000", "Rp150.000", "Rp200.000", "Rp300.000"],
+          c: 0,
+          p: "Uang Budi = 5/8 x 400.000 = 250.000.",
+        },
+      ];
+
+      function showScreen(screenId) {
+        document
+          .querySelectorAll(".screen")
+          .forEach((s) => s.classList.add("hidden"));
+        const target = document.getElementById(screenId);
+        if (target) target.classList.remove("hidden");
+
+        if (screenId === "screen-quiz") {
+          currentQuestion = 0;
+          score = 0;
+          userAnswers = [];
+          loadQuestion();
+        }
+        if (screenId === "screen-discussion") {
+          loadDiscussion();
+        }
+      }
+
+      function loadQuestion() {
+        const q = quizData[currentQuestion];
+        document.getElementById("question-text").innerText = q.q;
+        document.getElementById("quiz-progress").innerText =
+          `Soal ${currentQuestion + 1}/${quizData.length}`;
+        document.getElementById("progress-bar").style.width =
+          `${((currentQuestion + 1) / quizData.length) * 100}%`;
+
+        const container = document.getElementById("options-container");
+        container.innerHTML = "";
+
+        q.a.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.className =
+            "option-btn w-full text-left p-4 rounded-2xl border-2 border-blue-100 hover:border-blue-500 hover:bg-blue-50 transition-all flex items-center group";
+          btn.innerHTML = `
+                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mr-4 font-bold group-hover:bg-blue-600 group-hover:text-white transition-colors">${String.fromCharCode(65 + idx)}</span>
+                    <span class="text-blue-900 font-semibold text-sm md:text-base">${opt}</span>
+                `;
+          btn.onclick = () => handleAnswer(idx);
+          container.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(idx) {
+        userAnswers.push(idx);
+        if (idx === quizData[currentQuestion].c) {
+          score += 100 / quizData.length;
+        }
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+          loadQuestion();
+        } else {
+          score = Math.round(score);
+          document.getElementById("final-score-display").innerText = score;
+          showScreen("screen-result");
+        }
+      }
+
+      function loadDiscussion() {
+        const container = document.getElementById("discussion-content");
+        container.innerHTML = "";
+        quizData.forEach((item, index) => {
+          const userChoiceIdx = userAnswers[index];
+          const correctIdx = item.c;
+          const isCorrect = userChoiceIdx === correctIdx;
+
+          // Konversi index ke label A, B, C, D
+          const userLabel = String.fromCharCode(65 + userChoiceIdx);
+          const correctLabel = String.fromCharCode(65 + correctIdx);
+
+          const card = document.createElement("div");
+          const borderColor = isCorrect ? "border-green-500" : "border-red-500";
+          const statusBadge = isCorrect
+            ? '<span class="bg-green-100 text-green-700 text-[10px] px-2 py-1 rounded-full font-bold">BENAR ✅</span>'
+            : '<span class="bg-red-100 text-red-700 text-[10px] px-2 py-1 rounded-full font-bold">SALAH ❌</span>';
+
+          card.className = `bg-white p-4 rounded-2xl border-l-8 ${borderColor} shadow-sm space-y-2`;
+          card.innerHTML = `
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="bg-blue-600 text-white text-[10px] px-2 py-1 rounded-full font-bold uppercase">Soal No. ${index + 1}</span>
+                        ${statusBadge}
+                    </div>
+                    <p class="text-sm font-bold text-blue-900 leading-snug">${item.q}</p>
+                    
+                    <div class="space-y-1">
+                        <div class="bg-blue-50 p-2 rounded-lg border border-blue-100">
+                            <p class="text-[11px] text-blue-500 font-bold uppercase">Jawaban Anda:</p>
+                            <p class="text-xs font-semibold ${isCorrect ? "text-green-700" : "text-red-700"}">
+                                ${userLabel}. ${item.a[userChoiceIdx]}
+                            </p>
+                        </div>
+                        ${
+                          !isCorrect
+                            ? `
+                        <div class="bg-green-50 p-2 rounded-lg border border-green-200">
+                            <p class="text-[11px] text-green-500 font-bold uppercase">Kunci Jawaban:</p>
+                            <p class="text-xs font-bold text-green-700">
+                                ${correctLabel}. ${item.a[correctIdx]}
+                            </p>
+                        </div>
+                        `
+                            : ""
+                        }
+                    </div>
+
+                    <div class="pt-2 border-t border-gray-100">
+                        <p class="text-[11px] text-gray-400 font-bold uppercase">Pembahasan:</p>
+                        <p class="text-[12px] text-gray-700 leading-relaxed italic">${item.p}</p>
+                    </div>
+                `;
+          container.appendChild(card);
+        });
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

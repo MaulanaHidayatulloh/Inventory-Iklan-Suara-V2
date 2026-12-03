@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Film Makoto Shinkai</title>
+    <style>
+      :root {
+        --aurora-blue: #4facfe;
+        --aurora-purple: #9246e6;
+        --dark-bg: #0f0c29;
+        --text-white: #ffffff;
+      }
+
+      * {
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+        color: var(--text-white);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      #quiz-container {
+        width: 100%;
+        max-width: 500px;
+        padding: 20px;
+        text-align: center;
+      }
+
+      .card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 30px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+      }
+
+      .hero-img {
+        width: 100%;
+        border-radius: 15px;
+        margin-bottom: 20px;
+        object-fit: cover;
+        border: 2px solid var(--aurora-blue);
+      }
+
+      h1 {
+        font-size: 1.8rem;
+        margin-bottom: 15px;
+        background: linear-gradient(
+          to right,
+          var(--aurora-blue),
+          var(--aurora-purple)
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      p {
+        line-height: 1.6;
+        font-size: 1rem;
+        color: #e0e0e0;
+      }
+
+      .btn-start {
+        background: linear-gradient(
+          to right,
+          var(--aurora-blue),
+          var(--aurora-purple)
+        );
+        color: white;
+        border: none;
+        padding: 15px 40px;
+        border-radius: 30px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: transform 0.2s;
+        margin-top: 20px;
+      }
+
+      .btn-start:active {
+        transform: scale(0.95);
+      }
+
+      .question-box {
+        display: none;
+      }
+
+      .question-text {
+        font-size: 1.2rem;
+        margin-bottom: 25px;
+        font-weight: 600;
+      }
+
+      .options-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .option-btn {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: white;
+        padding: 15px;
+        border-radius: 12px;
+        text-align: left;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .option-btn:active {
+        background: var(--aurora-blue);
+        border-color: var(--aurora-blue);
+      }
+
+      .progress-bar {
+        height: 6px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 3px;
+        margin-bottom: 20px;
+        overflow: hidden;
+      }
+
+      #progress-fill {
+        height: 100%;
+        background: linear-gradient(
+          to right,
+          var(--aurora-blue),
+          var(--aurora-purple)
+        );
+        width: 0%;
+        transition: width 0.3s;
+      }
+
+      .result-box {
+        display: none;
+        text-align: left;
+      }
+
+      .result-title {
+        text-align: center;
+        font-size: 1.5rem;
+        margin-top: 10px;
+        color: var(--aurora-blue);
+      }
+
+      .result-desc p {
+        margin-bottom: 15px;
+      }
+
+      .btn-reset {
+        display: block;
+        width: 100%;
+        background: transparent;
+        color: white;
+        border: 1px solid var(--aurora-purple);
+        padding: 12px;
+        border-radius: 10px;
+        margin-top: 20px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="quiz-container">
+      <!-- Layar Pembuka -->
+      <div id="start-screen" class="card">
+        <img
+          src="https://media.suara.com/pictures/653x366/2026/01/21/93031-your-name.jpg"
+          alt="Makoto Shinkai Art"
+          class="hero-img"
+        />
+        <h1>Film Makoto Shinkai Mana yang Menggambarkan Kisah Cintamu?</h1>
+        <p>
+          Apakah cintamu seindah komet jatuh atau seperih nunggu kereta yang tak
+          kunjung tiba? Yuk cari tahu lewat kuis kilat ini!
+        </p>
+        <button class="btn-start" onclick="startQuiz()">Mulai Kuis</button>
+      </div>
+
+      <!-- Kotak Pertanyaan -->
+      <div id="question-box" class="card question-box">
+        <div class="progress-bar"><div id="progress-fill"></div></div>
+        <div id="question-content">
+          <div class="question-text" id="question-text">
+            Pertanyaan di sini...
+          </div>
+          <div class="options-list" id="options-list">
+            <!-- Opsi akan muncul di sini via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Hasil Kuis -->
+      <div id="result-box" class="card result-box">
+        <img id="result-img" src="" alt="Result Image" class="hero-img" />
+        <div class="result-title" id="result-name">Judul Film</div>
+        <hr
+          style="
+            border: 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin: 15px 0;
+          "
+        />
+        <div class="result-desc" id="result-desc">Deskripsi hasil...</div>
+        <button class="btn-reset" onclick="location.reload()">Coba Lagi</button>
+      </div>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          q: "Lagi bengong di transportasi umum, tiba-tiba ada orang cakep duduk di depanmu. Pikiran pertama kamu?",
+          options: [
+            {
+              text: "Jangan-jangan ini jodohku yang tertukar? Kok mukanya familiar ya?",
+              score: { name: 2, suzume: 1 },
+            },
+            {
+              text: "Cuma lewat doang. Paling nanti juga pisah di halte depan, kayak yang sudah-sudah.",
+              score: { cm: 3 },
+            },
+            {
+              text: "Duh, auranya beda banget. Kayaknya dia punya masalah hidup yang cuma aku yang bisa bantu.",
+              score: { suzume: 2, weather: 1 },
+            },
+            {
+              text: "Gak berani liat mukanya, liatin sepatunya aja sambil ngebatin sesuatu yang puitis.",
+              score: { garden: 3 },
+            },
+          ],
+        },
+        {
+          q: "Apa sih 'Red Flag' paling besar dari gebetan yang malah bikin kamu makin penasaran?",
+          options: [
+            {
+              text: "Dia misterius banget dan susah ditemui kalau cuaca lagi cerah.",
+              score: { garden: 3 },
+            },
+            {
+              text: "Dia hobi ngilang (ghosting) tapi muncul lagi di mimpi.",
+              score: { name: 2, cm: 1 },
+            },
+            {
+              text: "Dia kalau ada masalah bukannya cerita, malah mau ngancurin tatanan dunia.",
+              score: { weather: 3 },
+            },
+            {
+              text: "Dia belum selesai sama masa lalunya, tapi malah ngajak aku petualangan bareng.",
+              score: { suzume: 3 },
+            },
+          ],
+        },
+        {
+          q: "Kalau tiba-tiba dia bilang: 'Aku harus pergi jauh dan mungkin gak akan kasih kabar,' respon kamu?",
+          options: [
+            {
+              text: "Yaudah, aku tungguin sampai kapanpun. Chat-mu gak akan aku hapus meski cuma dibaca doang.",
+              score: { cm: 3, name: 1 },
+            },
+            {
+              text: "Gak bisa! Aku bakal lari ngejar kamu, kalau perlu aku lawan hukum alam biar kamu tetap di sini.",
+              score: { weather: 3 },
+            },
+            {
+              text: "Aku bakal cari kamu sampai ke ujung dunia, meski aku lupa nama kamu siapa.",
+              score: { name: 3 },
+            },
+            {
+              text: "Aku bakal ikut kamu. Aku mau bantu kamu nutup pintu masa lalu kamu yang berantakan itu.",
+              score: { suzume: 3 },
+            },
+          ],
+        },
+        {
+          q: "Deskripsi kencan impian kamu yang paling 'kamu banget'?",
+          options: [
+            {
+              text: "Neduh bareng di gazebo taman pas hujan, sambil curhat deep talk yang agak terlarang.",
+              score: { garden: 3 },
+            },
+            {
+              text: "Jalan kaki di pinggir rel kereta api sambil mengenang masa kecil yang indah tapi perih.",
+              score: { cm: 3 },
+            },
+            {
+              text: "Road trip bareng keliling kota, makan di warung pinggiran sambil ngerjain misi rahasia.",
+              score: { suzume: 3 },
+            },
+            {
+              text: "Makan malam romantis tapi tiba-tiba ada komet lewat atau kejadian luar biasa lainnya.",
+              score: { name: 3 },
+            },
+          ],
+        },
+        {
+          q: "Seberapa nekat kamu kalau sudah urusan cinta?",
+          options: [
+            {
+              text: "Nekat ngelawan takdir dan waktu demi bisa ketemu fisik sama dia.",
+              score: { name: 2, weather: 1 },
+            },
+            {
+              text: "Nekat jadi 'pelampiasan' atau tempat dia ngumpet dari kerasnya dunia.",
+              score: { garden: 3 },
+            },
+            {
+              text: "Nekat tetap mencintai bayangannya meskipun dia sudah bahagia sama orang lain.",
+              score: { cm: 3 },
+            },
+            {
+              text: "Nekat ninggalin rumah dan pekerjaan demi nemenin dia yang lagi 'rusak'.",
+              score: { suzume: 2, weather: 1 },
+            },
+          ],
+        },
+        {
+          q: "Apa yang biasanya bikin kamu sama dia berantem?",
+          options: [
+            {
+              text: "Masalah jarak dan sinyal yang bikin komunikasi kita makin hambar.",
+              score: { cm: 3, name: 1 },
+            },
+            {
+              text: "Perbedaan status atau lingkungan yang bikin kita merasa gak pantas bareng.",
+              score: { garden: 3 },
+            },
+            {
+              text: "Ego aku yang mau dia selalu ada, gak peduli dunia lagi kacau atau enggak.",
+              score: { weather: 3 },
+            },
+            {
+              text: "Karena aku merasa dia lebih sayang sama 'tugas' atau 'masa lalunya' dibanding aku.",
+              score: { suzume: 3 },
+            },
+          ],
+        },
+        {
+          q: "Kamu nemu barang peninggalan dia di kamar. Apa reaksimu?",
+          options: [
+            {
+              text: "Langsung nangis bombay, terus lari ke luar ruangan sambil nyari udara segar.",
+              score: { cm: 2, name: 1 },
+            },
+            {
+              text: "Aku simpan baik-baik, karena barang itu satu-satunya saksi bisu pertemuan rahasia kita.",
+              score: { garden: 3 },
+            },
+            {
+              text: "Aku pegang barang itu, terus tiba-tiba merasa ada koneksi batin ke dia secara instan.",
+              score: { name: 3 },
+            },
+            {
+              text: "Barang itu aku jadiin jimat buat modal nekat jemput dia kembali.",
+              score: { weather: 2, suzume: 1 },
+            },
+          ],
+        },
+      ];
+
+      const results = {
+        cm: {
+          title: "5 Centimeters per Second",
+          img: "https://media.suara.com/pictures/653x366/2026/01/21/28503-5-centimeters-per-second.jpg",
+          desc: "<p>Kisah cintamu itu estetik, tapi isinya air mata semua. Kamu adalah tipe orang yang kalau sudah sayang satu orang, susahnya minta ampun buat move on.</p><p>Bahkan saat kamu sudah punya pasangan baru atau hidup mapan, memori tentang 'dia yang dulu' masih sering lewat pas kamu lagi bengong di kereta. Kamu terjebak di antara rindu dan kenyataan bahwa jarak bukan cuma soal kilometer, tapi soal hati yang sudah beda frekuensi. Semangat ya, Kak, hidup bukan cuma buat nunggu kereta yang sudah lewat!</p>",
+        },
+        garden: {
+          title: "The Garden of Words",
+          img: "https://media.suara.com/pictures/653x366/2026/01/21/53134-the-garden-of-words.jpg",
+          desc: "<p>Hubungan kamu itu puitis tapi 'berbahaya'. Kamu cenderung tertarik pada orang yang secara logika sulit buat dimiliki—entah beda usia, beda status, atau memang situasinya lagi gak memungkinkan.</p><p>Bagimu, cinta adalah tempat pelarian dari dunia yang jahat. Kamu merasa paling nyaman saat berduaan sama dia di tempat rahasia yang orang lain gak tahu. Pesan buat kamu: Cinta memang indah, tapi jangan lupa kalau hidup juga butuh berjalan di bawah sinar matahari, bukan cuma neduh pas hujan doang.</p>",
+        },
+        name: {
+          title: "Your Name.",
+          img: "https://media.suara.com/pictures/653x366/2026/01/21/36071-your-name.jpg",
+          desc: "<p>Cintamu itu ajaib! Kamu adalah orang yang percaya kalau jodoh gak akan ketukar, meski dipisahkan jarak, waktu, atau bahkan lupa nama masing-masing.</p><p>Kamu sering merasa ada yang hilang tapi gak tahu apa, sampai akhirnya ketemu 'orangnya'. Hubunganmu penuh dengan kebetulan yang ajaib. Kalau sekarang lagi jauh, tenang aja, kuis ini bilang kalian bakal ketemu di tangga stasiun atau persimpangan jalan suatu hari nanti. Jangan lupa tanya, 'Kimi no nawa?' ya!</p>",
+        },
+        weather: {
+          title: "Weathering with You",
+          img: "https://media.suara.com/pictures/653x366/2026/01/21/97938-weathering-with-you.jpg",
+          desc: "<p>Gila, kalau urusan cinta, kamu adalah definisi 'Bucin Level Bencana'. Kamu tipe yang bakal bilang, 'Bodo amat dunia hancur, yang penting aku sama kamu.'</p><p>Kamu gak suka aturan dan bakal mendobrak apa pun kalau ada yang berani misahin kamu sama si dia. Kamu rela mengorbankan kenyamanan orang banyak demi kebahagiaan pasanganmu sendiri. Romantis sih, tapi ya jangan sampai bikin kota tenggelam juga ya, Kak!</p>",
+        },
+        suzume: {
+          title: "Suzume no Tojimari",
+          img: "https://media.suara.com/pictures/653x366/2026/01/21/48249-suzume-no-tojimari.jpg",
+          desc: "<p>Kisah cintamu itu tumbuh karena terbiasa dan berjuang bareng. Kamu bukan tipe yang jatuh cinta pada pandangan pertama, tapi tipe yang setia mendampingi dia dari titik terendahnya.</p><p>Bahkan kalau dia lagi 'rusak' atau 'gak berbentuk' (ibaratnya jadi kursi kayu), kamu tetap ada di sampingnya buat ngebantu dia menutup pintu-pintu trauma masa lalunya. Hubunganmu itu sehat banget karena isinya adalah proses penyembuhan dan petualangan bersama menuju masa depan yang lebih cerah.</p>",
+        },
+      };
+
+      let currentQuestion = 0;
+      let scores = { cm: 0, garden: 0, name: 0, weather: 0, suzume: 0 };
+
+      function startQuiz() {
+        document.getElementById("start-screen").style.display = "none";
+        document.getElementById("question-box").style.display = "block";
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const qData = questions[currentQuestion];
+        document.getElementById("question-text").innerText = qData.q;
+        const optionsList = document.getElementById("options-list");
+        optionsList.innerHTML = "";
+
+        // Progress bar
+        const progress = (currentQuestion / questions.length) * 100;
+        document.getElementById("progress-fill").style.width = progress + "%";
+
+        qData.options.forEach((opt, index) => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn";
+          btn.innerText = opt.text;
+          btn.onclick = () => selectOption(opt.score);
+          optionsList.appendChild(btn);
+        });
+      }
+
+      function selectOption(scoreData) {
+        // Tambahkan poin ke variabel skor
+        for (const key in scoreData) {
+          scores[key] += scoreData[key];
+        }
+
+        currentQuestion++;
+        if (currentQuestion < questions.length) {
+          showQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("question-box").style.display = "none";
+        document.getElementById("result-box").style.display = "block";
+
+        // Cari skor tertinggi
+        let maxScore = -1;
+        let finalResult = "name";
+
+        for (const key in scores) {
+          if (scores[key] > maxScore) {
+            maxScore = scores[key];
+            finalResult = key;
+          }
+        }
+
+        const res = results[finalResult];
+        document.getElementById("result-img").src = res.img;
+        document.getElementById("result-name").innerText = res.title;
+        document.getElementById("result-desc").innerHTML = res.desc;
+      }
+    </script>
+
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

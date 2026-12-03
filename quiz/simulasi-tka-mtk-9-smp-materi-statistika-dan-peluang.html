@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Simulasi TKA Matematika</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap");
+
+      :root {
+        --primary: #fbbf24;
+        --bg: #000000;
+      }
+
+      body {
+        font-family: "Plus+Jakarta+Sans", sans-serif;
+        background-color: var(--bg);
+        color: var(--primary);
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        height: 100%;
+        width: 100%;
+        position: fixed; /* Prevent pull-to-refresh on mobile */
+      }
+
+      .math-pattern {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0.08;
+        pointer-events: none;
+        background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Ctext x='10' y='30' fill='%23fbbf24' font-family='serif' font-size='18'%3E∑%3C/text%3E%3Ctext x='50' y='80' fill='%23fbbf24' font-family='serif' font-size='18'%3Eπ%3C/text%3E%3Ctext x='80' y='40' fill='%23fbbf24' font-family='serif' font-size='18'%3E√%3C/text%3E%3C/svg%3E");
+      }
+
+      .glass-container {
+        background: rgba(10, 10, 10, 0.98);
+        border: 1px solid rgba(251, 191, 36, 0.4);
+        box-shadow: 0 10px 50px rgba(0, 0, 0, 0.5);
+        border-radius: 24px;
+        z-index: 10;
+        width: 95%;
+        max-width: 500px;
+        height: 85vh;
+        max-height: 700px;
+      }
+
+      .custom-scrollbar::-webkit-scrollbar {
+        width: 3px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: var(--primary);
+        border-radius: 10px;
+      }
+
+      .btn-primary {
+        background-color: var(--primary);
+        color: #000;
+        font-weight: 800;
+        transition: all 0.2s active;
+      }
+
+      .btn-primary:active {
+        transform: scale(0.98);
+        opacity: 0.9;
+      }
+
+      .option-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(251, 191, 36, 0.1);
+        border-radius: 16px;
+        padding: 14px;
+        transition: all 0.2s;
+      }
+
+      .option-selected {
+        border-color: var(--primary);
+        background: rgba(251, 191, 36, 0.1);
+      }
+
+      #quiz-main-container {
+        height: 100dvh; /* Dynamic viewport height for mobile browsers */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+      }
+
+      .user-highlight {
+        background: rgba(251, 191, 36, 0.15) !important;
+        border: 1px solid var(--primary) !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="math-pattern"></div>
+
+    <div id="quiz-main-container">
+      <div class="glass-container flex flex-col overflow-hidden shadow-2xl">
+        <!-- Start Screen -->
+        <div
+          id="screen-start"
+          class="flex-1 flex flex-col items-center justify-center p-6 text-center"
+        >
+          <h1 class="text-3xl font-black mb-3 tracking-tight leading-tight">
+            SIMULASI TKA<br />MATEMATIKA
+          </h1>
+          <div class="w-12 h-1 bg-yellow-400 mb-4 rounded-full"></div>
+          <p class="text-white/80 font-medium text-sm mb-1">
+            Materi: Statistika dan Peluang
+          </p>
+          <p
+            class="text-yellow-400/60 font-bold text-xs tracking-widest uppercase mb-10"
+          >
+            Kelas 9 SMP
+          </p>
+
+          <button
+            onclick="startQuiz()"
+            class="btn-primary w-full py-5 rounded-2xl text-lg shadow-xl uppercase"
+          >
+            Mulai Sekarang
+          </button>
+          <div
+            class="mt-8 flex gap-4 text-[10px] text-white/30 uppercase tracking-tighter"
+          >
+            <span>20 Soal</span>
+            <span>•</span>
+            <span>Standar Nasional</span>
+          </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div
+          id="screen-quiz"
+          class="hidden flex-1 flex flex-col p-5 overflow-hidden"
+        >
+          <div class="flex justify-between items-center mb-5">
+            <span id="quiz-progress" class="text-sm font-black text-yellow-400"
+              >01/20</span
+            >
+            <div
+              class="h-1 flex-1 mx-4 bg-yellow-900/20 rounded-full overflow-hidden"
+            >
+              <div
+                id="progress-bar"
+                class="h-full bg-yellow-400 transition-all duration-500"
+              ></div>
+            </div>
+          </div>
+
+          <div class="flex-1 overflow-y-auto custom-scrollbar pr-1 mb-4">
+            <div class="mb-6">
+              <h2
+                id="question-text"
+                class="text-[17px] font-semibold leading-relaxed text-white"
+              >
+                Loading...
+              </h2>
+            </div>
+            <div id="options-container" class="space-y-3">
+              <!-- Options injected here -->
+            </div>
+          </div>
+
+          <button
+            id="next-btn"
+            onclick="handleNext()"
+            disabled
+            class="btn-primary w-full py-4 rounded-xl opacity-50 text-sm"
+          >
+            KONFIRMASI JAWABAN
+          </button>
+        </div>
+
+        <!-- Name Input Screen -->
+        <div
+          id="screen-name"
+          class="hidden flex-1 flex flex-col items-center justify-center p-8 text-center"
+        >
+          <p class="text-yellow-400 text-xs font-black tracking-[0.3em] mb-2">
+            SCORE BOARD
+          </p>
+          <div
+            class="text-7xl font-black text-white mb-6"
+            id="final-score-display"
+          >
+            0
+          </div>
+
+          <input
+            type="text"
+            id="username-input"
+            maxlength="12"
+            placeholder="NAMA KAMU"
+            class="w-full bg-black border-2 border-yellow-400/50 rounded-xl py-4 px-4 text-yellow-400 placeholder-yellow-900 outline-none focus:border-yellow-400 mb-4 text-center text-xl font-black uppercase"
+          />
+          <button
+            onclick="saveAndShowLeaderboard()"
+            class="btn-primary w-full py-4 rounded-xl text-md"
+          >
+            SIMPAN SKOR
+          </button>
+        </div>
+
+        <!-- Leaderboard Screen -->
+        <div
+          id="screen-leaderboard"
+          class="hidden flex-1 flex flex-col p-5 overflow-hidden"
+        >
+          <h2 class="text-xl font-black mb-4 uppercase flex items-center gap-2">
+            <span class="text-yellow-400">#</span> PERINGKAT TERATAS
+          </h2>
+          <div
+            id="leaderboard-list"
+            class="flex-1 overflow-y-auto custom-scrollbar space-y-2 pr-1"
+          >
+            <!-- Scores -->
+          </div>
+          <div class="grid grid-cols-5 gap-2 mt-4">
+            <button
+              onclick="showReview()"
+              class="col-span-4 bg-white text-black font-black py-4 rounded-xl text-sm"
+            >
+              PEMBAHASAN
+            </button>
+            <button
+              onclick="location.reload()"
+              class="col-span-1 border border-yellow-400 flex items-center justify-center rounded-xl"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2.5"
+                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Review Screen -->
+        <div
+          id="screen-review"
+          class="hidden flex-1 flex flex-col p-5 overflow-hidden"
+        >
+          <h2 class="text-xl font-black mb-4">KUNCI JAWABAN</h2>
+          <div
+            id="review-list"
+            class="flex-1 overflow-y-auto custom-scrollbar space-y-4 pr-1"
+          >
+            <!-- Review cards -->
+          </div>
+          <button
+            onclick="
+              document.getElementById('screen-review').classList.add('hidden');
+              document
+                .getElementById('screen-leaderboard')
+                .classList.remove('hidden');
+            "
+            class="mt-4 border border-yellow-400 w-full py-3 rounded-xl font-bold text-xs"
+          >
+            KEMBALI KE PERINGKAT
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const gameId = "Simulasi_TKA_Matematika_20260219_100000";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyBEgka3bdU5YtzRkAna2KCO0EfoFeXkGPA",
+        authDomain: "guide-17e15.firebaseapp.com",
+        databaseURL: "https://guide-17e15.firebaseio.com",
+        projectId: "guide-17e15",
+        storageBucket: "guide-17e15.firebasestorage.app",
+        messagingSenderId: "291571684086",
+        appId: "1:291571684086:web:a7a80e74e2c90a3c6212d7",
+      };
+
+      firebase.initializeApp(firebaseConfig);
+      const database = firebase.database();
+
+      const quizData = [
+        {
+          q: "Berapakah mean (rata-rata) dari himpunan data 12, 15, 18, 21, 24?",
+          a: ["16", "18", "20", "22"],
+          c: 1,
+          p: "Mean = (12+15+18+21+24)/5 = 90/5 = 18.",
+        },
+        {
+          q: "Tentukan median dari data: 8, 3, 11, 15, 7.",
+          a: ["7", "8", "11", "3"],
+          c: 1,
+          p: "Urutkan: 3, 7, 8, 11, 15. Nilai tengah adalah 8.",
+        },
+        {
+          q: "Modus dari distribusi frekuensi {2, 5, 2, 7, 8, 2, 10} adalah...",
+          a: ["2", "5", "7", "10"],
+          c: 0,
+          p: "Angka 2 muncul paling sering (3 kali).",
+        },
+        {
+          q: "Jika jangkauan data adalah 25 dan nilai terkecil 10, nilai terbesarnya adalah...",
+          a: ["15", "30", "35", "40"],
+          c: 2,
+          p: "Jangkauan = Max - Min. 25 = Max - 10. Max = 35.",
+        },
+        {
+          q: "Berapakah peluang munculnya angka genap pada sebuah dadu?",
+          a: ["1/6", "1/3", "1/2", "2/3"],
+          c: 2,
+          p: "Genap: {2, 4, 6} (3 buah). Peluang = 3/6 = 1/2.",
+        },
+        {
+          q: "Dua koin dilempar. Peluang munculnya paling sedikit satu gambar adalah...",
+          a: ["1/4", "2/4", "3/4", "4/4"],
+          c: 2,
+          p: "Sampel: {AA, AG, GA, GG}. Minimal 1 gambar: {AG, GA, GG} (3 buah). Peluang = 3/4.",
+        },
+        {
+          q: "Kuartil Atas (Q3) dari data: 2, 4, 6, 8, 10 adalah...",
+          a: ["8", "9", "7", "10"],
+          c: 1,
+          p: "Urutan data 2, 4, 6, 8, 10. Q3 adalah nilai di antara 8 dan 10 = 9.",
+        },
+        {
+          q: "8. Dalam ujian Matematika, rata-rata nilai 29 siswa adalah 80. Jika nilai Budi digabungkan, rata-rata menjadi 80,5. Berapa nilai Budi?",
+          a: ["85", "90", "95", "100"],
+          c: 2,
+          p: "Total awal 29x80=2320. Total akhir 30x80.5=2415. Selisih = 95.",
+        },
+        {
+          q: "9. Sebuah kotak berisi 10 bola bernomor 1-10. Seorang anak mengambil satu bola acak. Berapakah peluang terambilnya bola prima?",
+          a: ["2/5", "3/10", "1/2", "3/5"],
+          c: 0,
+          p: "Prima: {2, 3, 5, 7} (4 bola). Peluang = 4/10 = 2/5.",
+        },
+        {
+          q: "10. Pak RT mendata usia 5 kepala keluarga: 40, 42, 45, 48, 50. Jika datang keluarga baru usia 60 tahun, kenaikan rata-ratanya adalah...",
+          a: ["2.5", "3.5", "4.5", "5"],
+          c: 0,
+          p: "Mean 1: 45. Mean 2: 285/6 = 47.5. Naik 2.5.",
+        },
+        {
+          q: "11. Dalam kantong terdapat 12 kelereng merah dan 18 kelereng hijau. Peluang terambil kelereng merah adalah...",
+          a: ["2/3", "3/5", "2/5", "1/2"],
+          c: 2,
+          p: "Merah / Total = 12/30 = 2/5.",
+        },
+        {
+          q: "12. Survei 40 siswa: 15 suka basket, 20 suka bola, sisanya voli. Peluang terpilih siswa suka voli adalah...",
+          a: ["1/8", "1/4", "1/5", "1/10"],
+          c: 0,
+          p: "Voli = 40 - 35 = 5. Peluang = 5/40 = 1/8.",
+        },
+        {
+          q: "13. Rata-rata harga 4 buku adalah Rp 20.000. Jika ditambah buku ke-5 seharga Rp 30.000, rata-rata barunya adalah...",
+          a: ["Rp 22.000", "Rp 24.000", "Rp 25.000", "Rp 26.000"],
+          c: 0,
+          p: "Total 110.000 / 5 = 22.000.",
+        },
+        {
+          q: "Ruang sampel dari pelemparan 3 koin adalah...",
+          a: ["4", "6", "8", "12"],
+          c: 2,
+          p: "2 x 2 x 2 = 8.",
+        },
+        {
+          q: "Batas nilai peluang P(A) adalah...",
+          a: ["0 < P(A) < 1", "0 ≤ P(A) ≤ 1", "P(A) > 0", "P(A) < 1"],
+          c: 1,
+          p: "Nilai peluang mutlak antara 0 sampai 1.",
+        },
+        {
+          q: "Simpangan kuartil (Qd) dirumuskan sebagai...",
+          a: ["Q3 - Q1", "1/2(Q3 - Q1)", "Q3 + Q1", "1/2(Q3 + Q1)"],
+          c: 1,
+          p: "Setengah dari jangkauan interkuartil.",
+        },
+        {
+          q: "Jika P(A) = 0,27, maka peluang kejadian bukan A adalah...",
+          a: ["0.27", "0.63", "0.73", "0.83"],
+          c: 2,
+          p: "1 - 0.27 = 0.73.",
+        },
+        {
+          q: "Banyaknya anggota ruang sampel dari dua dadu adalah...",
+          a: ["12", "36", "24", "6"],
+          c: 1,
+          p: "6 x 6 = 36.",
+        },
+        {
+          q: "Nilai kuartil tengah (Q2) identik dengan...",
+          a: ["Mean", "Modus", "Median", "Range"],
+          c: 2,
+          p: "Q2 membagi data 50%, sama dengan Median.",
+        },
+        {
+          q: "Dalam 100 lemparan koin, angka muncul 45 kali. Frekuensi relatif muncul gambar adalah...",
+          a: ["0.45", "0.55", "45", "55"],
+          c: 1,
+          p: "Gambar = 55/100 = 0.55.",
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+      let selectedOption = null;
+      let userAnswers = [];
+
+      function startQuiz() {
+        document.getElementById("screen-start").classList.add("hidden");
+        document.getElementById("screen-quiz").classList.remove("hidden");
+        loadQuestion();
+      }
+
+      function loadQuestion() {
+        selectedOption = null;
+        const q = quizData[currentQuestion];
+        document.getElementById("quiz-progress").innerText =
+          `${String(currentQuestion + 1).padStart(2, "0")}/${quizData.length}`;
+        document.getElementById("progress-bar").style.width =
+          `${((currentQuestion + 1) / quizData.length) * 100}%`;
+        document.getElementById("question-text").innerText = q.q;
+
+        const container = document.getElementById("options-container");
+        container.innerHTML = "";
+        q.a.forEach((opt, i) => {
+          const div = document.createElement("div");
+          div.className = "option-card flex items-center gap-3 cursor-pointer";
+          div.innerHTML = `
+                <div class="w-7 h-7 rounded-full border border-yellow-400 flex items-center justify-center text-xs text-yellow-400 font-black">${String.fromCharCode(65 + i)}</div>
+                <span class="text-white text-sm font-medium">${opt}</span>
+            `;
+          div.onclick = () => {
+            selectedOption = i;
+            document
+              .querySelectorAll(".option-card")
+              .forEach((c) => c.classList.remove("option-selected"));
+            div.classList.add("option-selected");
+            document.getElementById("next-btn").disabled = false;
+            document.getElementById("next-btn").classList.remove("opacity-50");
+          };
+          container.appendChild(div);
+        });
+        document.getElementById("next-btn").disabled = true;
+        document.getElementById("next-btn").classList.add("opacity-50");
+      }
+
+      function handleNext() {
+        userAnswers.push(selectedOption);
+        if (selectedOption === quizData[currentQuestion].c) score += 5;
+        currentQuestion++;
+        if (currentQuestion < quizData.length) loadQuestion();
+        else showNameInput();
+      }
+
+      function showNameInput() {
+        document.getElementById("screen-quiz").classList.add("hidden");
+        document.getElementById("screen-name").classList.remove("hidden");
+        document.getElementById("final-score-display").innerText = score;
+      }
+
+      async function saveAndShowLeaderboard() {
+        const username = document.getElementById("username-input").value.trim();
+        if (!username) return;
+        const sanitizedUsername = username.toUpperCase();
+        const scoreData = {
+          id_game: gameId,
+          username: sanitizedUsername,
+          score: score,
+          timestamp: Date.now(),
+          date: new Date().toISOString().split("T")[0],
+        };
+        try {
+          await database.ref(`scores/${gameId}`).push().set(scoreData);
+          showLeaderboard(sanitizedUsername, score);
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      function showLeaderboard(currentUser = null, currentScore = null) {
+        document.getElementById("screen-name").classList.add("hidden");
+        document
+          .getElementById("screen-leaderboard")
+          .classList.remove("hidden");
+        const list = document.getElementById("leaderboard-list");
+        list.innerHTML =
+          '<div class="text-center py-10 opacity-30 text-xs italic uppercase tracking-widest">Sinkronisasi Data...</div>';
+
+        database.ref(`scores/${gameId}`).once("value", (snapshot) => {
+          const data = snapshot.val();
+          const scores = [];
+          for (let id in data) scores.push(data[id]);
+          scores.sort((a, b) => b.score - a.score);
+          list.innerHTML = "";
+          scores.slice(0, 15).forEach((entry, index) => {
+            const isUser =
+              currentUser === entry.username && currentScore === entry.score;
+            const div = document.createElement("div");
+            div.className = `flex items-center justify-between p-3 rounded-xl bg-white/5 ${isUser ? "user-highlight" : ""}`;
+            div.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="text-[10px] font-black w-4 text-center ${index < 3 ? "text-yellow-400" : "opacity-20"}">${index + 1}</span>
+                        <span class="text-xs font-bold text-white uppercase">${entry.username}</span>
+                    </div>
+                    <span class="text-yellow-400 font-black">${entry.score}</span>
+                `;
+            list.appendChild(div);
+          });
+        });
+      }
+
+      function showReview() {
+        document.getElementById("screen-leaderboard").classList.add("hidden");
+        document.getElementById("screen-review").classList.remove("hidden");
+        const container = document.getElementById("review-list");
+        container.innerHTML = "";
+        quizData.forEach((q, i) => {
+          const isCorrect = userAnswers[i] === q.c;
+          const div = document.createElement("div");
+          div.className = `p-4 rounded-xl border ${isCorrect ? "border-green-500/20 bg-green-500/5" : "border-red-500/20 bg-red-500/5"}`;
+          div.innerHTML = `
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-[10px] font-black uppercase ${isCorrect ? "text-green-500" : "text-red-500"}">Nomor ${i + 1}</span>
+                    <span class="text-[10px] italic opacity-50">${isCorrect ? "Benar" : "Salah"}</span>
+                </div>
+                <p class="text-sm text-white font-medium mb-3">${q.q}</p>
+                <div class="bg-black p-3 rounded-lg border border-white/5">
+                    <p class="text-[11px] text-yellow-400 font-bold mb-1">KUNCI: ${q.a[q.c]}</p>
+                    <p class="text-[10px] text-white/40 leading-relaxed">${q.p}</p>
+                </div>
+            `;
+          container.appendChild(div);
+        });
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

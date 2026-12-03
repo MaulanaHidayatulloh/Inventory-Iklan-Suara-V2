@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis TKA Bahasa Indonesia Kelas 6 SD - 15 Soal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Poppins", sans-serif;
+        background-image: url("https://media.suara.com/pictures/653x366/2026/01/26/57362-ilustrasi-siswa-sd.jpg");
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        background-repeat: no-repeat;
+      }
+      /* Overlay untuk menjaga keterbacaan kontras */
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(15, 23, 42, 0.4); /* Overlay gelap transparan */
+        z-index: -1;
+      }
+      .glass-morphism {
+        background: rgba(255, 255, 255, 0.98);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+      }
+      .option-card {
+        transition: all 0.2s ease;
+        cursor: pointer;
+        background: white;
+      }
+      .option-card:hover {
+        border-color: #3b82f6;
+        background-color: #f0f7ff;
+      }
+      .option-selected {
+        border-color: #3b82f6;
+        background-color: #eff6ff;
+        box-shadow: 0 0 0 1px #3b82f6;
+      }
+      .fade-in {
+        animation: fadeIn 0.4s ease-out;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(5px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .progress-bar {
+        transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      /* Custom scrollbar for review section */
+      #review-section::-webkit-scrollbar {
+        width: 6px;
+      }
+      #review-section::-webkit-scrollbar-thumb {
+        background-color: #cbd5e1;
+        border-radius: 10px;
+      }
+      .floating-emoji {
+        animation: float 3s ease-in-out infinite;
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex items-center justify-center p-4">
+    <div
+      id="quiz-container"
+      class="max-w-2xl w-full glass-morphism rounded-3xl shadow-2xl p-6 md:p-10 overflow-hidden relative"
+    >
+      <!-- Welcome Screen -->
+      <div id="welcome-screen" class="text-center py-6">
+        <div class="mb-6 flex justify-center gap-4 text-5xl floating-emoji">
+          <span>🎒</span>
+          <span>📖</span>
+          <span>✍️</span>
+        </div>
+        <h1 class="text-3xl font-extrabold text-slate-900 mb-2">
+          Latihan Soal TKA Bahasa Indonesia
+        </h1>
+        <p class="text-slate-500 mb-8 text-lg font-medium">
+          Uji kemampuanmu dengan 15 soal standar Kelas 6 SD
+        </p>
+
+        <div class="bg-blue-50 rounded-2xl p-6 mb-8 border border-blue-100">
+          <p class="text-blue-800 font-semibold mb-2 italic">
+            "Semangat belajar! Yuk, kerjakan dengan teliti."
+          </p>
+        </div>
+
+        <button
+          onclick="startQuiz()"
+          class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-10 rounded-2xl transition duration-300 shadow-lg hover:shadow-blue-200"
+        >
+          Mulai Sekarang
+        </button>
+      </div>
+
+      <!-- Quiz Screen -->
+      <div id="quiz-screen" class="hidden">
+        <div class="flex justify-between items-center mb-2">
+          <span
+            id="question-count"
+            class="text-xs font-bold uppercase tracking-wider text-blue-600"
+            >Soal 1 dari 15</span
+          >
+          <span
+            id="timer"
+            class="text-xs font-bold bg-slate-100 text-slate-600 px-3 py-1 rounded-full"
+            >00:00</span
+          >
+        </div>
+
+        <div class="w-full bg-slate-100 h-2 rounded-full mb-8">
+          <div
+            id="progress"
+            class="progress-bar bg-blue-500 h-2 rounded-full"
+            style="width: 0%"
+          ></div>
+        </div>
+
+        <div id="question-box" class="fade-in">
+          <h2
+            id="question-text"
+            class="text-xl font-bold text-slate-800 mb-8 leading-snug"
+          >
+            <!-- Pertanyaan -->
+          </h2>
+
+          <div id="options-container" class="grid grid-cols-1 gap-3">
+            <!-- Opsi -->
+          </div>
+        </div>
+
+        <div class="mt-10 flex justify-between items-center">
+          <p class="text-xs text-slate-400 italic">
+            * Pilih satu jawaban yang paling benar
+          </p>
+          <button
+            id="next-btn"
+            onclick="nextQuestion()"
+            disabled
+            class="bg-slate-200 text-slate-400 font-bold py-3 px-8 rounded-xl transition duration-300"
+          >
+            Lanjut
+          </button>
+        </div>
+      </div>
+
+      <!-- Result Screen -->
+      <div id="result-screen" class="hidden text-center fade-in">
+        <h2 class="text-2xl font-extrabold text-slate-900 mb-6">
+          Hasil Latihan Kamu
+        </h2>
+        <div
+          id="score-circle"
+          class="w-36 h-36 bg-white border-8 border-blue-500 text-blue-600 rounded-full flex items-center justify-center text-4xl font-black mx-auto mb-6 shadow-inner"
+        >
+          0
+        </div>
+        <p id="result-message" class="text-slate-600 mb-8 font-medium italic">
+          Menghitung hasil...
+        </p>
+
+        <div class="grid grid-cols-2 gap-4 mb-8">
+          <div class="p-4 bg-green-50 rounded-2xl">
+            <p class="text-xs text-green-600 font-bold uppercase">Benar</p>
+            <p id="correct-count" class="text-2xl font-bold text-green-700">
+              0
+            </p>
+          </div>
+          <div class="p-4 bg-red-50 rounded-2xl">
+            <p class="text-xs text-red-600 font-bold uppercase">Salah</p>
+            <p id="wrong-count" class="text-2xl font-bold text-red-700">0</p>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <button
+            onclick="restartQuiz()"
+            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-2xl transition"
+          >
+            Ulangi Kuis
+          </button>
+          <button
+            onclick="toggleReview()"
+            class="w-full bg-white border-2 border-slate-200 text-slate-600 font-bold py-4 rounded-2xl hover:bg-slate-50 transition"
+          >
+            Lihat Pembahasan
+          </button>
+        </div>
+
+        <div
+          id="review-section"
+          class="hidden mt-8 text-left border-t pt-6 max-h-[400px] overflow-y-auto pr-2"
+        >
+          <h3 class="font-black text-slate-800 text-lg mb-6">
+            Analisis Jawaban
+          </h3>
+          <div id="review-list" class="space-y-6"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const quizData = [
+        {
+          question:
+            "Bacalah paragraf berikut! 'Banjir merupakan fenomena alam yang sering melanda kota-kota besar. Penyebab utamanya adalah kurangnya daerah resapan air dan kebiasaan membuang sampah sembarangan.' Apa ide pokok paragraf tersebut?",
+          options: [
+            "Daerah resapan air",
+            "Kebiasaan membuang sampah",
+            "Penyebab utama banjir",
+            "Fenomena alam",
+          ],
+          answer: 2,
+          explanation:
+            "Paragraf menjelaskan tentang faktor-faktor yang menyebabkan terjadinya banjir (kurangnya resapan dan sampah), sehingga ide pokoknya adalah penyebab utama banjir.",
+        },
+        {
+          question:
+            "Mana penggunaan huruf kapital yang benar pada kalimat berikut?",
+          options: [
+            "kakak membeli Pisang Ambon di pasar.",
+            "Sultan Hasanuddin lahir di Makassar.",
+            "Ibu mencuci baju di Hari Minggu.",
+            "Gunung merapi terletak di jawa tengah.",
+          ],
+          answer: 1,
+          explanation:
+            "Nama orang (Sultan Hasanuddin) dan nama kota/geografi (Makassar) wajib menggunakan huruf kapital.",
+        },
+        {
+          question: "Pilihlah kalimat yang merupakan kalimat efektif!",
+          options: [
+            "Para siswa-siswa sedang belajar.",
+            "Buku itu sangat menarik sekali.",
+            "Ayah bekerja demi untuk mencukupi kebutuhan.",
+            "Semua siswa wajib memakai seragam.",
+          ],
+          answer: 3,
+          explanation:
+            "Kalimat efektif tidak boleh boros kata. 'Para siswa-siswa' (boros kata jamak), 'Sangat menarik sekali' (boros kata sifat).",
+        },
+        {
+          question:
+            "Antonim dari kata 'Prolog' dalam sebuah karya sastra adalah...",
+          options: ["Dialog", "Monolog", "Epilog", "Katalog"],
+          answer: 2,
+          explanation:
+            "Prolog adalah bagian pengantar/pembukaan, sedangkan Epilog adalah bagian penutup/akhir.",
+        },
+        {
+          question:
+            "Laporan yang dibuat setelah seseorang melakukan kunjungan ke suatu tempat disebut...",
+          options: [
+            "Laporan hasil pengamatan",
+            "Laporan perjalanan",
+            "Laporan wawancara",
+            "Laporan penelitian",
+          ],
+          answer: 1,
+          explanation:
+            "Laporan perjalanan disusun untuk menceritakan rangkaian peristiwa atau informasi yang didapat selama mengunjungi tempat tertentu.",
+        },
+        {
+          question: "Sinonim dari kata 'Efisien' adalah...",
+          options: ["Boros", "Hemat", "Malas", "Cepat"],
+          answer: 1,
+          explanation:
+            "Efisien berarti melakukan sesuatu dengan tepat tanpa membuang-buang waktu, biaya, atau tenaga (tepat guna/hemat).",
+        },
+        {
+          question:
+            "Kalimat berikut yang mengandung majas personifikasi adalah...",
+          options: [
+            "Wajahnya cantik bagaikan rembulan.",
+            "Ombak berkejar-kejaran di tepi pantai.",
+            "Hatinya sekeras batu.",
+            "Suaranya menggelegar membelah angkasa.",
+          ],
+          answer: 1,
+          explanation:
+            "Personifikasi memberikan sifat manusia pada benda mati. 'Ombak berkejar-kejaran' menggambarkan ombak seolah bisa berlari seperti manusia.",
+        },
+        {
+          question:
+            "Bagian dari alur cerita yang berisi pengenalan tokoh dan latar disebut...",
+          options: ["Orientasi", "Komplikasi", "Resolusi", "Koda"],
+          answer: 0,
+          explanation:
+            "Orientasi adalah tahap awal dalam cerita untuk memperkenalkan tokoh, latar waktu, dan latar tempat.",
+        },
+        {
+          question: "Simpulan bacaan dapat ditentukan dengan cara...",
+          options: [
+            "Membaca kalimat pertama saja",
+            "Mengambil judul bacaan",
+            "Membaca keseluruhan isi teks",
+            "Melihat gambar ilustrasi",
+          ],
+          answer: 2,
+          explanation:
+            "Simpulan merupakan inti sari dari seluruh teks, sehingga harus dibaca secara menyeluruh untuk memahaminya.",
+        },
+        {
+          question:
+            "Kata tanya yang digunakan untuk menanyakan alasan atau sebab adalah...",
+          options: ["Bagaimana", "Mengapa", "Kapan", "Di mana"],
+          answer: 1,
+          explanation:
+            "Kata 'Mengapa' menanyakan sebab atau alasan terjadinya suatu peristiwa.",
+        },
+        {
+          question: "Penulisan tanda baca yang benar di bawah ini adalah...",
+          options: [
+            "Ibu membeli: apel, jeruk dan mangga.",
+            "Wah, indah sekali pemandangan ini!",
+            "Kapan kamu akan pergi ke, Jakarta?",
+            "Adik makan roti sedangkan, kakak makan nasi.",
+          ],
+          answer: 1,
+          explanation:
+            "Kata seru 'Wah' diikuti tanda koma dan diakhiri tanda seru untuk menyatakan kekaguman.",
+        },
+        {
+          question:
+            "Cerita rakyat yang tokohnya berupa hewan yang berperilaku seperti manusia disebut...",
+          options: ["Legenda", "Mite", "Fabel", "Sage"],
+          answer: 2,
+          explanation:
+            "Fabel adalah cerita pendek yang menceritakan kehidupan hewan yang memiliki karakter dan perilaku seperti manusia.",
+        },
+        {
+          question:
+            "Surat yang dikirimkan oleh seseorang kepada temannya disebut surat...",
+          options: ["Resmi", "Pribadi", "Dinas", "Niaga"],
+          answer: 1,
+          explanation:
+            "Surat pribadi adalah surat yang dikirim untuk kepentingan perseorangan/teman/keluarga.",
+        },
+        {
+          question:
+            "Bagian akhir dari sebuah berita yang tidak terlalu penting disebut...",
+          options: [
+            "Kepala berita",
+            "Tubuh berita",
+            "Ekor berita",
+            "Judul berita",
+          ],
+          answer: 2,
+          explanation:
+            "Dalam struktur piramida terbalik, ekor berita berisi informasi tambahan yang sifatnya melengkapi namun bukan inti berita.",
+        },
+        {
+          question:
+            "Puisi lama yang setiap baitnya terdiri dari empat baris dengan rima a-b-a-b disebut...",
+          options: ["Gurindam", "Syair", "Pantun", "Prosa"],
+          answer: 2,
+          explanation:
+            "Pantun adalah jenis puisi lama yang bersajak a-b-a-b, baris 1-2 adalah sampiran, baris 3-4 adalah isi.",
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+      let userAnswers = [];
+      let timer;
+      let seconds = 0;
+
+      function startQuiz() {
+        document.getElementById("welcome-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        startTimer();
+        showQuestion();
+      }
+
+      function startTimer() {
+        timer = setInterval(() => {
+          seconds++;
+          let mins = Math.floor(seconds / 60);
+          let secs = seconds % 60;
+          document.getElementById("timer").innerText =
+            `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
+        }, 1000);
+      }
+
+      function showQuestion() {
+        const data = quizData[currentQuestion];
+        document.getElementById("question-count").innerText =
+          `Soal ${currentQuestion + 1} dari ${quizData.length}`;
+        document.getElementById("progress").style.width =
+          `${(currentQuestion / quizData.length) * 100}%`;
+        document.getElementById("question-text").innerText = data.question;
+
+        const optionsContainer = document.getElementById("options-container");
+        optionsContainer.innerHTML = "";
+
+        data.options.forEach((opt, index) => {
+          const btn = document.createElement("div");
+          btn.className =
+            "option-card p-5 border-2 border-slate-100 rounded-2xl text-slate-700 font-semibold flex items-center";
+          btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center mr-4 text-xs font-black text-slate-500">${String.fromCharCode(65 + index)}</span>
+                    <span>${opt}</span>
+                `;
+          btn.onclick = () => selectOption(index, btn);
+          optionsContainer.appendChild(btn);
+        });
+
+        const nextBtn = document.getElementById("next-btn");
+        nextBtn.disabled = true;
+        nextBtn.classList.replace("bg-blue-600", "bg-slate-200");
+        nextBtn.classList.replace("text-white", "text-slate-400");
+      }
+
+      function selectOption(index, element) {
+        const options = document.querySelectorAll(".option-card");
+        options.forEach((opt) => opt.classList.remove("option-selected"));
+        element.classList.add("option-selected");
+
+        userAnswers[currentQuestion] = index;
+
+        const nextBtn = document.getElementById("next-btn");
+        nextBtn.disabled = false;
+        nextBtn.classList.replace("bg-slate-200", "bg-blue-600");
+        nextBtn.classList.replace("text-slate-400", "text-white");
+      }
+
+      function nextQuestion() {
+        if (userAnswers[currentQuestion] === quizData[currentQuestion].answer) {
+          score++;
+        }
+
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+          showQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        clearInterval(timer);
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+
+        const finalScore = Math.round((score / quizData.length) * 100);
+        document.getElementById("score-circle").innerText = finalScore;
+        document.getElementById("correct-count").innerText = score;
+        document.getElementById("wrong-count").innerText =
+          quizData.length - score;
+
+        let message = "";
+        if (finalScore === 100)
+          message = "Sempurna! Kamu menguasai semua materi.";
+        else if (finalScore >= 80)
+          message = "Luar biasa! Sedikit lagi menuju sempurna.";
+        else if (finalScore >= 60)
+          message = "Cukup bagus, ayo tingkatkan lagi belajarmu.";
+        else message = "Tetap semangat! Pelajari pembahasan di bawah ini.";
+
+        document.getElementById("result-message").innerText = message;
+
+        // Build Review
+        const reviewList = document.getElementById("review-list");
+        reviewList.innerHTML = "";
+        quizData.forEach((item, i) => {
+          const isCorrect = userAnswers[i] === item.answer;
+          const div = document.createElement("div");
+          div.className = `p-5 rounded-2xl border-2 ${isCorrect ? "border-green-100 bg-green-50/50" : "border-red-100 bg-red-50/50"}`;
+          div.innerHTML = `
+                    <div class="flex items-start mb-3">
+                        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full ${isCorrect ? "bg-green-500" : "bg-red-500"} text-white text-[10px] mr-3 mt-1 shadow-sm">
+                            ${isCorrect ? "✓" : "✕"}
+                        </span>
+                        <p class="font-bold text-slate-800 leading-tight">${i + 1}. ${item.question}</p>
+                    </div>
+                    <div class="ml-9 space-y-1">
+                        <p class="text-sm">Jawaban Anda: <span class="font-bold ${isCorrect ? "text-green-600" : "text-red-600"}">${item.options[userAnswers[i]]}</span></p>
+                        ${!isCorrect ? `<p class="text-sm">Kunci Jawaban: <span class="font-bold text-green-600">${item.options[item.answer]}</span></p>` : ""}
+                        <div class="mt-4 p-3 bg-white/60 rounded-xl text-xs text-slate-600 leading-relaxed border border-slate-100">
+                            <span class="font-bold text-blue-600 uppercase text-[10px] block mb-1">Pembahasan:</span>
+                            ${item.explanation}
+                        </div>
+                    </div>
+                `;
+          reviewList.appendChild(div);
+        });
+      }
+
+      function toggleReview() {
+        const section = document.getElementById("review-section");
+        section.classList.toggle("hidden");
+        if (!section.classList.contains("hidden")) {
+          section.scrollIntoView({ behavior: "smooth" });
+        }
+      }
+
+      function restartQuiz() {
+        currentQuestion = 0;
+        score = 0;
+        userAnswers = [];
+        seconds = 0;
+        document.getElementById("result-screen").classList.add("hidden");
+        document.getElementById("review-section").classList.add("hidden");
+        startQuiz();
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Wawasan Imlek</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap");
+
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background-color: #fdf2f2;
+      }
+
+      .glass-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(220, 38, 38, 0.1);
+      }
+
+      .option-btn {
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .option-btn:hover:not(:disabled) {
+        transform: translateX(8px);
+        border-color: #dc2626;
+        background-color: #fef2f2;
+      }
+
+      .correct {
+        background-color: #dcfce7 !important;
+        border-color: #22c55e !important;
+        color: #166534 !important;
+      }
+
+      .wrong {
+        background-color: #fee2e2 !important;
+        border-color: #ef4444 !important;
+        color: #991b1b !important;
+      }
+
+      .chinese-pattern {
+        background-image: url("https://www.transparenttextures.com/patterns/chinese-lanterns.png");
+      }
+    </style>
+  </head>
+  <body
+    class="min-h-screen chinese-pattern flex items-center justify-center p-4"
+  >
+    <div
+      id="quiz-container"
+      class="max-w-2xl w-full glass-card rounded-3xl shadow-2xl overflow-hidden"
+    >
+      <!-- Progress Bar -->
+      <div class="h-2 bg-gray-100">
+        <div
+          id="progress"
+          class="h-full bg-red-600 transition-all duration-500"
+          style="width: 0%"
+        ></div>
+      </div>
+
+      <!-- Start Screen -->
+      <div id="start-screen" class="p-8 text-center">
+        <div
+          class="w-20 h-20 bg-red-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg shadow-red-200"
+        >
+          <span class="text-4xl">🧧</span>
+        </div>
+        <h1 class="text-3xl font-extrabold text-gray-900 mb-4">
+          Seberapa Tahu Kamu Soal Imlek?
+        </h1>
+        <p class="text-gray-600 mb-8 leading-relaxed">
+          Dari Angpao hingga Barongsai, uji wawasanmu tentang tradisi Tahun Baru
+          Imlek yang kaya akan sejarah dan makna!
+        </p>
+        <button
+          onclick="startQuiz()"
+          class="w-full sm:w-auto bg-red-600 hover:bg-red-700 text-white font-bold py-4 px-12 rounded-2xl shadow-xl shadow-red-200 transition-all active:scale-95"
+        >
+          Mulai Kuis
+        </button>
+      </div>
+
+      <!-- Quiz Screen -->
+      <div id="quiz-screen" class="hidden p-6 sm:p-10">
+        <div class="flex justify-between items-center mb-6">
+          <span
+            id="question-number"
+            class="text-sm font-bold text-red-600 uppercase tracking-wider"
+            >Pertanyaan 1/5</span
+          >
+          <span id="timer" class="text-sm font-medium text-gray-400"
+            >Wawasan Imlek</span
+          >
+        </div>
+
+        <h2
+          id="question-text"
+          class="text-xl sm:text-2xl font-bold text-gray-800 mb-8 leading-tight"
+        ></h2>
+
+        <div id="options-container" class="space-y-4">
+          <!-- Options will be generated here -->
+        </div>
+
+        <div
+          id="explanation-container"
+          class="hidden mt-8 p-5 bg-blue-50 border border-blue-100 rounded-2xl"
+        >
+          <p class="text-sm font-bold text-blue-800 mb-1">Penjelasan:</p>
+          <p
+            id="explanation-text"
+            class="text-sm text-blue-700 leading-relaxed"
+          ></p>
+          <button
+            onclick="nextQuestion()"
+            class="mt-4 w-full bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 transition-colors"
+          >
+            Lanjut
+          </button>
+        </div>
+      </div>
+
+      <!-- Result Screen -->
+      <div id="result-screen" class="hidden p-8 text-center">
+        <div id="result-icon" class="text-6xl mb-4">🎉</div>
+        <h2 class="text-3xl font-extrabold text-gray-900 mb-2">Selesai!</h2>
+        <p id="result-score" class="text-xl font-bold text-red-600 mb-4"></p>
+        <div class="bg-gray-50 rounded-2xl p-6 mb-8 text-left">
+          <h3 id="result-title" class="font-bold text-gray-800 mb-2"></h3>
+          <p id="result-desc" class="text-gray-600 text-sm leading-relaxed"></p>
+        </div>
+        <button
+          onclick="location.reload()"
+          class="text-red-600 font-bold hover:underline"
+        >
+          Coba Lagi
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const quizData = [
+        {
+          question:
+            "Tarian Barongsai adalah salah satu pertunjukan paling ikonik saat Imlek. Apa tujuan utama dari tarian ini?",
+          options: [
+            "Untuk memanggil hujan dan kesuburan.",
+            "Untuk mengusir roh-roh jahat dan nasib buruk.",
+            "Untuk merayakan hasil panen yang melimpah.",
+            "Sebagai penghormatan arwah leluhur.",
+          ],
+          correct: 1,
+          explanation:
+            "Menurut legenda, suara tambur keras dan gerak lincah Barongsai dipercaya dapat menakut-nakuti Nian (roh jahat).",
+        },
+        {
+          question:
+            "Ada aturan tidak tertulis soal jumlah uang dalam Angpao. Aturan apakah itu?",
+          options: [
+            "Harus selalu dalam angka ganjil.",
+            "Tidak boleh mengandung angka 4.",
+            "Harus dalam kelipatan sepuluh ribu.",
+            "Harus sesuai dengan usia penerima.",
+          ],
+          correct: 1,
+          explanation:
+            "Angka 4 (Sì) terdengar mirip dengan kata 'mati' (Sǐ) dalam bahasa Mandarin, sehingga dianggap membawa sial.",
+        },
+        {
+          question:
+            "Apa makna simbolis dari menyantap ikan utuh saat makan malam Imlek?",
+          options: [
+            "Melambangkan umur yang panjang.",
+            "Melambangkan kelimpahan rezeki/surplus.",
+            "Melambangkan kebersamaan keluarga.",
+            "Melambangkan kecepatan meraih cita-cita.",
+          ],
+          correct: 1,
+          explanation:
+            "Kata ikan (Yú) terdengar sama dengan kata 'surplus' (Yú). Diharapkan selalu ada sisa rezeki di akhir tahun.",
+        },
+        {
+          question:
+            "Warna apakah yang secara tradisional menjadi pantangan saat Imlek?",
+          options: ["Hitam", "Kuning", "Putih", "Hijau"],
+          correct: 2,
+          explanation:
+            "Putih adalah warna duka dan pemakaman dalam budaya Tionghoa, sehingga tidak pantas dipakai saat merayakan Imlek.",
+        },
+        {
+          question:
+            "Apa nama tradisi mengaduk salad sayuran tinggi-tinggi sambil mengucapkan harapan baik?",
+          options: [
+            "Lontong Cap Go Meh",
+            "Yee Sang",
+            "Kue Keranjang",
+            "Bakpao Kemakmuran",
+          ],
+          correct: 1,
+          explanation:
+            "Yee Sang adalah salad kemakmuran. Semakin tinggi diangkat, semakin tinggi pula keberuntungan yang diraih.",
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+      let canAnswer = true;
+
+      function startQuiz() {
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        showQuestion();
+      }
+
+      function showQuestion() {
+        canAnswer = true;
+        const q = quizData[currentQuestion];
+        document.getElementById("question-number").innerText =
+          `Pertanyaan ${currentQuestion + 1}/${quizData.length}`;
+        document.getElementById("question-text").innerText = q.question;
+        document.getElementById("progress").style.width =
+          `${(currentQuestion / quizData.length) * 100}%`;
+
+        const container = document.getElementById("options-container");
+        container.innerHTML = "";
+        document
+          .getElementById("explanation-container")
+          .classList.add("hidden");
+
+        q.options.forEach((opt, index) => {
+          const btn = document.createElement("button");
+          btn.className =
+            "option-btn w-full text-left p-4 rounded-xl border-2 border-gray-100 font-medium text-gray-700 flex justify-between items-center bg-white";
+          btn.innerHTML = `<span>${opt}</span><span class="opacity-0">✓</span>`;
+          btn.onclick = () => checkAnswer(index, btn);
+          container.appendChild(btn);
+        });
+      }
+
+      function checkAnswer(idx, btn) {
+        if (!canAnswer) return;
+        canAnswer = false;
+
+        const correctIdx = quizData[currentQuestion].correct;
+        const buttons = document.querySelectorAll(".option-btn");
+
+        if (idx === correctIdx) {
+          score++;
+          btn.classList.add("correct");
+          btn.querySelector("span:last-child").innerHTML = "✓";
+          btn.querySelector("span:last-child").classList.remove("opacity-0");
+        } else {
+          btn.classList.add("wrong");
+          btn.querySelector("span:last-child").innerHTML = "✕";
+          btn.querySelector("span:last-child").classList.remove("opacity-0");
+          buttons[correctIdx].classList.add("correct");
+        }
+
+        buttons.forEach((b) => (b.disabled = true));
+
+        document.getElementById("explanation-text").innerText =
+          quizData[currentQuestion].explanation;
+        document
+          .getElementById("explanation-container")
+          .classList.remove("hidden");
+      }
+
+      function nextQuestion() {
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+          showQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+        document.getElementById("progress").style.width = "100%";
+
+        document.getElementById("result-score").innerText =
+          `Skor Kamu: ${score} / ${quizData.length}`;
+
+        let title, desc, icon;
+        if (score >= 4) {
+          icon = "🧧";
+          title = "Pakar Tradisi Imlek!";
+          desc =
+            "Gong Xi! Pengetahuanmu sangat mendalam. Kamu memahami makna di balik setiap tradisi. Kamu narasumber andalan keluarga!";
+        } else if (score >= 2) {
+          icon = "🍊";
+          title = "Pemerhati Budaya yang Antusias!";
+          desc =
+            "Hebat! Kamu familiar dengan tradisi utama Imlek. Terus belajar untuk mengenal lebih dalam kekayaan budaya ini.";
+        } else {
+          icon = "🏮";
+          title = "Si Penuh Rasa Penasaran!";
+          desc =
+            "Tidak masalah! Semangat merayakan itu yang utama. Kuis ini adalah langkah awalmu mengenal tradisi Imlek.";
+        }
+
+        document.getElementById("result-icon").innerText = icon;
+        document.getElementById("result-title").innerText = title;
+        document.getElementById("result-desc").innerText = desc;
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

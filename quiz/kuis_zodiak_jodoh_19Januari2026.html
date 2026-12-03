@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Zodiak yang Cocok Jadi Jodohmu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap");
+
+      :root {
+        --color-pink-fanta: #ff00ff;
+        --color-purple: #9333ea;
+        --color-purple-light: #f3e8ff;
+      }
+
+      body {
+        font-family: "Quicksand", sans-serif;
+        background-color: #fdf2f8;
+        background-image: radial-gradient(#ff00ff 0.5px, transparent 0.5px);
+        background-size: 24px 24px;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 15px;
+        margin: 0;
+        color: #000000;
+      }
+
+      .purple-text {
+        color: var(--color-purple);
+      }
+      .pink-fanta-text {
+        color: var(--color-pink-fanta);
+      }
+
+      .glass-card {
+        background: rgba(255, 255, 255, 0.98);
+        border-radius: 30px;
+        box-shadow: 0 15px 35px rgba(147, 51, 234, 0.2);
+        border: 4px solid var(--color-purple-light);
+      }
+
+      .option-card {
+        cursor: pointer;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 2px solid var(--color-purple-light);
+        border-radius: 18px;
+        color: #000000;
+      }
+
+      .option-card:active {
+        transform: scale(0.97);
+      }
+
+      .option-card.selected {
+        background-color: #fdf2f8;
+        border-color: var(--color-pink-fanta);
+        box-shadow: 0 0 10px rgba(255, 0, 255, 0.2);
+      }
+
+      .progress-bar {
+        height: 10px;
+        background-color: var(--color-purple-light);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #ff00ff, #9333ea);
+        transition: width 0.4s ease;
+      }
+
+      /* Mobile optimization */
+      @media (max-width: 480px) {
+        .glass-card {
+          padding: 1.5rem !important;
+        }
+        h1 {
+          font-size: 1.5rem !important;
+        }
+        h2 {
+          font-size: 1.15rem !important;
+        }
+      }
+
+      /* Override Tailwind text colors to ensure black font */
+      .text-gray-500,
+      .text-gray-600,
+      .text-gray-700 {
+        color: #000000 !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app" class="w-full max-w-md glass-card p-6 md:p-10">
+      <!-- Screen: Welcome -->
+      <div id="welcome-screen" class="text-center">
+        <div class="mb-4 text-6xl">💖</div>
+        <h1 class="text-2xl font-bold purple-text mb-3">
+          Zodiak yang Cocok Jadi Jodohmu
+        </h1>
+        <p class="mb-8 text-sm font-medium">
+          Cari tahu siapa belahan jiwamu berdasarkan karakter unikmu hari ini!
+        </p>
+        <button
+          onclick="startQuiz()"
+          class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-4 px-8 rounded-2xl transition-all shadow-lg active:scale-95"
+        >
+          Mulai Kuis ✨
+        </button>
+      </div>
+
+      <!-- Screen: Quiz -->
+      <div id="quiz-screen" class="hidden">
+        <div class="mb-6">
+          <div class="flex justify-between items-center mb-2">
+            <span
+              id="question-number"
+              class="text-xs font-bold pink-fanta-text uppercase tracking-widest"
+              >Soal 1/7</span
+            >
+            <span id="progress-text" class="text-xs font-bold purple-text"
+              >14%</span
+            >
+          </div>
+          <div class="progress-bar">
+            <div
+              id="progress-fill"
+              class="progress-fill"
+              style="width: 14%"
+            ></div>
+          </div>
+        </div>
+
+        <h2 id="question-text" class="text-lg font-bold mb-6 text-black">
+          Pertanyaan...
+        </h2>
+
+        <div id="options-container" class="space-y-3">
+          <!-- Options injected by JS -->
+        </div>
+
+        <div class="mt-8">
+          <button
+            id="next-btn"
+            onclick="nextQuestion()"
+            disabled
+            class="w-full bg-gray-300 text-white font-bold py-4 px-6 rounded-2xl cursor-not-allowed transition-all"
+          >
+            Lanjut ➔
+          </button>
+        </div>
+      </div>
+
+      <!-- Screen: Result -->
+      <div id="result-screen" class="hidden text-center">
+        <div
+          class="text-pink-fanta-text font-bold uppercase tracking-widest text-xs mb-2"
+        >
+          Hasil Kuis Kamu
+        </div>
+        <h2 class="text-xl font-bold purple-text mb-4">
+          Jodoh Paling Pas Adalah:
+        </h2>
+
+        <div id="zodiac-icon" class="text-7xl mb-4 animate-bounce"></div>
+
+        <h1
+          id="zodiac-name"
+          class="text-3xl font-extrabold pink-fanta-text mb-1"
+        >
+          Zodiak
+        </h1>
+        <p
+          id="zodiac-date"
+          class="text-sm font-semibold purple-text mb-4 bg-purple-100 py-1 px-4 rounded-full inline-block"
+        >
+          Tanggal
+        </p>
+
+        <div
+          class="text-left bg-purple-50 p-5 rounded-2xl border-2 border-dashed border-pink-300 mb-6"
+        >
+          <p
+            id="zodiac-description"
+            class="text-black text-sm leading-relaxed font-medium"
+          ></p>
+        </div>
+
+        <button
+          onclick="location.reload()"
+          class="w-full bg-purple-600 text-white font-bold py-3 rounded-xl mb-4 hover:bg-purple-700"
+        >
+          Coba Lagi 🔄
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          q: "Liburan impianmu bareng doi ke mana nih? ✈️",
+          options: [
+            { text: "Naik gunung atau camping seru!", type: "api" },
+            { text: "Staycation mewah di hotel bintang 5.", type: "tanah" },
+            { text: "Keliling kota naik transportasi umum.", type: "udara" },
+            { text: "Piknik santai di tepi danau/pantai.", type: "air" },
+          ],
+        },
+        {
+          q: "Sifat doi yang paling bikin kamu meleleh? 😍",
+          options: [
+            { text: "Pemberani dan selalu jadi pelindung.", type: "api" },
+            { text: "Dewasa dan sangat bertanggung jawab.", type: "tanah" },
+            { text: "Humoris dan enak diajak ngobrol.", type: "udara" },
+            { text: "Sangat peka dan penuh perhatian.", type: "air" },
+          ],
+        },
+        {
+          q: "Warna baju yang paling cocok buat kencan pertama? 👗",
+          options: [
+            { text: "Merah Membara 🔥", type: "api" },
+            { text: "Cokelat Mocca atau Krem ☕", type: "tanah" },
+            { text: "Kuning atau Putih Cerah ☀️", type: "udara" },
+            { text: "Biru Laut atau Lilac 🌊", type: "air" },
+          ],
+        },
+        {
+          q: "Kalau ada masalah, kamu lebih suka... 🤫",
+          options: [
+            { text: "Langsung to-the-point tanpa basa-basi.", type: "api" },
+            { text: "Tenang dulu baru diskusi secara logis.", type: "tanah" },
+            {
+              text: "Cari suasana baru sambil bertukar pikiran.",
+              type: "udara",
+            },
+            { text: "Butuh ditenangkan secara emosional dulu.", type: "air" },
+          ],
+        },
+        {
+          q: "Hobi apa yang paling seru dilakukan berdua? 🎨",
+          options: [
+            { text: "Olahraga atau aktivitas outdoor.", type: "api" },
+            { text: "Masak bareng di rumah atau berkebun.", type: "tanah" },
+            { text: "Nonton konser atau main game bareng.", type: "udara" },
+            { text: "Melukis atau dengerin musik galau.", type: "air" },
+          ],
+        },
+        {
+          q: "Love language paling penting buat kamu? 💌",
+          options: [
+            { text: "Aksi Nyata (Acts of Service)", type: "api" },
+            { text: "Hadiah atau Kejutan (Receiving Gifts)", type: "tanah" },
+            { text: "Kata-kata manis (Words of Affirmation)", type: "udara" },
+            { text: "Sentuhan fisik (Physical Touch)", type: "air" },
+          ],
+        },
+        {
+          q: "Masa depan yang kamu impikan itu... 🏡",
+          options: [
+            { text: "Penuh pencapaian dan kesuksesan.", type: "api" },
+            { text: "Hidup nyaman, tenang, dan teratur.", type: "tanah" },
+            { text: "Bebas mengeksplorasi dunia.", type: "udara" },
+            { text: "Keluarga yang harmonis dan hangat.", type: "air" },
+          ],
+        },
+      ];
+
+      const resultsData = {
+        api: {
+          title: "Aries, Leo, Sagittarius",
+          date: "Zodiak Elemen Api",
+          icon: "🔥",
+          description:
+            "Kamu cocok dengan zodiak elemen Api (Aries: 21 Mar-19 Apr | Leo: 23 Jul-22 Ags | Sagittarius: 22 Nov-21 Des). Mereka adalah pribadi yang penuh gairah, jujur, dan optimis. Hidupmu akan penuh warna dan kejutan bareng mereka!",
+        },
+        tanah: {
+          title: "Taurus, Virgo, Capricorn",
+          date: "Zodiak Elemen Tanah",
+          icon: "🌿",
+          description:
+            "Belahan jiwamu adalah elemen Tanah (Taurus: 20 Apr-20 Mei | Virgo: 23 Ags-22 Sep | Capricorn: 22 Des-19 Jan). Mereka sangat setia, stabil, dan pekerja keras. Kamu akan merasa sangat aman dan dicintai dengan tulus oleh mereka.",
+        },
+        udara: {
+          title: "Gemini, Libra, Aquarius",
+          date: "Zodiak Elemen Udara",
+          icon: "☁️",
+          description:
+            "Kamu butuh seseorang dari elemen Udara (Gemini: 21 Mei-20 Jun | Libra: 23 Sep-22 Okt | Aquarius: 20 Jan-18 Feb). Mereka cerdas dan jago berkomunikasi. Obrolan kalian bakal nyambung dari hal receh sampai masa depan!",
+        },
+        air: {
+          title: "Cancer, Scorpio, Pisces",
+          date: "Zodiak Elemen Air",
+          icon: "🌊",
+          description:
+            "Jodohmu adalah elemen Air (Cancer: 21 Jun-22 Jul | Scorpio: 23 Okt-21 Nov | Pisces: 19 Feb-20 Mar). Mereka sangat peka, romantis, dan punya empati tinggi. Mereka adalah pendengar terbaik yang bisa memahami jiwamu secara mendalam.",
+        },
+      };
+
+      let currentQuestionIndex = 0;
+      let scores = { api: 0, tanah: 0, udara: 0, air: 0 };
+      let selectedType = null;
+
+      function startQuiz() {
+        document.getElementById("welcome-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const q = questions[currentQuestionIndex];
+        document.getElementById("question-number").innerText =
+          `Soal ${currentQuestionIndex + 1}/7`;
+        document.getElementById("question-text").innerText = q.q;
+
+        const progress = ((currentQuestionIndex + 1) / 7) * 100;
+        document.getElementById("progress-fill").style.width = `${progress}%`;
+        document.getElementById("progress-text").innerText =
+          `${Math.round(progress)}%`;
+
+        const container = document.getElementById("options-container");
+        container.innerHTML = "";
+        selectedType = null;
+
+        const nextBtn = document.getElementById("next-btn");
+        nextBtn.disabled = true;
+        nextBtn.className =
+          "w-full bg-gray-300 text-white font-bold py-4 px-6 rounded-2xl cursor-not-allowed transition-all";
+
+        q.options.forEach((opt, index) => {
+          const div = document.createElement("div");
+          div.className = "option-card p-4 flex items-center bg-white";
+          div.innerHTML = `
+                <div class="w-8 h-8 rounded-full border-2 border-purple-200 text-purple-600 flex items-center justify-center font-bold mr-4 text-sm">${index + 1}</div>
+                <span class="text-sm font-semibold">${opt.text}</span>
+            `;
+          div.onclick = () => selectOption(div, opt.type);
+          container.appendChild(div);
+        });
+      }
+
+      function selectOption(element, type) {
+        document
+          .querySelectorAll(".option-card")
+          .forEach((c) => c.classList.remove("selected"));
+        element.classList.add("selected");
+
+        selectedType = type;
+        const btn = document.getElementById("next-btn");
+        btn.disabled = false;
+        btn.className =
+          "w-full bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-bold py-4 px-6 rounded-2xl shadow-md active:scale-95 transition-all";
+      }
+
+      function nextQuestion() {
+        scores[selectedType]++;
+        if (currentQuestionIndex < questions.length - 1) {
+          currentQuestionIndex++;
+          showQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+
+        let winner = "api";
+        let maxScore = -1;
+        for (const type in scores) {
+          if (scores[type] > maxScore) {
+            maxScore = scores[type];
+            winner = type;
+          }
+        }
+
+        const result = resultsData[winner];
+        document.getElementById("zodiac-name").innerText = result.title;
+        document.getElementById("zodiac-date").innerText = result.date;
+        document.getElementById("zodiac-description").innerText =
+          result.description;
+        document.getElementById("zodiac-icon").innerText = result.icon;
+      }
+    </script>
+
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

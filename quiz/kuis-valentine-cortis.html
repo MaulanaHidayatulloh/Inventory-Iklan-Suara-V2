@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>
+      KUIS: Siapa Member Cortis yang Bakal Kasih Kamu Cokelat Valentine? 🍫✨
+    </title>
+    <style>
+      :root {
+        --primary-pink: #ff4d6d;
+        --secondary-pink: #ff85a1;
+        --soft-pink: #fff0f3;
+        --dark-pink: #c9184a;
+        --text-color: #4a4a4a;
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background-color: var(--soft-pink);
+        color: var(--text-color);
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 15px;
+        overflow-x: hidden;
+        position: relative;
+      }
+
+      /* Latar Belakang Hati Melayang */
+      .bg-hearts {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      .floating-heart {
+        position: absolute;
+        color: var(--secondary-pink);
+        opacity: 0.3;
+        font-size: 20px;
+        animation: float-up linear infinite;
+      }
+
+      @keyframes float-up {
+        0% {
+          transform: translateY(110vh) rotate(0deg);
+          opacity: 0;
+        }
+        20% {
+          opacity: 0.4;
+        }
+        80% {
+          opacity: 0.4;
+        }
+        100% {
+          transform: translateY(-10vh) rotate(360deg);
+          opacity: 0;
+        }
+      }
+
+      #quiz-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(5px);
+        border-radius: 24px;
+        box-shadow: 0 15px 35px rgba(255, 77, 109, 0.15);
+        width: 100%;
+        max-width: 450px;
+        padding: 25px;
+        text-align: center;
+        position: relative;
+        z-index: 1;
+        animation: fadeIn 0.5s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .header-image {
+        width: 100%;
+        border-radius: 18px;
+        margin-bottom: 20px;
+        display: block;
+        object-fit: cover;
+        aspect-ratio: 16 / 9;
+      }
+
+      .result-image {
+        width: 100%;
+        border-radius: 18px;
+        margin: 15px 0;
+        display: none;
+        object-fit: cover;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      h1 {
+        color: var(--dark-pink);
+        font-size: 1.4rem;
+        margin-bottom: 10px;
+        line-height: 1.3;
+      }
+
+      .intro-text {
+        font-size: 0.95rem;
+        line-height: 1.5;
+        margin-bottom: 25px;
+        color: #666;
+      }
+
+      .btn {
+        background-color: var(--primary-pink);
+        color: white;
+        border: none;
+        padding: 16px 20px;
+        font-size: 1rem;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        font-weight: bold;
+        display: inline-block;
+        width: 100%;
+        margin-bottom: 12px;
+        text-decoration: none;
+        outline: none;
+      }
+
+      .btn:active {
+        transform: scale(0.95);
+      }
+
+      .btn-option {
+        background-color: white;
+        color: var(--text-color);
+        border: 2px solid #ffebee;
+        text-align: left;
+        padding: 14px 18px;
+        font-weight: 500;
+        line-height: 1.4;
+        font-size: 0.95rem;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+      }
+
+      .btn-option:hover,
+      .btn-option:active {
+        background-color: var(--soft-pink);
+        border-color: var(--primary-pink);
+        color: var(--dark-pink);
+      }
+
+      #question-container,
+      #result-container {
+        display: none;
+      }
+
+      .progress-bar {
+        height: 8px;
+        background-color: #fce4ec;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          var(--secondary-pink),
+          var(--primary-pink)
+        );
+        width: 0%;
+        transition: width 0.4s ease;
+      }
+
+      #question-text {
+        font-size: 1.15rem;
+        font-weight: 800;
+        margin-bottom: 20px;
+        color: var(--dark-pink);
+        min-height: 3rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .result-badge {
+        display: inline-block;
+        background: var(--primary-pink);
+        color: white;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+      }
+
+      .result-title {
+        font-size: 1.2rem;
+        color: var(--text-color);
+        margin-top: 5px;
+      }
+
+      .result-member {
+        font-size: 2.1rem;
+        margin: 10px 0;
+        color: var(--primary-pink);
+        font-weight: 900;
+        text-shadow: 2px 2px 0px rgba(255, 77, 109, 0.1);
+      }
+
+      .result-desc {
+        font-size: 1rem;
+        line-height: 1.6;
+        margin: 15px 0;
+        padding: 18px;
+        background: #fffafa;
+        border: 1px dashed var(--secondary-pink);
+        border-radius: 15px;
+        color: #444;
+      }
+
+      /* Confetti */
+      .confetti {
+        position: absolute;
+        top: -10px;
+        width: 8px;
+        height: 8px;
+        background-color: var(--primary-pink);
+        border-radius: 2px;
+        opacity: 0.8;
+        z-index: 10;
+      }
+
+      /* Mobile Adjustments */
+      @media (max-width: 380px) {
+        h1 {
+          font-size: 1.25rem;
+        }
+        #question-text {
+          font-size: 1rem;
+        }
+        .btn-option {
+          padding: 12px 15px;
+          font-size: 0.9rem;
+        }
+        .result-member {
+          font-size: 1.8rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Latar Belakang Hati -->
+    <div class="bg-hearts" id="bg-hearts"></div>
+
+    <div id="quiz-card">
+      <!-- Halaman Awal -->
+      <div id="start-container">
+        <img
+          src="https://media.suara.com/pictures/653x366/2025/09/10/10651-cortis.jpg"
+          alt="Cortis Member"
+          class="header-image"
+        />
+        <h1>
+          Cek Yuk: Siapa Member Cortis yang Bakal Kasih Kamu Cokelat Valentine?
+          🍫✨
+        </h1>
+        <p class="intro-text">
+          Lagi nungguin cokelat dari siapa nih? Yuk, jawab 10 pertanyaan santai
+          ini buat tahu siapa member Cortis yang paling klop sama kamu! 😍
+        </p>
+        <button class="btn" onclick="startQuiz()">Gaskeun, Mulai Kuis!</button>
+      </div>
+
+      <!-- Halaman Pertanyaan -->
+      <div id="question-container">
+        <div class="progress-bar">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <div id="question-text"></div>
+        <div id="options-list"></div>
+      </div>
+
+      <!-- Halaman Hasil -->
+      <div id="result-container">
+        <div class="result-badge">Valentine's Match!</div>
+        <div class="result-title">
+          OMG! Siap-siap baper, cokelat kamu dari...
+        </div>
+        <div id="result-member" class="result-member"></div>
+        <img id="res-img" src="" alt="Member Cortis" class="result-image" />
+        <div id="result-desc" class="result-desc"></div>
+        <button class="btn" onclick="location.reload()">
+          Main Lagi? Siapa Tahu Berubah!
+        </button>
+      </div>
+    </div>
+
+    <script>
+      // Inisialisasi Latar Belakang Hati
+      function createBackgroundHearts() {
+        const bg = document.getElementById("bg-hearts");
+        const count = 15;
+        const hearts = ["❤️", "💖", "💕", "💗", "💓"];
+
+        for (let i = 0; i < count; i++) {
+          const heart = document.createElement("div");
+          heart.className = "floating-heart";
+          heart.innerText = hearts[Math.floor(Math.random() * hearts.length)];
+          heart.style.left = Math.random() * 100 + "vw";
+          heart.style.animationDuration = Math.random() * 10 + 10 + "s";
+          heart.style.animationDelay = Math.random() * 10 + "s";
+          heart.style.fontSize = Math.random() * 15 + 15 + "px";
+          bg.appendChild(heart);
+        }
+      }
+      createBackgroundHearts();
+
+      const questions = [
+        {
+          q: "Pas hari Valentine, kamu lebih pilih ngapain?",
+          options: [
+            {
+              t: "Bikin playlist lagu romantis sambil nyiapin cokelat 🍫🎶",
+              m: "Martin",
+            },
+            { t: "Nonton film bareng sambil ngobrol santai 📽️", m: "Juhoon" },
+            { t: "Deep talk sambil ngopi-ngopi santuy ☕", m: "James" },
+            { t: "Main games atau seru-seruan bareng 🎮", m: "Seonghyeon" },
+            {
+              t: "Makan makanan favorit sambil curhat tipis-tipis 🍟",
+              m: "Keonho",
+            },
+          ],
+        },
+        {
+          q: "Kalo lagi bareng crush, sifat asli kamu itu...",
+          options: [
+            {
+              t: "Heppie banget dan selalu pengen bikin doi ketawa 😊",
+              m: "Martin",
+            },
+            {
+              t: "Kalem, agak misterius, tapi aslinya perhatian poll 💭",
+              m: "James",
+            },
+            { t: "Peka banget sama hal kecil & super lembut 💗", m: "Juhoon" },
+            { t: "Enerjik, heboh, dan penuh kejutan 🌀", m: "Seonghyeon" },
+            { t: "Manis banget & bikin suasana jadi nyaman 🥰", m: "Keonho" },
+          ],
+        },
+        {
+          q: "Cokelat yang 'kamu banget' itu yang gimana?",
+          options: [
+            { t: "Cokelat klasik yang rasanya nendang 🍫", m: "Martin" },
+            {
+              t: "Dark chocolate yang elegan & kelihatan dewasa 🍷",
+              m: "James",
+            },
+            { t: "Cokelat dengan topping lucu yang gemesin 🍬", m: "Juhoon" },
+            {
+              t: "Cokelat dengan rasa unik yang gak ketebak 🍓",
+              m: "Seonghyeon",
+            },
+            { t: "Perpaduan manis & gurih yang nagih 🍯", m: "Keonho" },
+          ],
+        },
+        {
+          q: "Vibe Valentine impian kamu tuh kayak apa?",
+          options: [
+            { t: "Pake dekor lampu gemas & suasana cozy ✨", m: "Martin" },
+            { t: "Momen tenang yang bermakna banget 🕯️", m: "James" },
+            { t: "Saling tukar hadiah kecil pas lagi ngobrol 🎁", m: "Juhoon" },
+            {
+              t: "Main challenge seru yang bikin ngakak bareng 🎉",
+              m: "Seonghyeon",
+            },
+            { t: "Foto-foto estetik buat abadikan momen 📸", m: "Keonho" },
+          ],
+        },
+        {
+          q: "Cara paling romantis menurut kamu adalah...",
+          options: [
+            {
+              t: "Kasih surat cinta tulisan tangan + cokelat 🍫💌",
+              m: "Martin",
+            },
+            { t: "Kasih cokelat sambil bilang hal-hal tulus 💬", m: "James" },
+            { t: "Kasih cokelat plus sticky notes lucu 📝", m: "Juhoon" },
+            {
+              t: "Kasih cokelat yang bungkusnya unik banget 🎁",
+              m: "Seonghyeon",
+            },
+            {
+              t: "Ngasi cokelatnya pake senyuman paling manis 😊",
+              m: "Keonho",
+            },
+          ],
+        },
+        {
+          q: "Kamu paling seneng dibilang apa?",
+          options: [
+            { t: "Kamu inspiratif & penuh semangat! 💡", m: "Martin" },
+            { t: "Gaya kamu cool & dewasa banget 😎", m: "James" },
+            { t: "Kamu orangnya hangat & perhatian 😄", m: "Juhoon" },
+            { t: "Kamu seru, unik, dan gak ngebosenin 🎊", m: "Seonghyeon" },
+            { t: "Kamu charming & bikin nyaman 🤗", m: "Keonho" },
+          ],
+        },
+        {
+          q: "Kalo lagi mirror selfie berdua, gaya kamu...",
+          options: [
+            { t: "Ceria & ekspresif pol! 📸", m: "Martin" },
+            { t: "Cool & gaya andalan 🕶️", m: "James" },
+            { t: "Pose cute & manis 📷", m: "Juhoon" },
+            { t: "Playful & penuh energi 🎈", m: "Seonghyeon" },
+            { t: "Natural aja tapi tetep charming 💛", m: "Keonho" },
+          ],
+        },
+        {
+          q: "Quote Valentine yang pas buat kamu:",
+          options: [
+            { t: "“Kamu mood booster aku setiap hari!” 🥰", m: "Martin" },
+            { t: "“Tenang bareng kamu itu bahagia.” 💭", m: "James" },
+            { t: "“Makasih ya udah bikin aku senyum terus.” 💖", m: "Juhoon" },
+            {
+              t: "“Hari-hari makin berwarna bareng kamu!” 🎉",
+              m: "Seonghyeon",
+            },
+            { t: "“Bersamamu, aku bisa jadi diri sendiri.” 🌟", m: "Keonho" },
+          ],
+        },
+        {
+          q: "Hal yang paling bikin kamu tertarik:",
+          options: [
+            { t: "Sesuatu yang kreatif & penuh cerita 🎨", m: "Martin" },
+            { t: "Gaya elegan ala 'kakak-kakak' vibes 👑", m: "James" },
+            { t: "Orang yang ngertiin perasaan kita 🍀", m: "Juhoon" },
+            { t: "Suasana yang asik & penuh tawa 😆", m: "Seonghyeon" },
+            { t: "Vibe yang manis & bikin adem 🍯", m: "Keonho" },
+          ],
+        },
+        {
+          q: "Makna cokelat buat kamu itu...",
+          options: [
+            { t: "Cara aku bikin kamu happy 😊", m: "Martin" },
+            { t: "Tanda aku serius sama kamu 💌", m: "James" },
+            { t: "Bukti aku peduli hal kecil tentangmu 💕", m: "Juhoon" },
+            { t: "Biar hari kamu makin seru & asik 🎈", m: "Seonghyeon" },
+            { t: "Tanda aku udah nyaman banget sama kamu 🤗", m: "Keonho" },
+          ],
+        },
+      ];
+
+      const memberData = {
+        Martin: {
+          title: "Martin",
+          img: "https://media.suara.com/pictures/653x366/2026/01/02/21745-martin-cortis.jpg",
+          desc: "Cokelat kamu dari Martin, si Leader Kreatif! 🎨 Dia bakal kasih kamu cokelat penuh semangat bareng playlist lagu yang pas banget sama mood kamu. Harimu dijamin bakal riang dan gak bakal garing bareng dia!",
+        },
+        James: {
+          title: "James",
+          img: "https://media.suara.com/pictures/653x366/2025/12/24/98499-james-cortis.jpg",
+          desc: "Fix, James si Multitalenta Cool bakal kasih kamu cokelat! 🕶️ Dia tipe yang kalem tapi perhatiannya juara. Cokelatnya mungkin simpel, tapi pesannya dalem banget. Vibe-nya 'kakak banget' yang siap jagain kamu.",
+        },
+        Juhoon: {
+          title: "Juhoon",
+          img: "https://media.suara.com/pictures/653x366/2026/02/04/95067-juhoon-cortis.jpg",
+          desc: "Yeay, dapet cokelat dari Juhoon si Fun & Versatile! 🍀 Dia bakal kasih kamu cokelat dengan topping lucu yang dipikirin baik-baik. Rasanya kayak dapet hadiah dari bestie tapi ada bumbu-bumbu romantisnya. Manis pol!",
+        },
+        Seonghyeon: {
+          title: "Seonghyeon",
+          img: "https://media.suara.com/pictures/653x366/2026/01/23/65312-seonghyeon-cortis.jpg",
+          desc: "Dapet kejutan cokelat dari Seonghyeon si Visual Enerjik! ⚡ Siap-siap dapet cokelat unik dengan rasa yang tak terduga. Bersama dia, Valentine kamu bakal penuh tawa, kejutan, dan energi positif yang gak ada habisnya!",
+        },
+        Keonho: {
+          title: "Keonho",
+          img: "https://media.suara.com/pictures/653x366/2025/12/31/77594-keonho-cortis.jpg",
+          desc: "Aww, si Maknae Charming Keonho bakal kasih kamu cokelat! 🍯 Dia bakal kasih cokelat dengan senyum yang bikin hati auto meleleh. Cara memberinya mungkin malu-malu tapi manis banget, bikin kamu ngerasa paling spesial.",
+        },
+      };
+
+      let currentQuestionIndex = 0;
+      let scores = { Martin: 0, James: 0, Juhoon: 0, Seonghyeon: 0, Keonho: 0 };
+
+      function startQuiz() {
+        document.getElementById("start-container").style.display = "none";
+        document.getElementById("question-container").style.display = "block";
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const q = questions[currentQuestionIndex];
+        const progress = (currentQuestionIndex / questions.length) * 100;
+
+        document.getElementById("progress-fill").style.width = progress + "%";
+        document.getElementById("question-text").innerText = q.q;
+
+        const optionsList = document.getElementById("options-list");
+        optionsList.innerHTML = "";
+
+        const shuffledOptions = [...q.options].sort(() => Math.random() - 0.5);
+
+        shuffledOptions.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.className = "btn btn-option";
+          btn.innerText = opt.t;
+          btn.onclick = () => selectOption(opt.m);
+          optionsList.appendChild(btn);
+        });
+      }
+
+      function selectOption(member) {
+        scores[member]++;
+        currentQuestionIndex++;
+
+        if (currentQuestionIndex < questions.length) {
+          showQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("question-container").style.display = "none";
+        document.getElementById("result-container").style.display = "block";
+
+        let winner = "Martin";
+        let maxScore = -1;
+
+        for (const member in scores) {
+          if (scores[member] > maxScore) {
+            maxScore = scores[member];
+            winner = member;
+          }
+        }
+
+        const resultImg = document.getElementById("res-img");
+        resultImg.src = memberData[winner].img;
+        resultImg.style.display = "block";
+
+        document.getElementById("result-member").innerText =
+          memberData[winner].title;
+        document.getElementById("result-desc").innerText =
+          memberData[winner].desc;
+        createConfetti();
+      }
+
+      function createConfetti() {
+        for (let i = 0; i < 60; i++) {
+          const confetti = document.createElement("div");
+          confetti.className = "confetti";
+          confetti.style.left = Math.random() * 100 + "%";
+          confetti.style.backgroundColor = [
+            "#ff4d6d",
+            "#ff85a1",
+            "#ffd1dc",
+            "#c9184a",
+          ][Math.floor(Math.random() * 4)];
+          confetti.style.width = Math.random() * 8 + 5 + "px";
+          confetti.style.height = Math.random() * 8 + 5 + "px";
+          confetti.style.animation = `fall ${Math.random() * 2 + 1.5}s linear forwards`;
+          document.getElementById("quiz-card").appendChild(confetti);
+        }
+      }
+
+      const style = document.createElement("style");
+      style.innerHTML = `
+        @keyframes fall {
+            0% { transform: translateY(-50px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(600px) rotate(720deg); opacity: 0; }
+        }
+    `;
+      document.head.appendChild(style);
+    </script>
+
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

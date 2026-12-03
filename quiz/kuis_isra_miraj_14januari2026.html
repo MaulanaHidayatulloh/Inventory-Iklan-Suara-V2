@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Interaktif Isra Miraj</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Poppins:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --font-arabic: "Amiri", serif;
+        --font-body: "Poppins", sans-serif;
+      }
+
+      body {
+        font-family: var(--font-body);
+        background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        color: #f8fafc;
+        overflow-x: hidden;
+        position: relative;
+      }
+
+      /* Elemen Dekoratif Latar Belakang */
+      .islamic-bg {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        pointer-events: none;
+      }
+
+      /* Bintang Berkedip */
+      .star {
+        position: absolute;
+        background: white;
+        border-radius: 50%;
+        opacity: 0.5;
+        animation: twinkle var(--duration) infinite ease-in-out;
+      }
+
+      @keyframes twinkle {
+        0%,
+        100% {
+          opacity: 0.3;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.2);
+        }
+      }
+
+      /* Siluet Kakbah & Bulan di Bawah */
+      .bottom-decor {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 150px;
+        opacity: 0.15;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        padding: 0 5%;
+      }
+
+      .arabic-style {
+        font-family: var(--font-arabic);
+      }
+
+      .glass-card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 24px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+        z-index: 10;
+      }
+
+      .option-btn {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .option-btn:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.15);
+        transform: translateY(-2px);
+        border-color: #fbbf24;
+      }
+
+      .correct {
+        background: #059669 !important;
+        border-color: #10b981 !important;
+      }
+
+      .wrong {
+        background: #dc2626 !important;
+        border-color: #ef4444 !important;
+      }
+
+      .progress-bar {
+        transition: width 0.5s ease-in-out;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .animate-fade {
+        animation: fadeIn 0.5s forwards;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Latar Belakang Dekoratif -->
+    <div class="islamic-bg" id="stars-container">
+      <!-- Bulan Sabit di Pojok Kanan Atas -->
+      <svg
+        style="
+          position: absolute;
+          top: 40px;
+          right: 40px;
+          width: 60px;
+          height: 60px;
+          opacity: 0.6;
+          fill: #fbbf24;
+        "
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M12.1,22c-4.8,0-9-3.4-9.8-8.2c-1.1-6,2.8-11.7,8.8-12.8c1.1-0.2,2.1-0.2,3.2,0c-3.4,1.4-5.4,5.2-4.6,8.8 c0.8,3.6,4.1,6.2,7.7,6.2c0.4,0,0.8,0,1.2-0.1C17.4,19.3,15,22,12.1,22z"
+        />
+      </svg>
+
+      <!-- Siluet Kakbah (Gaya Minimalis) -->
+      <div class="bottom-decor">
+        <!-- Icon Kakbah Sederhana -->
+        <svg
+          style="width: 120px; height: 120px; fill: white"
+          viewBox="0 0 100 100"
+        >
+          <rect x="10" y="30" width="80" height="70" fill="#111" />
+          <rect x="10" y="45" width="80" height="5" fill="#fbbf24" />
+          <rect x="40" y="60" width="20" height="40" fill="#222" />
+        </svg>
+        <!-- Simbol Kubah/Masjid Sederhana -->
+        <svg
+          style="width: 150px; height: 100px; fill: white"
+          viewBox="0 0 100 60"
+        >
+          <path
+            d="M10,60 L90,60 L90,40 C90,40 80,10 50,10 C20,10 10,40 10,40 L10,60 Z"
+            fill="#0f172a"
+            stroke="white"
+            stroke-width="1"
+          />
+        </svg>
+      </div>
+    </div>
+
+    <div
+      id="quiz-container"
+      class="w-full max-w-lg glass-card p-6 md:p-8 animate-fade"
+    >
+      <!-- Header -->
+      <div class="text-center mb-8">
+        <h1
+          class="text-3xl md:text-4xl font-bold text-yellow-400 mb-2 arabic-style"
+        >
+          Kuis Isra Miraj
+        </h1>
+        <p class="text-blue-200 text-sm">
+          Uji wawasanmu tentang perjalanan agung Rasulullah SAW
+        </p>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full bg-white/10 rounded-full h-2 mb-8">
+        <div
+          id="progress"
+          class="progress-bar bg-yellow-500 h-2 rounded-full"
+          style="width: 0%"
+        ></div>
+      </div>
+
+      <!-- Question Section -->
+      <div id="question-box">
+        <p
+          id="question-text"
+          class="text-xl md:text-2xl font-semibold mb-6 leading-relaxed arabic-style text-yellow-50/90"
+        ></p>
+        <div id="options-container" class="space-y-3">
+          <!-- Options will be injected here -->
+        </div>
+      </div>
+
+      <!-- Result Section -->
+      <div id="result-box" class="hidden text-center py-10">
+        <div id="result-emoji" class="text-6xl mb-4">🏆</div>
+        <h2 class="text-3xl font-bold mb-2 arabic-style">Selesai!</h2>
+        <p id="final-score" class="text-xl mb-6 text-yellow-400 font-bold"></p>
+        <p id="score-message" class="text-blue-100 mb-8 px-4"></p>
+        <button
+          onclick="restartQuiz()"
+          class="bg-yellow-500 hover:bg-yellow-600 text-indigo-900 font-bold py-3 px-8 rounded-full transition duration-300"
+        >
+          Coba Lagi
+        </button>
+      </div>
+
+      <!-- Navigation Footer -->
+      <div
+        id="footer-info"
+        class="mt-8 flex justify-between items-center text-xs text-blue-300 border-t border-white/10 pt-4"
+      >
+        <span id="question-number">Pertanyaan 1 dari 8</span>
+        <span id="current-points">Skor: 0</span>
+      </div>
+    </div>
+
+    <script>
+      const quizData = [
+        {
+          question:
+            "Pada tanggal berapakah peristiwa Isra Miraj diperingati dalam kalender Hijriah?",
+          options: ["27 Rajab", "17 Ramadan", "12 Rabiul Awal", "1 Syawal"],
+          correct: 0,
+        },
+        {
+          question:
+            "Apa nama kendaraan super cepat yang dikendarai Rasulullah SAW dalam perjalanan Isra?",
+          options: ["Onta Merah", "Buraq", "Kuda Bersayap", "Al-Fil"],
+          correct: 1,
+        },
+        {
+          question:
+            "Siapa malaikat yang menemani Rasulullah SAW selama perjalanan menuju Sidratul Muntaha?",
+          options: [
+            "Malaikat Mikail",
+            "Malaikat Israfil",
+            "Malaikat Jibril",
+            "Malaikat Malik",
+          ],
+          correct: 2,
+        },
+        {
+          question:
+            "Dari masjid manakah Rasulullah SAW memulai perjalanan Isra?",
+          options: [
+            "Masjid Nabawi",
+            "Masjid Al-Aqsa",
+            "Masjidil Haram",
+            "Masjid Quba",
+          ],
+          correct: 2,
+        },
+        {
+          question:
+            "Apa perintah ibadah paling utama yang diterima langsung oleh Rasulullah dari Allah SWT saat Miraj?",
+          options: ["Zakat", "Puasa Ramadan", "Ibadah Haji", "Salat 5 Waktu"],
+          correct: 3,
+        },
+        {
+          question:
+            "Siapa Nabi yang ditemui Rasulullah SAW di langit ketujuh yang sedang bersandar di Baitul Makmur?",
+          options: [
+            "Nabi Musa AS",
+            "Nabi Ibrahim AS",
+            "Nabi Isa AS",
+            "Nabi Yusuf AS",
+          ],
+          correct: 1,
+        },
+        {
+          question:
+            "Apa nama tempat tertinggi dan terakhir dalam perjalanan Miraj Rasulullah SAW?",
+          options: [
+            "Jabal Nur",
+            "Maqam Ibrahim",
+            "Sidratul Muntaha",
+            "Raudhah",
+          ],
+          correct: 2,
+        },
+        {
+          question:
+            "Siapa sahabat Nabi yang pertama kali membenarkan peristiwa Isra Miraj tanpa ragu sedikit pun?",
+          options: [
+            "Umar bin Khattab",
+            "Utsman bin Affan",
+            "Ali bin Abi Thalib",
+            "Abu Bakar Ash-Shiddiq",
+          ],
+          correct: 3,
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+      let canAnswer = true;
+
+      const questionText = document.getElementById("question-text");
+      const optionsContainer = document.getElementById("options-container");
+      const progress = document.getElementById("progress");
+      const questionNumber = document.getElementById("question-number");
+      const currentPoints = document.getElementById("current-points");
+      const questionBox = document.getElementById("question-box");
+      const resultBox = document.getElementById("result-box");
+      const footerInfo = document.getElementById("footer-info");
+
+      // Membuat bintang di background secara dinamis
+      function createStars() {
+        const container = document.getElementById("stars-container");
+        for (let i = 0; i < 50; i++) {
+          const star = document.createElement("div");
+          star.className = "star";
+          const size = Math.random() * 3 + "px";
+          star.style.width = size;
+          star.style.height = size;
+          star.style.left = Math.random() * 100 + "%";
+          star.style.top = Math.random() * 100 + "%";
+          star.style.setProperty("--duration", Math.random() * 3 + 2 + "s");
+          container.appendChild(star);
+        }
+      }
+
+      function loadQuestion() {
+        canAnswer = true;
+        const currentData = quizData[currentQuestion];
+
+        questionText.innerText = currentData.question;
+        optionsContainer.innerHTML = "";
+
+        currentData.options.forEach((option, index) => {
+          const button = document.createElement("button");
+          button.innerText = option;
+          button.classList.add(
+            "option-btn",
+            "w-full",
+            "text-left",
+            "p-4",
+            "rounded-xl",
+            "text-sm",
+            "md:text-base",
+          );
+          button.onclick = () => checkAnswer(index, button);
+          optionsContainer.appendChild(button);
+        });
+
+        const progressPercent = ((currentQuestion + 1) / quizData.length) * 100;
+        progress.style.width = `${progressPercent}%`;
+        questionNumber.innerText = `Pertanyaan ${currentQuestion + 1} dari ${quizData.length}`;
+      }
+
+      function checkAnswer(selectedIndex, button) {
+        if (!canAnswer) return;
+        canAnswer = false;
+
+        const correctIndex = quizData[currentQuestion].correct;
+        const allButtons = optionsContainer.getElementsByTagName("button");
+
+        if (selectedIndex === correctIndex) {
+          button.classList.add("correct");
+          score += 12.5;
+          currentPoints.innerText = `Skor: ${Math.round(score)}`;
+        } else {
+          button.classList.add("wrong");
+          allButtons[correctIndex].classList.add("correct");
+        }
+
+        setTimeout(() => {
+          currentQuestion++;
+          if (currentQuestion < quizData.length) {
+            loadQuestion();
+          } else {
+            showResults();
+          }
+        }, 1200);
+      }
+
+      function showResults() {
+        questionBox.classList.add("hidden");
+        footerInfo.classList.add("hidden");
+        resultBox.classList.remove("hidden");
+
+        const roundedScore = Math.round(score);
+        document.getElementById("final-score").innerText =
+          `Skor Kamu: ${roundedScore}`;
+
+        let message = "";
+        let emoji = "🏆";
+
+        if (roundedScore === 100) {
+          message =
+            "Maa sha Allah! Sempurna! Kamu memiliki pengetahuan yang luar biasa tentang Isra Miraj.";
+          emoji = "🌟";
+        } else if (roundedScore >= 75) {
+          message =
+            "Bagus sekali! Kamu sudah memahami banyak detail penting dari perjalanan agung ini.";
+          emoji = "👏";
+        } else if (roundedScore >= 50) {
+          message =
+            "Cukup baik! Mari tingkatkan lagi pemahamanmu dengan membaca kisah lengkapnya.";
+          emoji = "📚";
+        } else {
+          message =
+            "Tetap semangat! Peristiwa Isra Miraj adalah ilmu yang berharga, yuk pelajari lagi!";
+          emoji = "💪";
+        }
+
+        document.getElementById("score-message").innerText = message;
+        document.getElementById("result-emoji").innerText = emoji;
+      }
+
+      function restartQuiz() {
+        currentQuestion = 0;
+        score = 0;
+        currentPoints.innerText = "Skor: 0";
+        resultBox.classList.add("hidden");
+        questionBox.classList.remove("hidden");
+        footerInfo.classList.remove("hidden");
+        loadQuestion();
+      }
+
+      window.onload = () => {
+        createStars();
+        loadQuestion();
+      };
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

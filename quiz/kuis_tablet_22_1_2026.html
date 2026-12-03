@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Kuis: Tablet Apa yang Cocok Buat Kamu?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap");
+
+      :root {
+        --safe-area-inset-bottom: env(safe-area-inset-bottom);
+      }
+
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background: #050000;
+        /* Aurora Hitam Merah Glow */
+        background-image:
+          radial-gradient(at 0% 0%, hsla(0, 100%, 10%, 1) 0, transparent 50%),
+          radial-gradient(at 50% 10%, hsla(0, 80%, 15%, 1) 0, transparent 60%),
+          radial-gradient(
+            at 100% 0%,
+            hsla(350, 100%, 10%, 1) 0,
+            transparent 50%
+          );
+        min-height: 100vh;
+        color: #ffffff;
+        overflow-x: hidden;
+      }
+
+      .aurora-card {
+        background: rgba(10, 0, 0, 0.85);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border-radius: 28px;
+        border: 1px solid rgba(255, 0, 0, 0.15);
+        box-shadow: 0 20px 50px -15px rgba(255, 0, 0, 0.2);
+      }
+
+      .hero-image {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 50, 50, 0.2);
+      }
+
+      /* Tombol Pilihan yang Lebih Putih Menyala */
+      .option-btn {
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: rgba(255, 255, 255, 0.9);
+        -webkit-tap-highlight-color: transparent;
+        min-height: 72px;
+      }
+
+      .option-btn:active {
+        transform: scale(0.97);
+        background: rgba(255, 255, 255, 0.95);
+        border-color: #ffffff;
+        color: #000000; /* Teks jadi hitam saat ditekan agar kontras */
+        box-shadow: 0 0 25px rgba(255, 255, 255, 0.4);
+      }
+
+      .btn-glow {
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        background: linear-gradient(135deg, #cc0000 0%, #ff1111 100%);
+      }
+
+      .btn-glow:active {
+        transform: scale(0.95);
+      }
+
+      .progress-bar-glow {
+        box-shadow: 0 0 12px rgba(255, 0, 0, 0.8);
+      }
+
+      .text-gradient {
+        background: linear-gradient(to right, #ff4d4d, #ff0000, #ff9999);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        filter: drop-shadow(0 0 5px rgba(255, 0, 0, 0.3));
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(15px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .animate-in {
+        animation: slideIn 0.4s ease-out forwards;
+      }
+
+      .red-dot {
+        width: 6px;
+        height: 6px;
+        background: #ff0000;
+        border-radius: 50%;
+        display: inline-block;
+        box-shadow: 0 0 8px #ff0000;
+      }
+    </style>
+  </head>
+  <body class="flex flex-col items-center justify-center p-4 sm:p-6">
+    <div
+      id="quiz-container"
+      class="w-full max-w-md aurora-card p-5 md:p-8 animate-in"
+    >
+      <!-- Start Screen -->
+      <div id="start-screen" class="text-center">
+        <div class="mb-6 relative">
+          <div
+            class="absolute -inset-2 bg-red-600/20 rounded-3xl blur-xl"
+          ></div>
+          <img
+            src="https://media.suara.com/pictures/653x366/2025/11/14/65482-ilustrasi-tablet-untuk-desain-grafis.jpg"
+            alt="[Ilustrasi Tablet Desain]"
+            class="relative hero-image"
+            onerror="this.style.display = 'none'"
+          />
+        </div>
+
+        <h1 class="text-2xl font-extrabold mb-4 leading-tight">
+          <span class="text-gradient text-balance"
+            >KUIS: Tablet Apa yang Paling Cocok Sama Gaya Hidup Kamu?</span
+          >
+        </h1>
+        <p class="text-gray-400 mb-8 text-base leading-relaxed px-2">
+          Bingung pilih gadget? Cari tahu tablet mana yang paling "kamu banget"
+          dalam hitungan detik! 🚀
+        </p>
+
+        <button
+          onclick="startQuiz()"
+          class="btn-glow w-full text-white font-bold py-4 px-6 rounded-2xl shadow-lg shadow-red-900/40 flex items-center justify-center gap-2 mb-4"
+        >
+          <span>Cek Tablet yang Aku Banget</span>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-5 w-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M14 5l7 7m0 0l-7 7m7-7H3"
+            />
+          </svg>
+        </button>
+
+        <div class="flex items-center justify-center gap-2 py-2">
+          <div class="flex -space-x-2">
+            <div
+              class="w-6 h-6 rounded-full bg-red-900 border-2 border-black"
+            ></div>
+            <div
+              class="w-6 h-6 rounded-full bg-red-600 border-2 border-black"
+            ></div>
+            <div
+              class="w-6 h-6 rounded-full bg-red-400 border-2 border-black"
+            ></div>
+          </div>
+          <p
+            class="text-[10px] text-gray-500 font-semibold uppercase tracking-wider"
+          >
+            Dilihat oleh 5.000+ orang
+          </p>
+        </div>
+      </div>
+
+      <!-- Quiz Screen -->
+      <div id="quiz-screen" class="hidden">
+        <div class="mb-8">
+          <div class="flex justify-between items-center mb-2">
+            <span
+              id="progress-text"
+              class="text-[10px] font-bold text-red-500 uppercase tracking-widest"
+              >Pertanyaan 1 / 7</span
+            >
+            <span id="percent-text" class="text-[10px] text-gray-500 font-mono"
+              >14%</span
+            >
+          </div>
+          <div class="w-full bg-white/5 rounded-full h-1 overflow-hidden">
+            <div
+              id="progress-bar"
+              class="bg-red-600 h-full progress-bar-glow transition-all duration-300"
+              style="width: 14%"
+            ></div>
+          </div>
+        </div>
+
+        <h2
+          id="question-text"
+          class="text-xl font-bold text-white mb-8 leading-snug"
+        >
+          Memuat...
+        </h2>
+
+        <div id="options-container" class="grid grid-cols-1 gap-3">
+          <!-- Tombol pilihan akan muncul di sini -->
+        </div>
+      </div>
+
+      <!-- Result Screen -->
+      <div id="result-screen" class="hidden">
+        <div class="text-center mb-6">
+          <div
+            class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 text-[10px] font-bold uppercase mb-4"
+          >
+            <span class="red-dot animate-pulse"></span>
+            Analisis Cocok
+          </div>
+          <h2 id="result-title" class="text-2xl font-bold text-white mb-2">
+            Menganalisis...
+          </h2>
+          <p
+            id="result-desc"
+            class="text-gray-400 text-sm leading-relaxed mb-6"
+          ></p>
+        </div>
+
+        <div class="bg-white/5 rounded-2xl p-5 border border-white/10 mb-6">
+          <h4 class="font-bold text-white text-sm mb-4 flex items-center gap-2">
+            <span class="text-red-500">★</span> Pilihan Terbaik Untukmu:
+          </h4>
+          <div id="recommendation-list" class="space-y-4">
+            <!-- List rekomendasi -->
+          </div>
+        </div>
+
+        <button
+          onclick="resetQuiz()"
+          class="w-full py-3 text-gray-500 hover:text-red-400 transition-colors text-xs font-semibold flex items-center justify-center gap-2"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-4 w-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+            />
+          </svg>
+          Ulangi Kuis
+        </button>
+      </div>
+    </div>
+
+    <!-- Footer Mobile -->
+    <p class="mt-8 text-center text-gray-700 text-[10px] px-6">
+      © 2024 Tech Finder. Aurora Red Edition.
+    </p>
+
+    <script>
+      const questions = [
+        {
+          question: "Fokus utama penggunaan tablet harianmu?",
+          options: [
+            { text: "Nonton film & streaming 🍿", type: "A" },
+            { text: "Meeting & olah data 📁", type: "B" },
+            { text: "Sketsa & ilustrasi 🎨", type: "C" },
+            { text: "Gaming berat 🎮", type: "D" },
+          ],
+        },
+        {
+          question: "Fitur hardware paling krusial?",
+          options: [
+            { text: "Speaker & baterai awet 🔋", type: "A" },
+            { text: "Keyboard & trackpad ⌨️", type: "B" },
+            { text: "Warna layar & Stylus ✏️", type: "C" },
+            { text: "Prosesor kencang ⚡", type: "D" },
+          ],
+        },
+        {
+          question: "Berapa budget yang disiapkan?",
+          options: [
+            { text: "Di bawah 4 Juta 💸", type: "A" },
+            { text: "5 - 8 Juta 💳", type: "B" },
+            { text: "9 - 15 Juta 💰", type: "C" },
+            { text: "Terbaik (No Limit) 💎", type: "D" },
+          ],
+        },
+        {
+          question: "Gaya mobilitasmu?",
+          options: [
+            { text: "Santai di rumah 🏠", type: "A" },
+            { text: "Kafe & kantor ☕", type: "B" },
+            { text: "Cari inspirasi outdoor 🌳", type: "C" },
+            { text: "Pengganti PC utama 🖥️", type: "D" },
+          ],
+        },
+        {
+          question: "Aplikasi yang paling sering dibuka?",
+          options: [
+            { text: "YouTube, Netflix 📺", type: "A" },
+            { text: "Excel, Notion, Zoom 📈", type: "B" },
+            { text: "Procreate, Canva 📸", type: "C" },
+            { text: "Genshin, PUBG 🕹️", type: "D" },
+          ],
+        },
+        {
+          question: "Preferensi ekosistem?",
+          options: [
+            { text: "Android 🤖", type: "A" },
+            { text: "Apple iPadOS 🍎", type: "B" },
+            { text: "Apapun layarnya 🎞️", type: "C" },
+            { text: "Integrasi terbaik 🔗", type: "D" },
+          ],
+        },
+        {
+          question: "Target durasi pemakaian?",
+          options: [
+            { text: "1-2 tahun ⏱️", type: "A" },
+            { text: "3-4 tahun 🎓", type: "B" },
+            { text: "Sampai rusak 🛠️", type: "C" },
+            { text: "Future-proof 🚀", type: "D" },
+          ],
+        },
+      ];
+
+      const results = {
+        A: {
+          title: "The Entertainment King 🎬",
+          desc: "Kamu butuh jendela hiburan portabel yang nyaman di mata dan ringan di kantong.",
+          items: [
+            {
+              name: "Xiaomi Redmi Pad SE",
+              detail: "Layar 90Hz & 4 Speaker Dolby Atmos.",
+            },
+            {
+              name: "Samsung Galaxy Tab A9+",
+              detail: "Stabil dengan fitur multitasking dasar.",
+            },
+          ],
+        },
+        B: {
+          title: "The Productivity Warrior 💼",
+          desc: "Tablet bagimu adalah alat tempur untuk menaklukkan deadline di mana saja.",
+          items: [
+            {
+              name: "Samsung Galaxy Tab S9 FE",
+              detail: "Sudah include S-Pen & tahan air (IP68).",
+            },
+            {
+              name: "iPad Air (M2)",
+              detail: "Sangat kencang & cocok untuk editing dokumen.",
+            },
+          ],
+        },
+        C: {
+          title: "The Creative Soul 🎨",
+          desc: "Layar adalah kanvasmu. Butuh akurasi warna tinggi & respon pena tanpa delay.",
+          items: [
+            {
+              name: "iPad Pro (M4)",
+              detail: "Layar OLED tercanggih untuk desain grafis.",
+            },
+            {
+              name: "Xiaomi Pad 6S Pro",
+              detail: "Resolusi 3K tajam untuk visual detail.",
+            },
+          ],
+        },
+        D: {
+          title: "The Ultimate Power User 🚀",
+          desc: "Hanya spek tertinggi yang bisa memuaskan kebutuhan multitasking beratmu.",
+          items: [
+            {
+              name: "Galaxy Tab S10 Ultra",
+              detail: "Layar raksasa 14.6 inci pengganti PC.",
+            },
+            {
+              name: "iPad Pro 13-inch",
+              detail: "Performa selevel laptop profesional.",
+            },
+          ],
+        },
+      };
+
+      let currentIdx = 0;
+      let score = [];
+
+      function startQuiz() {
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        const q = questions[currentIdx];
+        const progress = ((currentIdx + 1) / questions.length) * 100;
+
+        document.getElementById("question-text").innerText = q.question;
+        document.getElementById("progress-text").innerText =
+          `Pertanyaan ${currentIdx + 1} / ${questions.length}`;
+        document.getElementById("percent-text").innerText =
+          `${Math.round(progress)}%`;
+        document.getElementById("progress-bar").style.width = `${progress}%`;
+
+        const container = document.getElementById("options-container");
+        container.innerHTML = "";
+
+        q.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.className =
+            "option-btn w-full text-left px-5 py-4 rounded-xl text-sm font-semibold flex justify-between items-center";
+          btn.innerHTML = `
+                    <span>${opt.text}</span>
+                    <span class="opacity-40">→</span>
+                `;
+          btn.onclick = () => handleSelect(opt.type);
+          container.appendChild(btn);
+        });
+      }
+
+      function handleSelect(type) {
+        score.push(type);
+        if (currentIdx < questions.length - 1) {
+          currentIdx++;
+          renderQuestion();
+        } else {
+          calculateResult();
+        }
+      }
+
+      function calculateResult() {
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+
+        const counts = {};
+        score.forEach((s) => (counts[s] = (counts[s] || 0) + 1));
+
+        let winner = "A";
+        let max = 0;
+        for (const key in counts) {
+          if (counts[key] > max) {
+            max = counts[key];
+            winner = key;
+          }
+        }
+
+        const data = results[winner];
+        document.getElementById("result-title").innerText = data.title;
+        document.getElementById("result-desc").innerText = data.desc;
+
+        const listContainer = document.getElementById("recommendation-list");
+        listContainer.innerHTML = "";
+
+        data.items.forEach((item) => {
+          const div = document.createElement("div");
+          div.className =
+            "bg-white/[0.05] rounded-xl p-4 border border-white/10";
+          div.innerHTML = `
+                    <h5 class="text-white font-bold text-sm mb-1">${item.name}</h5>
+                    <p class="text-gray-500 text-[11px] leading-tight">${item.detail}</p>
+                `;
+          listContainer.appendChild(div);
+        });
+      }
+
+      function resetQuiz() {
+        currentIdx = 0;
+        score = [];
+        document.getElementById("result-screen").classList.add("hidden");
+        document.getElementById("start-screen").classList.remove("hidden");
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

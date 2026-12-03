@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simulasi TKA Bahasa Indonesia Kelas 6</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap");
+      body {
+        font-family: "Quicksand", sans-serif;
+        background: #f0f4f0;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.8)),
+          url("https://images.unsplash.com/photo-1441974231531-c6227db76b6e?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80");
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        min-height: 100vh;
+      }
+
+      .glass-panel {
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 10px 40px rgba(0, 50, 0, 0.1);
+      }
+
+      .quiz-container {
+        max-width: 600px;
+        max-height: 600px;
+        width: 95%;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .content-scroll {
+        overflow-y: auto;
+        flex-grow: 1;
+        padding-right: 8px;
+      }
+
+      .content-scroll::-webkit-scrollbar {
+        width: 5px;
+      }
+
+      .content-scroll::-webkit-scrollbar-thumb {
+        background: #2d5a27;
+        border-radius: 10px;
+      }
+
+      .option-btn {
+        transition: all 0.2s ease;
+      }
+
+      .correct {
+        background-color: #dcfce7 !important;
+        border-color: #22c55e !important;
+        color: #166534 !important;
+      }
+
+      .wrong {
+        background-color: #fee2e2 !important;
+        border-color: #ef4444 !important;
+        color: #991b1b !important;
+      }
+    </style>
+  </head>
+  <body class="flex items-center justify-center p-4">
+    <div id="app" class="quiz-container glass-panel rounded-3xl p-6 md:p-8">
+      <!-- Konten diinjeksi melalui JavaScript -->
+    </div>
+    <script>
+      const gameId = "TKA_B_INDONESIA_ORDERED_20260218";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyBEgka3bdU5YtzRkAna2KCO0EfoFeXkGPA",
+        authDomain: "guide-17e15.firebaseapp.com",
+        databaseURL: "https://guide-17e15.firebaseio.com",
+        projectId: "guide-17e15",
+        storageBucket: "guide-17e15.firebasestorage.app",
+        messagingSenderId: "291571684086",
+        appId: "1:291571684086:web:a7a80e74e2c90a3c6212d7",
+      };
+
+      firebase.initializeApp(firebaseConfig);
+      const database = firebase.database();
+
+      // Database Teks
+      const fullText1 = `<b>Teks 1: Danau untuk Semua</b><br><br>Di hutan ada sebuah danau tempat semua binatang minum. Suatu pagi, air danau menjadi kotor karena Rino si badak berendam di dalamnya. Binatang-binatang lain jadi tidak bisa minum. Namun, mereka takut menegur Rino karena badannya besar dan bercula. Mereka diam seribu bahasa. Rino malah merasa bangga karena jadi pusat perhatian.<br><br>Esoknya, Rino masih berendam. Binatang-binatang makin kehausan. "Aduh, bagaimana ini?" ujar Bani si kelinci. Hewan lain juga mulai gelisah. Binatang-binarang hutan pun berkumpul dan bermusyawarah. Hari si harimau mengusulkan agar meminta bantuan Ucil si kancil. "Setuju!!" semua binatang berteriak antusias.<br><br>Ucil menemui Rino. "Selamat siang. Maaf mengganggu Tuan. Ada kabar penting," kata Ucil dengan lembut. Rino segera bangun. Ia merasa tersanjung dengan ucapan Ucil. "Kabar penting? Cepat bicara!" kata Rino.<br><br>"Hamba kasihan kepada Tuan. Badan besar berendam di danau kecil. Tidak pantas, Tuan. Oh ya, ada makhluk yang menutup jalan air supaya tidak mengalir. Sayang, makhluk itu tidak kelihatan oleh mata kita, dia makhluk gaib," lanjut Ucil. Rino mengerutkan dahinya. "Percayalah, Tuan" bujuk Ucil.<br><br>Rino segera berjalan menuju pohon nangka. Ia pun mengawasi pohon nangka itu selama setengah hari. Sementara itu, binatang yang lain bergantian datang untuk minum air danau. Rino selesai mengawasi pohon nangka. Ia kembali menuju danau. Sementara, binatang lainnya sudah meninggalkan danau. Mereka sudah tidak haus lagi.`;
+
+      const fullText2 = `<b>Teks 2: Kenthus yang Sombong</b><br><br>Di tengah padang rumput terdapat kolam. Kolam itu dihuni banyak katak. Kenthus adalah anak katak yang paling besar dan kuat. Dia merasa tidak terkalahkan. Suatu pagi Kenthus melompat di padang rumput. Ada seekor anak lembu. Ia sedang bermain dan berlari-lari. Anak lembu itu menjulurkan lidahnya untuk makan. Lidahnya mengenai Kenthus.<br><br>Kenthus melompat. “Berani makhluk ini mengusikku!” kata Kenthus sembari menuju ke tepi kolam. Kenthus sampai di tepi kolam. “Kenthus, mengapa kamu terengah-engah?” tanya Naka. “Wajahmu terlihat pucat,” kata Tata. “Lihatlah di padang rumput itu. Makhluk itu sangat sombong. Ia tadi hendak menelanku!” kata Kenthus dengan napas terengah-engah.<br><br>Koko, kakak Kenthus, menjelaskan. “Makhluk itu anak lembu. Anak lembu tidak jahat. Lembu tidak makan katak. Ia hanya makan rumput.” “Aku tidak percaya. Tadi, aku dikejarnya dan hampir ditendang olehnya,” jawab Kenthus menggebu-gebu. Koko hanya diam mendengar adiknya berbicara.<br><br>“Aku sebenarnya bisa melawannya dengan mengembungkan diriku,” lanjut Kenthus dengan bangga. “Kamu tidak akan dapat menandingi lembu itu. Perbuatan kamu berbahaya,” kata Koko. Kenthus mengembungkan tubuhnya. Perutnya membesar secara berlebihan. Tiba-tiba ia jatuh lemas. Perutnya terasa sakit. Perlahan-lahan ia mengempiskan tubuhnya. Akhirnya tubuh Kenthus kembali ke ukuran semula.<br><br>“Kenthus, kamu tidak apa-apa?” tanya Koko. “Aku baik- saja. Maafkan aku, Kak. Aku tidak mendengar kata-katamu,” kata Kenthus sembari menunduk.`;
+
+      const fullText3 = `<b>Teks 3: Hewan Pemakan Daun, Apa Itu?</b><br><br>Hewan bisa dibagi menjadi tiga kelompok berdasarkan makanan mereka. Karnivora, hewan pemakan daging. Contoh hewan karnivora adalah singa. Selanjutnya herbivora, yaitu hewan pemakan tumbuhan. Sapi adalah contoh hewan herbivora. Terakhir, hewan omnivora, yaitu hewan pemakan daging dan tumbuhan, seperti beruang.<br><br>Dari kelompok herbivora, ada hewan yang hanya makan daun saja. Mereka disebut folivora. Hewan folivora hanya makan daun untuk hidup. Namun, daun itu susah untuk dicerna, apalagi kalau sudah tua. Kadang-kadang daun juga mengandung zat yang bisa berbahaya.<br><br>Agar bisa mencerna daun, tubuh hewan folivora punya cara khusus. Mereka punya usus yang panjang agar makanan bisa diproses lebih lama. Tubuh hewan folivora bekerja lebih lambat, jadi tidak terlalu banyak bergerak. Di dalam perut hewan folivora juga ada bakteri baik yang membantu mencerna daun. Beberapa hewan folivora lebih suka daun muda karena lebih lembut dan mudah dimakan.<br><br>Ada beberapa contoh hewan folivora yang hidup di alam. Misalnya, panda yang makan daun bambu. Ada juga koala yang makan daun eukaliptus. Mereka tinggal di hutan dan sangat bergantung pada daun untuk makan. Karena itu, hutan tempat mereka tinggal harus dijaga supaya mereka bisa terus hidup.`;
+
+      const quizData = [
+        // KELOMPOK TEKS 1
+        {
+          text: fullText1,
+          question:
+            "Berdasarkan Teks 1, mengapa binatang lain diam seribu bahasa saat air danau dikotori Rino?",
+          options: [
+            "Karena mereka sedang sakit tenggorokan",
+            "Karena mereka takut pada Rino yang besar dan bercula",
+            "Karena mereka tidak butuh minum",
+            "Karena mereka tidak melihat Rino",
+          ],
+          answer: 1,
+          explanation:
+            "Teks 1 menyebutkan binatang takut menegur Rino karena badannya besar dan bercula.",
+        },
+        {
+          text: fullText1,
+          question:
+            "Kapan binatang lain akhirnya bisa minum air danau di Teks 1?",
+          options: [
+            "Saat Rino tertidur pulas",
+            "Saat Rino sedang mengawasi pohon nangka",
+            "Saat hujan turun membersihkan danau",
+            "Saat Ucil meminta izin Rino",
+          ],
+          answer: 1,
+          explanation:
+            "Saat Rino pergi ke pohon nangka selama setengah hari, binatang lain bergantian datang untuk minum.",
+        },
+        {
+          text: fullText1,
+          question: "Mengapa Ucil si Kancil disebut tokoh yang cerdik?",
+          options: [
+            "Karena ia bisa berlari sangat cepat",
+            "Karena ia mampu menggunakan akal untuk memecahkan masalah tanpa kekerasan",
+            "Karena ia badannya paling kecil",
+            "Karena ia berani melawan Rino secara fisik",
+          ],
+          answer: 1,
+          explanation:
+            "Kecerdikan Ucil terlihat saat ia membohongi Rino demi kepentingan hewan lain agar bisa minum.",
+        },
+        {
+          text: fullText1,
+          question: "Mana yang merupakan amanat utama dari Teks 1?",
+          options: [
+            "Jangan pernah percaya pada kancil",
+            "Jangan egois menggunakan fasilitas yang merupakan hak bersama",
+            "Berendamlah di danau saat siang hari",
+            "Harimau adalah pemimpin yang paling hebat",
+          ],
+          answer: 1,
+          explanation:
+            "Teks ini menyindir sikap egois Rino yang menguasai danau sendirian.",
+        },
+        // KELOMPOK TEKS 2
+        {
+          text: fullText2,
+          question:
+            "Dalam Teks 2, mengapa wajah Kenthus terlihat pucat dan ia terengah-engah?",
+          options: [
+            "Karena ia baru saja berenang sangat jauh",
+            "Karena ia ketakutan setelah lidah lembu mengenainya",
+            "Karena ia sedang sakit perut",
+            "Karena ia terlalu banyak tertawa",
+          ],
+          answer: 1,
+          explanation:
+            "Kenthus merasa terancam (dikira mau dimakan) sehingga lari ke tepi kolam dengan ketakutan.",
+        },
+        {
+          text: fullText2,
+          question: "Apa nasihat Koko yang diabaikan oleh Kenthus di Teks 2?",
+          options: [
+            "Lembu adalah hewan yang jahat",
+            "Kenthus tidak akan bisa menandingi lembu",
+            "Kenthus harus pindah kolam",
+            "Kenthus harus makan rumput",
+          ],
+          answer: 1,
+          explanation:
+            "Koko sudah memperingatkan: 'Kamu tidak akan dapat menandingi lembu itu.'",
+        },
+        {
+          text: fullText2,
+          question:
+            "Siapa saja teman Kenthus yang menanyakan kondisinya di tepi kolam?",
+          options: [
+            "Naka dan Tata",
+            "Naka dan Koko",
+            "Tata dan Ucil",
+            "Rino dan Bani",
+          ],
+          answer: 0,
+          explanation:
+            "Naka bertanya mengapa terengah, dan Tata menyebut wajahnya pucat.",
+        },
+        {
+          text: fullText2,
+          question:
+            "Pesan moral apa yang bisa diambil dari kisah Kenthus di Teks 2?",
+          options: [
+            "Lidah lembu sangat panjang",
+            "Kesombongan dan memaksakan diri bisa mencelakai diri sendiri",
+            "Jangan pernah bermain di padang rumput",
+            "Katak harus takut pada lembu",
+          ],
+          answer: 1,
+          explanation:
+            "Kenthus sakit perut karena memaksakan diri mengembung demi kesombongan.",
+        },
+        // KELOMPOK TEKS 3
+        {
+          text: fullText3,
+          question: "Apa yang dimaksud dengan hewan folivora menurut Teks 3?",
+          options: [
+            "Hewan pemakan segala jenis daging",
+            "Hewan herbivora yang hanya memakan daun",
+            "Hewan pemakan biji-bijian",
+            "Hewan yang tinggal di dalam air",
+          ],
+          answer: 1,
+          explanation:
+            "Teks 3: 'Dari kelompok herbivora, ada hewan yang hanya makan daun saja. Mereka disebut folivora.'",
+        },
+        {
+          text: fullText3,
+          question: "Mengapa hewan folivora memiliki usus yang panjang?",
+          options: [
+            "Agar bisa lari lebih cepat",
+            "Agar daun yang sulit dicerna bisa diproses lebih lama",
+            "Untuk menyimpan cadangan air",
+            "Untuk mengeluarkan zat berbahaya",
+          ],
+          answer: 1,
+          explanation:
+            "Sesuai teks, daun susah dicerna sehingga butuh usus panjang untuk proses lama.",
+        },
+        {
+          text: fullText3,
+          question: "Apa fungsi bakteri baik dalam perut hewan folivora?",
+          options: [
+            "Menghasilkan warna daun",
+            "Membantu mencerna daun",
+            "Melawan hewan karnivora",
+            "Memperpanjang usus",
+          ],
+          answer: 1,
+          explanation:
+            "Teks 3: 'Di dalam perut hewan folivora juga ada bakteri baik yang membantu mencerna daun.'",
+        },
+        {
+          text: fullText3,
+          question: "Apa ide pokok dari paragraf terakhir Teks 3?",
+          options: [
+            "Cara kerja tubuh hewan folivora",
+            "Bakteri baik dalam perut hewan",
+            "Pentingnya menjaga hutan bagi kelangsungan hidup hewan folivora",
+            "Jenis-jenis daun bambu di hutan",
+          ],
+          answer: 2,
+          explanation:
+            "Paragraf terakhir menekankan penjagaan hutan agar hewan folivora bisa terus hidup.",
+        },
+        // KELOMPOK PENGETAHUAN UMUM / ANALISIS
+        {
+          text: "Analisis Struktur Teks",
+          question:
+            "Teks 1 dan Teks 2 termasuk jenis narasi fiksi, sedangkan Teks 3 termasuk jenis...",
+          options: ["Fabel", "Puisi", "Teks Informasi/Eksposisi", "Hikayat"],
+          answer: 2,
+          explanation:
+            "Teks 3 berisi fakta ilmiah dan informasi, bukan cerita rekaan (fiksi).",
+        },
+        {
+          text: "Unsur Fiksi",
+          question:
+            "Dalam teks fiksi, tokoh yang memiliki sifat baik dan sering menjadi pusat cerita disebut...",
+          options: ["Antagonis", "Protagonis", "Tritagonis", "Figuran"],
+          answer: 1,
+          explanation:
+            "Protagonis adalah tokoh utama yang biasanya berwatak baik.",
+        },
+        {
+          text: "Istilah Sastra",
+          question:
+            "Latar dalam sebuah cerita mencakup hal-hal berikut, kecuali...",
+          options: [
+            "Tempat kejadian",
+            "Waktu kejadian",
+            "Suasana kejadian",
+            "Nama penulis cerita",
+          ],
+          answer: 3,
+          explanation: "Nama penulis bukan bagian dari latar (setting) cerita.",
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+      let username = "";
+
+      const app = document.getElementById("app");
+
+      function startScreen() {
+        app.innerHTML = `
+                <div class="text-center space-y-6 flex flex-col items-center">
+                    <div class="bg-green-100 p-6 rounded-full">
+                        <svg class="w-16 h-16 text-green-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                    </div>
+                    <div class="space-y-2">
+                        <h1 class="text-2xl font-black text-green-900 leading-tight">Simulasi TKA</h1>
+                        <h2 class="text-xl font-bold text-green-800">Bahasa Indonesia Kelas 6 SD</h2>
+                        <p class="text-sm font-semibold text-green-700 bg-green-100 px-3 py-1 rounded-full inline-block">15 soal Materi Teks Fiksi dan Eksposisi</p>
+                    </div>
+                    <button onclick="quizScreen()" class="w-full bg-green-700 hover:bg-green-800 text-white font-bold py-4 rounded-2xl shadow-lg transition-all">Mulai Ujian</button>
+                </div>
+            `;
+      }
+
+      function quizScreen() {
+        const q = quizData[currentQuestion];
+        app.innerHTML = `
+                <div class="flex flex-col h-full space-y-4">
+                    <div class="flex justify-between items-center text-xs font-bold text-green-700 uppercase tracking-widest">
+                        <span>Soal ${currentQuestion + 1} / ${quizData.length}</span>
+                        <span>Skor: ${score}</span>
+                    </div>
+                    
+                    <div class="content-scroll space-y-4">
+                        <div class="bg-green-50 p-4 rounded-2xl border-l-4 border-green-600 text-sm leading-relaxed text-slate-700 shadow-inner">
+                            ${q.text}
+                        </div>
+                        
+                        <h2 class="text-lg font-bold text-slate-800">${q.question}</h2>
+                        
+                        <div class="space-y-3" id="options">
+                            ${q.options
+                              .map(
+                                (opt, i) => `
+                                <button onclick="checkAnswer(${i})" class="option-btn w-full text-left p-4 rounded-2xl border-2 border-slate-100 bg-white font-semibold text-slate-700 hover:bg-green-50">
+                                    ${opt}
+                                </button>
+                            `,
+                              )
+                              .join("")}
+                        </div>
+                        
+                        <div id="feedback" class="hidden p-4 rounded-2xl text-sm font-bold"></div>
+                    </div>
+
+                    <button id="nextBtn" onclick="nextQuestion()" class="hidden w-full bg-slate-900 text-white font-bold py-4 rounded-2xl">Soal Selanjutnya</button>
+                </div>
+            `;
+      }
+
+      function checkAnswer(idx) {
+        const q = quizData[currentQuestion];
+        const btns = document.getElementById("options").children;
+        const feedback = document.getElementById("feedback");
+        const nextBtn = document.getElementById("nextBtn");
+
+        for (let i = 0; i < btns.length; i++) {
+          btns[i].disabled = true;
+          if (i === q.answer) btns[i].classList.add("correct");
+          else if (i === idx) btns[i].classList.add("wrong");
+        }
+
+        feedback.classList.remove("hidden");
+        if (idx === q.answer) {
+          score += 10;
+          feedback.innerHTML = "✅ BENAR! " + q.explanation;
+          feedback.classList.add("bg-green-100", "text-green-800");
+        } else {
+          feedback.innerHTML = "❌ SALAH. " + q.explanation;
+          feedback.classList.add("bg-red-100", "text-red-800");
+        }
+
+        nextBtn.classList.remove("hidden");
+        document.querySelector(".content-scroll").scrollTo({
+          top: 1000,
+          behavior: "smooth",
+        });
+      }
+
+      function nextQuestion() {
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+          quizScreen();
+        } else {
+          inputNameScreen();
+        }
+      }
+
+      function inputNameScreen() {
+        app.innerHTML = `
+                <div class="space-y-6 flex flex-col items-center justify-center h-full">
+                    <div class="text-center">
+                        <h2 class="text-2xl font-bold text-slate-800">Ujian Selesai!</h2>
+                        <p class="text-slate-500 mb-4 text-sm">Skor sementaramu adalah <b>${score}</b>. Masukkan nama untuk simpan hasil.</p>
+                    </div>
+                    <input type="text" id="usernameInput" placeholder="Ketik namamu di sini..." class="w-full p-4 border-2 border-slate-200 rounded-2xl focus:border-green-500 outline-none text-lg text-center">
+                    <button onclick="saveScore()" class="w-full bg-green-700 text-white font-bold py-4 rounded-2xl shadow-lg">Kirim & Lihat Peringkat</button>
+                </div>
+            `;
+      }
+
+      async function saveScore() {
+        const input = document.getElementById("usernameInput");
+        if (input.value.trim().length < 2) {
+          input.classList.add("border-red-500");
+          return;
+        }
+        username = input.value.trim();
+
+        app.innerHTML = `<div class="text-center p-8 flex flex-col items-center justify-center h-full"><div class="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600"></div><p class="mt-4 font-bold text-slate-600">Menyimpan skor...</p></div>`;
+
+        const sanitizedUsername = username.replace(/[.#$[\]]/g, "");
+        const scoreData = {
+          id_game: gameId,
+          username: sanitizedUsername,
+          score: score,
+          timestamp: Date.now(),
+          date: new Date().toISOString().split("T")[0],
+        };
+
+        try {
+          const scoresRef = database.ref(`scores/${gameId}`);
+          await scoresRef.push().set(scoreData);
+        } catch (e) {
+          console.error("Gagal simpan skor:", e);
+        }
+        showLeaderboard();
+      }
+
+      function getAvatar(name) {
+        const colors = [
+          "bg-yellow-200",
+          "bg-cyan-200",
+          "bg-lime-200",
+          "bg-pink-200",
+        ];
+        const index = name.length % colors.length;
+        return `<div class="${colors[index]} w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-bold text-slate-700">${name.substring(0, 2).toUpperCase()}</div>`;
+      }
+
+      function showLeaderboard() {
+        database.ref(`scores/${gameId}`).once("value", (snapshot) => {
+          const data = snapshot.val() || {};
+          const scores = Object.values(data)
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 10);
+
+          app.innerHTML = `
+                    <div class="space-y-6 flex flex-col h-full">
+                        <div class="text-center">
+                            <h2 class="text-xl font-bold text-slate-800">Skor Akhir ${username}</h2>
+                            <p class="text-5xl font-black text-green-700 my-2">${score}</p>
+                            <p class="text-slate-500 font-semibold italic text-xs uppercase tracking-widest">Peringkat 10 Besar</p>
+                        </div>
+                        <div class="content-scroll space-y-2">
+                            ${scores
+                              .map(
+                                (s, i) => `
+                                <div class="flex items-center justify-between p-3 rounded-2xl ${s.username === username && s.score === score ? "bg-green-100 border-2 border-green-400" : "bg-white border border-slate-100"}">
+                                    <div class="flex items-center gap-3">
+                                        <span class="font-bold text-slate-400 w-4">${i + 1}</span>
+                                        ${getAvatar(s.username)}
+                                        <span class="font-bold text-slate-700 text-sm truncate max-w-[120px]">${s.username}</span>
+                                    </div>
+                                    <span class="font-black text-green-800">${s.score}</span>
+                                </div>
+                            `,
+                              )
+                              .join("")}
+                        </div>
+                        <button onclick="location.reload()" class="w-full bg-slate-100 text-slate-700 font-bold py-3 rounded-2xl hover:bg-slate-200 transition-colors">Ulangi Ujian</button>
+                    </div>
+                `;
+        });
+      }
+
+      startScreen();
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

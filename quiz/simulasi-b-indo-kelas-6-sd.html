@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TKA Bahasa Indonesia Kelas 6 SD</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap");
+
+      body {
+        font-family: "Quicksand", sans-serif;
+        background-color: #0f172a;
+        background-image: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #f1f5f9;
+        margin: 0;
+        padding: 1rem;
+        overflow: hidden;
+        position: relative;
+      }
+
+      /* Floating Ornaments */
+      .ornament {
+        position: absolute;
+        pointer-events: none;
+        opacity: 0.3;
+        z-index: 0;
+        animation: float 10s infinite ease-in-out;
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0) rotate(0deg);
+        }
+        50% {
+          transform: translateY(-20px) rotate(10deg);
+        }
+      }
+
+      .glass-panel {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border: 4px solid #1e3a8a;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+        color: #1e293b;
+      }
+
+      .quiz-container {
+        width: 100%;
+        max-width: 600px;
+        max-height: 90vh;
+        border-radius: 2rem;
+        overflow-y: auto;
+        position: relative;
+        z-index: 10;
+      }
+
+      .btn-navy {
+        background: #1e3a8a;
+        color: white;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .btn-navy:hover {
+        background: #1e40af;
+        transform: scale(1.02);
+        box-shadow: 0 4px 12px rgba(30, 58, 138, 0.3);
+      }
+
+      .option-card {
+        background: #f8fafc;
+        border: 2px solid #e2e8f0;
+        transition: all 0.2s ease;
+        cursor: pointer;
+      }
+      .option-card:hover {
+        border-color: #1e3a8a;
+        background: #eff6ff;
+      }
+      .option-card.selected {
+        background: #1e3a8a;
+        color: white;
+        border-color: #1e3a8a;
+      }
+
+      .leaderboard-row {
+        border-bottom: 1px solid #e2e8f0;
+      }
+      .current-user-row {
+        background: #dbeafe !important;
+        border: 2px solid #1e3a8a;
+      }
+
+      .avatar {
+        width: 35px;
+        height: 35px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        color: white;
+      }
+
+      @media (max-width: 640px) {
+        .quiz-container {
+          p: 4;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Animated Stationery Ornaments -->
+    <div class="ornament" style="top: 10%; left: 5%; animation-delay: 0s">
+      ✏️
+    </div>
+    <div class="ornament" style="top: 20%; right: 10%; animation-delay: 2s">
+      📚
+    </div>
+    <div class="ornament" style="bottom: 15%; left: 10%; animation-delay: 4s">
+      📏
+    </div>
+    <div class="ornament" style="bottom: 10%; right: 5%; animation-delay: 1s">
+      🎨
+    </div>
+    <div class="ornament" style="top: 50%; left: 2%; animation-delay: 3s">
+      ✂️
+    </div>
+
+    <div id="app" class="quiz-container glass-panel p-6 md:p-10">
+      <!-- Screens will be injected here -->
+    </div>
+
+    <script>
+      const gameId = "TKA_Bahasa_Indonesia_Kelas_6_SD_20260212_102145";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyBEgka3bdU5YtzRkAna2KCO0EfoFeXkGPA",
+        authDomain: "guide-17e15.firebaseapp.com",
+        databaseURL: "https://guide-17e15.firebaseio.com",
+        projectId: "guide-17e15",
+        storageBucket: "guide-17e15.firebasestorage.app",
+        messagingSenderId: "291571684086",
+        appId: "1:291571684086:web:a7a80e74e2c90a3c6212d7",
+      };
+
+      firebase.initializeApp(firebaseConfig);
+      const database = firebase.database();
+
+      // Sorted by difficulty (Easy to Hard) with Story questions at 7-9
+      const quizData = [
+        {
+          q: "Kalimat yang memerlukan jawaban disebut kalimat...",
+          a: ["Perintah", "Berita", "Tanya", "Ajakan"],
+          c: 2,
+          exp: "Kalimat tanya digunakan untuk mendapatkan informasi atau jawaban.",
+        },
+        {
+          q: "Kata tanya untuk menanyakan alasan adalah...",
+          a: ["Bagaimana", "Mengapa", "Kapan", "Dimana"],
+          c: 1,
+          exp: "Kata 'mengapa' digunakan untuk menanyakan sebab atau alasan.",
+        },
+        {
+          q: "Latar tempat dalam cerita 'Si Kancil mencuri ketimun' biasanya adalah...",
+          a: ["Pasar", "Hutan/Ladang", "Sungai", "Sekolah"],
+          c: 1,
+          exp: "Cerita fabel tradisional seperti Kancil umumnya berlatar di alam/hutan.",
+        },
+        {
+          q: "Sinonim dari kata 'Edukasi' adalah...",
+          a: ["Kesehatan", "Pendidikan", "Hiburan", "Ekonomi"],
+          c: 1,
+          exp: "Edukasi diserap dari bahasa Inggris 'Education' yang berarti pendidikan.",
+        },
+        {
+          q: "Antonim dari kata 'Prolog' adalah...",
+          a: ["Epilog", "Monolog", "Dialog", "Katalog"],
+          c: 0,
+          exp: "Prolog adalah pembukaan, sedangkan Epilog adalah penutup dalam sebuah karya sastra.",
+        },
+        {
+          q: "Tokoh yang memiliki sifat baik dalam cerita disebut...",
+          a: ["Antagonis", "Protagonis", "Tritagonis", "Figuran"],
+          c: 1,
+          exp: "Protagonis adalah tokoh utama yang biasanya digambarkan memiliki watak baik.",
+        },
+        // Soal Model Cerita (Moved to 7-9)
+        {
+          q: "Bacalah kutipan cerita berikut:<br><br>'Di sebuah desa terpencil, hiduplah seorang kakek tua bernama Pak Tua yang rajin merawat kebunnya. Suatu pagi, ia menemukan seekor burung pipit yang sayapnya terluka. Pak Tua membawanya pulang dan merawatnya hingga sembuh.'<br><br>Watak tokoh Pak Tua dalam kutipan tersebut adalah...",
+          a: ["Sombong", "Penyayang", "Pemalas", "Pemberani"],
+          c: 1,
+          exp: "Karakter Pak Tua digambarkan penyayang karena ia peduli dan mau merawat burung yang terluka hingga sembuh.",
+        },
+        {
+          q: "Bacalah percakapan berikut:<br><br>Andi: 'Budi, apakah kamu sudah mengerjakan tugas Bahasa Indonesia?'<br>Budi: 'Belum, Andi. Aku kesulitan memahami bagian majas.'<br>Andi: 'Ayo kita belajar bersama nanti sore di rumahku.'<br><br>Topik pembicaraan tersebut adalah...",
+          a: [
+            "Bermain di rumah Andi",
+            "Kesulitan mengerjakan tugas",
+            "Mengajak belajar bersama",
+            "Tugas matematika",
+          ],
+          c: 2,
+          exp: "Inti dari percakapan adalah ajakan Andi kepada Budi untuk belajar bersama guna memecahkan kesulitan tugas.",
+        },
+        {
+          q: "Bacalah teks berikut:<br><br>'Banjir di Jakarta seringkali disebabkan oleh tumpukan sampah di sungai. Masyarakat masih sering membuang sampah sembarangan. Selain itu, kurangnya daerah resapan air memperparah keadaan ini.'<br><br>Simpulan dari teks di atas adalah...",
+          a: [
+            "Jakarta adalah kota yang indah",
+            "Banjir disebabkan oleh faktor manusia dan lingkungan",
+            "Sampah harus dibakar di rumah",
+            "Resapan air tidak penting",
+          ],
+          c: 1,
+          exp: "Simpulan merangkum poin utama: perilaku manusia (sampah) dan kondisi lingkungan (kurang resapan) sebagai penyebab banjir.",
+        },
+        // Continuing Difficulty
+        {
+          q: "Ide pokok paragraf adalah...",
+          a: [
+            "Kalimat penjelas",
+            "Masalah utama dalam paragraf",
+            "Ringkasan seluruh teks",
+            "Judul bacaan",
+          ],
+          c: 1,
+          exp: "Ide pokok adalah gagasan yang menjadi dasar atau pokok pengembangan sebuah paragraf.",
+        },
+        {
+          q: "Kalimat berikut yang menggunakan huruf kapital dengan benar adalah...",
+          a: [
+            "Ibu membeli pisang Ambon.",
+            "Sungai kapuas terletak di Kalimantan.",
+            "Adik lahir pada hari Senin.",
+            "Gubernur jawa barat berkunjung.",
+          ],
+          c: 2,
+          exp: "Nama hari (Senin) harus menggunakan huruf kapital di awal kata.",
+        },
+        {
+          q: "Puisi yang setiap baitnya terdiri atas empat baris dan bersajak a-b-a-b disebut...",
+          a: ["Gurindam", "Syair", "Pantun", "Karmina"],
+          c: 2,
+          exp: "Pantun memiliki ciri khas 4 baris per bait dengan rima silang a-b-a-b.",
+        },
+        {
+          q: "Teks yang berisi langkah-langkah melakukan sesuatu disebut...",
+          a: [
+            "Teks Narasi",
+            "Teks Prosedur",
+            "Teks Deskripsi",
+            "Teks Eksplanasi",
+          ],
+          c: 1,
+          exp: "Teks prosedur menjelaskan urutan atau tahapan dalam melakukan suatu kegiatan.",
+        },
+        {
+          q: "Penggunaan tanda koma yang tepat terdapat pada kalimat...",
+          a: [
+            "Sari membeli buku, pensil dan penggaris.",
+            "Sari membeli buku, pensil, dan penggaris.",
+            "Sari, membeli buku, pensil, dan penggaris.",
+            "Sari membeli buku pensil, dan penggaris.",
+          ],
+          c: 1,
+          exp: "Tanda koma digunakan di antara unsur-unsur dalam suatu perincian atau pembilangan.",
+        },
+        {
+          q: "Ringkasan yang efektif tetap harus memperhatikan...",
+          a: [
+            "Gaya bahasa penulis asli",
+            "Urutan isi teks asli",
+            "Jumlah halaman",
+            "Warna kertas",
+          ],
+          c: 1,
+          exp: "Ringkasan harus mempertahankan urutan gagasan pokok dari teks aslinya.",
+        },
+        {
+          q: "Majas yang membandingkan benda mati seolah hidup adalah...",
+          a: ["Hiperbola", "Metafora", "Personifikasi", "Litotes"],
+          c: 2,
+          exp: "Personifikasi memberikan sifat manusia pada benda mati.",
+        },
+        {
+          q: "Bagian awal sebuah berita biasanya disebut...",
+          a: [
+            "Tubuh berita",
+            "Ekor berita",
+            "Kepala berita (Lead)",
+            "Kaki berita",
+          ],
+          c: 2,
+          exp: "Kepala berita mengandung informasi paling penting (5W+1H).",
+        },
+        {
+          q: "Laporan hasil pengamatan dibuat berdasarkan...",
+          a: [
+            "Imajinasi",
+            "Khayalan",
+            "Fakta yang dilihat",
+            "Cerita orang lain",
+          ],
+          c: 2,
+          exp: "Laporan pengamatan bersifat objektif dan berdasarkan kenyataan di lapangan.",
+        },
+        {
+          q: "Surat yang dikirimkan kepada teman bersifat...",
+          a: ["Resmi", "Pribadi", "Dinas", "Niaga"],
+          c: 1,
+          exp: "Surat pribadi ditujukan untuk kepentingan perorangan dengan bahasa santai.",
+        },
+        {
+          q: "Peribahasa 'Besar pasak daripada tiang' artinya...",
+          a: [
+            "Suka pamer",
+            "Pengeluaran lebih besar dari pendapatan",
+            "Sangat sombong",
+            "Bekerja keras",
+          ],
+          c: 1,
+          exp: "Ini menggambarkan kondisi finansial yang tidak seimbang (boros).",
+        },
+      ];
+
+      let currentState = {
+        view: "start",
+        currentIdx: 0,
+        score: 0,
+        userAnswers: [],
+        username: "",
+        finalScore: 0,
+      };
+
+      function getAvatarColor(username) {
+        const colors = ["#1e3a8a", "#1d4ed8", "#3b82f6", "#2563eb", "#1e40af"];
+        let hash = 0;
+        for (let i = 0; i < username.length; i++) {
+          hash = username.charCodeAt(i) + ((hash << 5) - hash);
+        }
+        return colors[Math.abs(hash) % colors.length];
+      }
+
+      function render() {
+        const app = document.getElementById("app");
+        app.innerHTML = "";
+
+        if (currentState.view === "start") {
+          app.innerHTML = `
+                    <div class="text-center">
+                        <div class="mb-4 text-6xl">📖</div>
+                        <h1 class="text-3xl font-bold text-navy-900 mb-2">Simulasi TKA Bahasa Indonesia Kelas 6 SD</h1>
+                        
+                        <div class="bg-blue-50 p-6 rounded-2xl mb-8 border-2 border-dashed border-blue-200 mt-6">
+                            <h3 class="font-bold text-blue-800 text-xl mb-2">Selamat Mengerjakan!</h3>
+                            <p class="text-blue-600 text-sm">Baca soal dengan teliti dan pilih jawaban yang paling tepat ya.</p>
+                        </div>
+
+                        <button onclick="startQuiz()" class="btn-navy w-full py-4 rounded-2xl font-bold text-lg shadow-lg">Mulai Kuis</button>
+                    </div>
+                `;
+        } else if (currentState.view === "quiz") {
+          const q = quizData[currentState.currentIdx];
+          const progress =
+            ((currentState.currentIdx + 1) / quizData.length) * 100;
+
+          app.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-center mb-6">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Soal ${currentState.currentIdx + 1} / ${quizData.length}</span>
+                            <div class="w-32 h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-blue-700 transition-all duration-500" style="width: ${progress}%"></div>
+                            </div>
+                        </div>
+                        <div class="mb-8">
+                            <h2 class="text-lg font-bold text-slate-800 leading-relaxed">${q.q}</h2>
+                        </div>
+                        <div class="space-y-4">
+                            ${q.a
+                              .map(
+                                (opt, i) => `
+                                <div onclick="selectOption(${i})" class="option-card p-4 rounded-2xl flex items-center space-x-4">
+                                    <div class="w-10 h-10 rounded-xl bg-white border-2 border-slate-200 flex items-center justify-center text-sm font-bold text-slate-500">${String.fromCharCode(65 + i)}</div>
+                                    <div class="flex-1 font-semibold text-slate-700">${opt}</div>
+                                </div>
+                            `,
+                              )
+                              .join("")}
+                        </div>
+                    </div>
+                `;
+        } else if (currentState.view === "nameInput") {
+          app.innerHTML = `
+                    <div class="text-center">
+                        <div class="text-5xl mb-4">🏆</div>
+                        <h2 class="text-2xl font-bold text-slate-800 mb-2">Keren Banget!</h2>
+                        <div class="text-6xl font-black text-blue-700 mb-6">${currentState.finalScore}</div>
+                        <p class="text-slate-500 mb-8">Tulis namamu untuk masuk ke papan peringkat</p>
+                        <input id="usernameInput" type="text" placeholder="Nama Kamu" class="w-full p-4 bg-slate-50 border-2 border-slate-200 rounded-2xl mb-4 focus:outline-none focus:border-blue-700 transition-all text-center font-bold text-lg">
+                        <button onclick="saveScore()" class="btn-navy w-full py-4 rounded-2xl font-bold">Simpan Skor</button>
+                    </div>
+                `;
+        } else if (currentState.view === "leaderboard") {
+          app.innerHTML = `
+                    <div class="h-full flex flex-col">
+                        <h2 class="text-2xl font-bold mb-6 text-center text-blue-900">Peringkat Teratas</h2>
+                        <div id="leaderboardList" class="flex-1 space-y-3 overflow-y-auto mb-6 pr-1">
+                            <div class="flex justify-center py-8"><div class="animate-spin rounded-full h-8 w-8 border-b-4 border-blue-700"></div></div>
+                        </div>
+                        <div class="space-y-3">
+                            <button onclick="showReview()" class="w-full py-3 bg-white border-2 border-blue-700 text-blue-700 rounded-2xl font-bold hover:bg-blue-50 transition-all">Lihat Pembahasan</button>
+                            <button onclick="location.reload()" class="btn-navy w-full py-4 rounded-2xl font-bold">Coba Lagi</button>
+                        </div>
+                    </div>
+                `;
+          loadLeaderboard();
+        } else if (currentState.view === "review") {
+          app.innerHTML = `
+                    <div class="h-full flex flex-col">
+                        <h2 class="text-2xl font-bold mb-6 text-center text-blue-900">Pembahasan Soal</h2>
+                        <div class="flex-1 overflow-y-auto space-y-6 pr-2 mb-6">
+                            ${quizData
+                              .map((q, idx) => {
+                                const userAns = currentState.userAnswers[idx];
+                                const isCorrect = userAns === q.c;
+                                return `
+                                    <div class="p-4 rounded-2xl border-2 ${isCorrect ? "border-green-100 bg-green-50" : "border-red-100 bg-red-50"}">
+                                        <p class="font-bold text-sm mb-2 text-slate-800">${idx + 1}. ${q.q}</p>
+                                        <div class="text-sm mb-2">
+                                            <span class="block">Jawaban Kamu: <b class="${isCorrect ? "text-green-700" : "text-red-700"}">${q.a[userAns] || "-"}</b></span>
+                                            <span class="block text-green-700">Kunci Jawaban: <b>${q.a[q.c]}</b></span>
+                                        </div>
+                                        <div class="mt-2 pt-2 border-t border-slate-200 text-xs text-slate-600 italic">
+                                            <b>Pembahasan:</b> ${q.exp}
+                                        </div>
+                                    </div>
+                                `;
+                              })
+                              .join("")}
+                        </div>
+                        <button onclick="currentState.view = 'leaderboard'; render();" class="btn-navy w-full py-4 rounded-2xl font-bold">Kembali</button>
+                    </div>
+                `;
+        }
+      }
+
+      function startQuiz() {
+        currentState.view = "quiz";
+        render();
+      }
+
+      function selectOption(idx) {
+        currentState.userAnswers.push(idx);
+        const q = quizData[currentState.currentIdx];
+        if (idx === q.c) currentState.score++;
+
+        if (currentState.currentIdx < quizData.length - 1) {
+          currentState.currentIdx++;
+          render();
+        } else {
+          currentState.finalScore = Math.round(
+            (currentState.score / quizData.length) * 100,
+          );
+          currentState.view = "nameInput";
+          render();
+        }
+      }
+
+      async function saveScore() {
+        const input = document.getElementById("usernameInput");
+        const sanitizedUsername =
+          input.value.trim().substring(0, 15) || "Siswa Hebat";
+        currentState.username = sanitizedUsername;
+
+        const scoreData = {
+          id_game: gameId,
+          username: sanitizedUsername,
+          score: currentState.finalScore,
+          timestamp: Date.now(),
+          date: new Date().toISOString().split("T")[0],
+        };
+
+        try {
+          const scoresRef = database.ref(`scores/${gameId}`);
+          await scoresRef.push().set(scoreData);
+          currentState.view = "leaderboard";
+          render();
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      function loadLeaderboard() {
+        const scoresRef = database.ref(`scores/${gameId}`);
+        scoresRef.on("value", (snapshot) => {
+          const data = snapshot.val();
+          const listContainer = document.getElementById("leaderboardList");
+          if (!listContainer) return;
+
+          if (!data) {
+            listContainer.innerHTML = `<p class="text-center text-slate-400 py-8">Jadilah yang pertama di sini!</p>`;
+            return;
+          }
+
+          const sortedScores = Object.values(data)
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 10);
+
+          listContainer.innerHTML = sortedScores
+            .map((entry, index) => {
+              const isCurrentUser =
+                entry.username === currentState.username &&
+                entry.score === currentState.finalScore;
+              const initials = entry.username.substring(0, 1).toUpperCase();
+
+              return `
+                        <div class="leaderboard-row p-4 rounded-2xl flex items-center justify-between ${isCurrentUser ? "current-user-row" : "bg-slate-50"}">
+                            <div class="flex items-center space-x-4">
+                                <span class="text-sm font-bold text-blue-900">${index + 1}</span>
+                                <div class="avatar" style="background-color: ${getAvatarColor(entry.username)}">${initials}</div>
+                                <span class="font-bold text-slate-700 truncate max-w-[100px]">${entry.username}</span>
+                            </div>
+                            <span class="text-xl font-black text-blue-800">${entry.score}</span>
+                        </div>
+                    `;
+            })
+            .join("");
+        });
+      }
+
+      function showReview() {
+        currentState.view = "review";
+        render();
+      }
+
+      render();
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

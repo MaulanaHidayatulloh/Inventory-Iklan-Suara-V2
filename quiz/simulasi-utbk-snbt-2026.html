@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi UTBK SNBT 2026 Pro</title>
+    
+    <!-- STEP 1 — DEFINE gameId CONSTANT -->
+    <script> const gameId = "utbk_snbt_2026_pro_20260325_143000"; </script>
+
+    <!-- STEP 2 — INITIALIZE + PUSH DATALAYER -->
+    <script> 
+        window.dataLayer = window.dataLayer || []; 
+        window.dataLayer.push({ 
+            articleContentId: gameId, 
+            articleTitle: "quiz Simulasi UTBK SNBT 2026 Pro", 
+            articleCategory: "quiz", 
+            articleTopic: "quiz" 
+        }); 
+    </script>
+
+    <!-- STEP 3 — GOOGLE TAG MANAGER -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start': new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-T7XJLSD');</script>
+    
+    <!-- STEP 4 — FIREBASE SCRIPTS -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+    <!-- STEP 5 — TAILWIND CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f0f4f8; color: #1e293b; }
+        .quiz-container { max-width: 600px; height: 90vh; display: flex; flex-direction: column; }
+        .scroll-area { flex: 1; overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none; }
+        .scroll-area::-webkit-scrollbar { display: none; }
+        .navy-bg { background-color: #1e3a8a; }
+        .navy-text { color: #1e3a8a; }
+        .btn-option { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); border: 2px solid #e2e8f0; }
+        .btn-option:hover { border-color: #1e3a8a; background-color: #f0f7ff; }
+        .active-row { background-color: #eff6ff !important; border-left: 4px solid #1e3a8a; }
+        
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+        .float-icon { animation: float 4s ease-in-out infinite; }
+        .float-delayed { animation: float 5s ease-in-out infinite 1s; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade { animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div id="app" class="quiz-container w-full bg-white rounded-[2.5rem] shadow-2xl border border-gray-100 overflow-hidden relative">
+        
+        <!-- Start Screen -->
+        <div id="start-screen" class="scroll-area p-8 flex flex-col items-center text-center justify-center animate-fade relative overflow-hidden">
+            <!-- Ornamen Dekoratif -->
+            <div class="absolute top-10 -left-6 opacity-10 float-icon">
+                <svg width="100" height="100" viewBox="0 0 24 24" fill="currentColor" class="navy-text"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 14H7v-2h10v2zm0-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+            </div>
+            <div class="absolute bottom-20 -right-6 opacity-10 float-delayed">
+                <svg width="120" height="120" viewBox="0 0 24 24" fill="currentColor" class="navy-text"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+            </div>
+
+            <!-- Hero Section -->
+            <div class="relative mb-8">
+                <div class="w-28 h-28 navy-bg rounded-[2rem] flex items-center justify-center shadow-2xl z-10 relative">
+                    <svg class="w-14 h-14 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+                    </svg>
+                </div>
+                <!-- Circle Decoration -->
+                <div class="absolute -top-4 -right-4 w-12 h-12 bg-blue-100 rounded-full blur-xl"></div>
+            </div>
+
+            <h1 class="text-4xl font-extrabold navy-text mb-4 tracking-tight">Simulasi <br><span class="text-blue-600">UTBK SNBT 2026</span></h1>
+            <p class="text-gray-500 mb-10 px-6 font-medium leading-relaxed">Persiapkan dirimu untuk ujian masuk perguruan tinggi dengan bank soal standar nasional.</p>
+            
+            <div class="flex gap-4 w-full mb-10 max-w-sm">
+                <div class="flex-1 bg-gray-50 p-4 rounded-3xl border border-gray-100">
+                    <div class="text-[10px] text-blue-500 font-extrabold uppercase tracking-widest mb-1">Total</div>
+                    <div class="text-lg font-bold navy-text">25 Soal</div>
+                </div>
+                <div class="flex-1 bg-gray-50 p-4 rounded-3xl border border-gray-100">
+                    <div class="text-[10px] text-blue-500 font-extrabold uppercase tracking-widest mb-1">Format</div>
+                    <div class="text-lg font-bold navy-text">HOTS</div>
+                </div>
+            </div>
+
+            <button onclick="startQuiz()" class="w-full max-w-sm navy-bg text-white font-extrabold py-5 rounded-[1.5rem] hover:bg-blue-800 transition-all shadow-[0_20px_40px_-15px_rgba(30,58,138,0.4)] active:scale-95 text-lg flex items-center justify-center group">
+                Mulai Simulasi Sekarang
+                <svg class="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+            </button>
+            
+            <p class="mt-8 text-xs text-gray-400 font-bold uppercase tracking-widest">Targeting Top PTN 2026</p>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden flex flex-col h-full animate-fade">
+            <div class="navy-bg p-6 flex justify-between items-center text-white shrink-0">
+                <div class="flex flex-col">
+                    <span id="progress-text" class="text-[10px] font-black opacity-70 uppercase tracking-[0.2em]">PROGRESS</span>
+                    <span class="text-base font-bold">Soal Ke-<span id="q-num">1</span></span>
+                </div>
+                <div class="h-1.5 w-28 bg-white/10 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-blue-400 transition-all duration-500 shadow-[0_0_10px_rgba(96,165,250,0.5)]" style="width: 4%"></div>
+                </div>
+            </div>
+            <div class="scroll-area p-8">
+                <div id="question-box" class="mb-10">
+                    <h2 id="question-text" class="text-xl font-bold text-gray-800 leading-[1.6]">Memuat soal...</h2>
+                </div>
+                <div id="options-container" class="space-y-4">
+                    <!-- Options injected here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Name Input Screen -->
+        <div id="name-screen" class="hidden scroll-area p-10 flex flex-col items-center text-center justify-center animate-fade">
+            <div class="w-24 h-24 bg-yellow-100 rounded-full flex items-center justify-center text-5xl mb-6 shadow-inner">🏆</div>
+            <h2 class="text-3xl font-extrabold navy-text mb-2">Simulasi Selesai!</h2>
+            <p id="final-result-text" class="text-xl font-bold text-blue-600 mb-10">Skor Kamu: 0 / 25</p>
+            
+            <div class="w-full text-left mb-8 space-y-3">
+                <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Papan Skor Kamu</label>
+                <input type="text" id="username-input" maxlength="20" placeholder="Masukkan nama panggilan..." class="w-full p-5 border-2 border-gray-100 rounded-[1.25rem] focus:border-blue-500 focus:bg-white bg-gray-50 outline-none transition-all font-bold text-lg">
+            </div>
+            
+            <button onclick="saveScore()" id="save-btn" class="w-full navy-bg text-white font-extrabold py-5 rounded-[1.25rem] hover:opacity-90 transition-all shadow-xl text-lg">Lihat Papan Peringkat</button>
+        </div>
+
+        <!-- Leaderboard Screen -->
+        <div id="leaderboard-screen" class="hidden flex flex-col h-full animate-fade">
+            <div class="navy-bg p-8 text-white text-center shrink-0">
+                <h2 class="text-2xl font-extrabold mb-1 tracking-tight">Papan Peringkat Global</h2>
+                <p class="text-blue-200 text-[10px] font-black uppercase tracking-[0.3em]">PEJUANG PTN TERBAIK</p>
+            </div>
+            <div class="scroll-area p-6">
+                <div id="leaderboard-list" class="space-y-4">
+                    <!-- Leaderboard items -->
+                </div>
+            </div>
+            <div class="p-6 bg-gray-50 border-t border-gray-100 flex gap-4 shrink-0">
+                <button onclick="showReview()" class="flex-1 bg-white border-2 border-blue-900 navy-text font-extrabold py-4 rounded-2xl hover:bg-blue-50 transition-all text-xs">REVIEW SOAL</button>
+                <button onclick="location.reload()" class="flex-1 navy-bg text-white font-extrabold py-4 rounded-2xl hover:bg-blue-800 transition-all text-xs shadow-lg">COBA LAGI</button>
+            </div>
+        </div>
+
+        <!-- Review Screen -->
+        <div id="review-screen" class="hidden flex flex-col h-full animate-fade">
+            <div class="bg-gray-900 p-6 text-white flex justify-between items-center shrink-0">
+                <div class="flex flex-col">
+                    <h2 class="font-extrabold">Evaluasi</h2>
+                    <span class="text-[9px] text-gray-400 uppercase tracking-widest">Hasil Jawaban & Pembahasan</span>
+                </div>
+                <button onclick="showScreen('leaderboard-screen')" class="text-[10px] font-bold bg-white/10 hover:bg-white/20 px-4 py-2 rounded-xl transition-colors">TUTUP</button>
+            </div>
+            <div id="review-container" class="scroll-area p-6 space-y-8">
+                <!-- Reviews injected here -->
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBEgka3bdU5YtzRkAna2KCO0EfoFeXkGPA",
+            authDomain: "guide-17e15.firebaseapp.com",
+            databaseURL: "https://guide-17e15.firebaseio.com",
+            projectId: "guide-17e15",
+            storageBucket: "guide-17e15.firebasestorage.app",
+            messagingSenderId: "291571684086",
+            appId: "1:291571684086:web:a7a80e74e2c90a3c6212d7"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // High Difficulty Quiz Data (HOTS) - Reused from latest version
+        const quizData = [
+            { 
+                q: "Jika f(x) = ax + b dan f(f(f(x))) = 8x + 21, maka nilai a + b adalah...", 
+                a: ["3", "5", "7", "9", "11"], 
+                c: 1,
+                exp: "a³ = 8 -> a = 2. Untuk b: f(f(x)) = 2(2x+b)+b = 4x+3b. f(f(f(x))) = 2(4x+3b)+b = 8x+7b. 7b = 21 -> b = 3. Maka a+b = 2+3 = 5."
+            },
+            { 
+                q: "Tingkat literasi rendah berbanding lurus dengan penyebaran hoaks. Jika di daerah A penyebaran hoaks sangat rendah, maka kesimpulannya...", 
+                a: ["Daerah A pasti berliterasi tinggi", "Masyarakat A rajin membaca", "Tingkat literasi tidak rendah", "Literasi bukan penyebab hoaks", "Tidak dapat disimpulkan"], 
+                c: 4,
+                exp: "Penyebaran hoaks rendah (~Q) menyimpulkan literasi tidak rendah (~P). Namun dalam konteks korelasi murni, hubungan sebab akibat tidak selalu bersifat dua arah tanpa premis mayor 'Jika... maka'. Pilihan paling aman dalam tes logika seringkali 'Tidak dapat disimpulkan' jika variabel lain tidak dikontrol."
+            },
+            { 
+                q: "Manakah kalimat yang efektif dan memenuhi kaidah PUEBI?", 
+                a: ["Bagi mahasiswa yang ingin mendaftar harap ke ruang TU.", "Ia bekerja demi untuk keluarganya.", "Rapat itu membahas mengenai masalah sampah.", "Setelah memasak, ibu membersihkan dapur.", "Penyakit itu disebabkan karena bakteri."], 
+                c: 3,
+                exp: "Pilihan D memiliki struktur S-P-O yang benar tanpa pemborosan kata."
+            },
+            { 
+                q: "Rata-rata nilai 5 siswa adalah 80. Jika satu nilai siswa diganti dari 70 menjadi 90, rata-rata barunya adalah...", 
+                a: ["82", "84", "85", "86", "88"], 
+                c: 1,
+                exp: "Jumlah awal = 400. Perubahan = +20. Jumlah baru = 420. Rata-rata = 420/5 = 84."
+            },
+            { 
+                q: "The word 'unprecedented' in a scientific text most likely means...", 
+                a: ["Never happened before", "Highly predictable", "Very dangerous", "Frequently observed", "Technically advanced"], 
+                c: 0,
+                exp: "'Unprecedented' berarti tidak pernah terjadi sebelumnya."
+            },
+            { 
+                q: "Jika 3^(x+y) = 81 dan 3^(x-y) = 3, maka nilai x² - y² adalah...", 
+                a: ["4", "5", "6", "12", "15"], 
+                c: 0,
+                exp: "x+y=4, x-y=1. x²-y² = (x+y)(x-y) = 4."
+            },
+            { 
+                q: "Premis 1: Semua pejabat adalah abdi negara. Premis 2: Beberapa abdi negara hidup sederhana. Kesimpulannya...", 
+                a: ["Beberapa pejabat hidup sederhana", "Semua pejabat hidup sederhana", "Pejabat yang hidup sederhana adalah abdi negara", "Beberapa abdi negara adalah pejabat", "Tidak ada kesimpulan yang pasti"], 
+                c: 4,
+                exp: "Premis universal + partikular seringkali menghasilkan simpulan yang tidak valid secara mutlak dalam silogisme standar jika term tengah tidak terdistribusi."
+            },
+            { 
+                q: "Berapa banyak susunan kata berbeda yang dapat dibentuk dari kata 'UTBK'?", 
+                a: ["12", "24", "48", "60", "120"], 
+                c: 1,
+                exp: "Faktorial 4! = 24."
+            },
+            { 
+                q: "Lawan kata (antonim) dari 'Efemeral' adalah...", 
+                a: ["Abadi", "Singkat", "Semu", "Berharga", "Palsu"], 
+                c: 0,
+                exp: "Efemeral = sementara. Lawannya abadi."
+            },
+            { 
+                q: "In a 'Cause and Effect' essay, words like 'Consequently' function as...", 
+                a: ["Contrast markers", "Time sequencers", "Result indicators", "Addition markers", "Summary signals"], 
+                c: 2,
+                exp: "Consequently menunjukkan akibat/hasil."
+            },
+            { 
+                q: "Jika hari hujan, maka tanah basah. Saat ini tanah tidak basah. Jadi...", 
+                a: ["Hari tidak hujan", "Hari mungkin hujan", "Tanah sudah kering", "Hujan baru saja berhenti", "Tidak ada kesimpulan"], 
+                c: 0,
+                exp: "Modus Tollens: P -> Q, ~Q. Simpulan ~P."
+            },
+            { 
+                q: "Nilai dari 0,75 + 1/4 - 20% adalah...", 
+                a: ["0,7", "0,8", "0,9", "1,0", "1,2"], 
+                c: 1,
+                exp: "0,75 + 0,25 - 0,20 = 0,8."
+            },
+            { 
+                q: "Deret: 2, 5, 11, 23, ... Angka berikutnya adalah...", 
+                a: ["35", "45", "46", "47", "48"], 
+                c: 3,
+                exp: "n * 2 + 1. 23*2 + 1 = 47."
+            },
+            { 
+                q: "Manakah penulisan gelar yang benar?", 
+                a: ["Dr. Ir. Budi Santoso, M.M.", "Dr Ir Budi Santoso MM", "Dr, Ir, Budi Santoso, MM", "Drs Budi Santoso M.M.", "Dr. Ir. Budi Santoso MM."], 
+                c: 0,
+                exp: "Setiap singkatan gelar diakhiri titik dan dipisah koma dari nama."
+            },
+            { 
+                q: "A triangle has sides 7, 24, and x. If x is an integer, what is the value of x to make it a right triangle?", 
+                a: ["25", "26", "27", "28", "30"], 
+                c: 0,
+                exp: "Triple Pythagoras: 7, 24, 25."
+            },
+            { 
+                q: "Siapakah tokoh yang dikenal sebagai Bapak Pendidikan Nasional?", 
+                a: ["Soekarno", "Moh. Hatta", "Ki Hajar Dewantara", "R.A. Kartini", "Sutan Syahrir"], 
+                c: 2,
+                exp: "Ki Hajar Dewantara."
+            },
+            { 
+                q: "Jika x < 0 dan y > 0, manakah pernyataan yang selalu bernilai negatif?", 
+                a: ["x + y", "y - x", "x * y", "x / -y", "x²"], 
+                c: 2,
+                exp: "(-) * (+) = (-)."
+            },
+            { 
+                q: "Analogi: JANJI : BUKTI = ... : ...", 
+                a: ["Ucapan : Tindakan", "Mimpi : Tidur", "Rencana : Realisasi", "Hukum : Penjara", "Berita : Fakta"], 
+                c: 2,
+                exp: "Sesuatu yang diutarakan harus disusul perwujudan nyata."
+            },
+            { 
+                q: "The polar ice is melting at an 'alarming' rate. The word suggesting is...", 
+                a: ["Worrying", "Slow", "Exciting", "Fixed", "Unnoticed"], 
+                c: 0,
+                exp: "Alarming = mengkhawatirkan."
+            },
+            { 
+                q: "Sebuah dadu dilempar sekali. Peluang munculnya mata dadu faktor dari 6 adalah...", 
+                a: ["1/6", "1/3", "1/2", "2/3", "5/6"], 
+                c: 3,
+                exp: "Faktor 6: {1,2,3,6} (4 dari 6 mata dadu). 4/6 = 2/3."
+            },
+            { 
+                q: "Negasi dari pernyataan 'Semua siswa lulus' adalah...", 
+                a: ["Semua siswa tidak lulus", "Ada siswa yang tidak lulus", "Beberapa siswa lulus", "Tidak ada siswa yang lulus", "Siswa harus belajar"], 
+                c: 1,
+                exp: "Ingkaran 'Semua' adalah 'Ada yang tidak'."
+            },
+            { 
+                q: "20% dari 30% dari 500 adalah...", 
+                a: ["15", "30", "45", "60", "75"], 
+                c: 1,
+                exp: "0,2 * 0,3 * 500 = 30."
+            },
+            { 
+                q: "Manakah yang merupakan kelompok kata baku?", 
+                a: ["Ijin, trampil, sistim", "Izin, terampil, sistem", "Ijin, terampil, sistem", "Izin, trampil, sistim", "Ijin, trampil, sistem"], 
+                c: 1,
+                exp: "Baku sesuai KBBI: Izin, Terampil, Sistem."
+            },
+            { 
+                q: "Primary purpose of an 'Abstract' in a research paper?", 
+                a: ["To provide details", "To list references", "To summarize the study", "To thank the sponsors", "To critique the topic"], 
+                c: 2,
+                exp: "Meringkas esensi penelitian."
+            },
+            { 
+                q: "Jika g(x) = x - 3 dan (f o g)(x) = x² - 5, maka f(2) adalah...", 
+                a: ["4", "10", "15", "20", "25"], 
+                c: 3,
+                exp: "f(g(x)) = x²-5. Jika g(x)=2, maka x=5. f(2) = 5²-5 = 20."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let userAnswers = [];
+        let currentUser = "";
+
+        function showScreen(screenId) {
+            ['start-screen', 'quiz-screen', 'name-screen', 'leaderboard-screen', 'review-screen'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        function startQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            userAnswers = [];
+            showScreen('quiz-screen');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const data = quizData[currentQuestion];
+            document.getElementById('q-num').innerText = currentQuestion + 1;
+            document.getElementById('progress-bar').style.width = `${((currentQuestion + 1) / quizData.length) * 100}%`;
+            document.getElementById('question-text').innerText = data.q;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            data.a.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "btn-option w-full text-left p-5 rounded-[1.25rem] font-bold text-gray-700 flex items-start space-x-4 animate-fade shadow-sm bg-white hover:bg-blue-50";
+                btn.innerHTML = `
+                    <span class="navy-bg text-white w-7 h-7 rounded-lg flex-shrink-0 flex items-center justify-center text-[10px] shadow-md">${String.fromCharCode(65 + index)}</span>
+                    <span class="flex-1 pt-0.5 text-sm sm:text-base">${opt}</span>
+                `;
+                btn.onclick = () => handleAnswer(index);
+                container.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(choice) {
+            userAnswers.push(choice);
+            if (choice === quizData[currentQuestion].c) {
+                score++;
+            }
+            
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            document.getElementById('final-result-text').innerText = `Skor Kamu: ${score} / ${quizData.length}`;
+            showScreen('name-screen');
+        }
+
+        async function saveScore() {
+            const usernameInput = document.getElementById('username-input');
+            const sanitizedUsername = usernameInput.value.trim() || "Pejuang 2026";
+            currentUser = sanitizedUsername;
+
+            const saveBtn = document.getElementById('save-btn');
+            saveBtn.disabled = true;
+            saveBtn.innerText = "Mengunggah hasil...";
+
+            const scoreData = {
+                id_game: gameId,
+                username: sanitizedUsername,
+                score: score,
+                timestamp: Date.now(),
+                date: new Date().toISOString().split('T')[0]
+            };
+
+            try {
+                const scoresRef = database.ref(`scores/${gameId}`);
+                const newScoreRef = scoresRef.push();
+                await newScoreRef.set(scoreData);
+                loadLeaderboard();
+            } catch (e) {
+                console.error(e);
+                alert("Kesalahan koneksi. Silakan coba lagi.");
+                saveBtn.disabled = false;
+                saveBtn.innerText = "Coba Simpan Lagi";
+            }
+        }
+
+        function loadLeaderboard() {
+            showScreen('leaderboard-screen');
+            const list = document.getElementById('leaderboard-list');
+            list.innerHTML = '<div class="flex justify-center p-12"><div class="animate-spin rounded-full h-10 w-10 border-t-4 border-blue-900"></div></div>';
+            
+            const scoresRef = database.ref(`scores/${gameId}`);
+            scoresRef.once('value', (snapshot) => {
+                const data = snapshot.val();
+                let scoresArr = [];
+                if (data) { scoresArr = Object.values(data); }
+                scoresArr.sort((a, b) => b.score - a.score || b.timestamp - a.timestamp);
+
+                list.innerHTML = '';
+                if (scoresArr.length === 0) {
+                    list.innerHTML = '<p class="text-center text-gray-400 py-12 font-bold uppercase tracking-widest text-xs">Belum ada pejuang terdaftar</p>';
+                    return;
+                }
+
+                scoresArr.slice(0, 10).forEach((entry, idx) => {
+                    const isCurrent = entry.username === currentUser && entry.score === score;
+                    const item = document.createElement('div');
+                    item.className = `flex items-center p-4 rounded-[1.25rem] border transition-all ${isCurrent ? 'active-row shadow-lg scale-[1.02]' : 'bg-white border-gray-50'}`;
+                    
+                    const avatarUrl = `https://api.dicebear.com/7.x/bottts-neutral/svg?seed=${encodeURIComponent(entry.username)}`;
+
+                    item.innerHTML = `
+                        <div class="w-6 font-black text-blue-200 text-sm mr-2 italic">${idx + 1}</div>
+                        <img src="${avatarUrl}" class="w-10 h-10 rounded-xl bg-blue-50 mr-4 border border-blue-100" alt="user">
+                        <div class="flex-1 overflow-hidden">
+                            <div class="font-bold text-gray-800 truncate text-sm">${entry.username}</div>
+                            <div class="text-[9px] text-gray-400 font-black uppercase tracking-tighter">${entry.date}</div>
+                        </div>
+                        <div class="text-right ml-4">
+                            <div class="text-xl font-black navy-text">${entry.score}</div>
+                            <div class="text-[8px] text-blue-500 font-black uppercase">PTS</div>
+                        </div>
+                    `;
+                    list.appendChild(item);
+                });
+            });
+        }
+
+        function showReview() {
+            showScreen('review-screen');
+            const container = document.getElementById('review-container');
+            container.innerHTML = '';
+
+            quizData.forEach((data, index) => {
+                const userChoice = userAnswers[index];
+                const isCorrect = userChoice === data.c;
+                
+                const card = document.createElement('div');
+                card.className = `p-6 rounded-[1.5rem] border-2 animate-fade shadow-sm ${isCorrect ? 'border-green-100 bg-green-50/30' : 'border-red-100 bg-red-50/30'}`;
+                
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-[9px] font-black px-3 py-1 rounded-lg bg-gray-900 text-white uppercase tracking-widest">SOAL ${index + 1}</span>
+                        <div class="flex items-center">
+                            <span class="text-[10px] font-black uppercase ${isCorrect ? 'text-green-600' : 'text-red-600'}">
+                                ${isCorrect ? 'BENAR ✓' : 'SALAH ✗'}
+                            </span>
+                        </div>
+                    </div>
+                    <p class="text-[15px] font-extrabold text-gray-800 mb-5 leading-relaxed">${data.q}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+                        <div class="p-3 bg-white/60 rounded-xl border border-gray-100">
+                            <span class="text-[8px] font-black text-gray-400 uppercase block mb-1">Pilihanmu:</span>
+                            <span class="text-xs font-bold ${isCorrect ? 'text-green-700' : 'text-red-700'}">${data.a[userChoice] || '-'}</span>
+                        </div>
+                        <div class="p-3 bg-white/60 rounded-xl border border-gray-100">
+                            <span class="text-[8px] font-black text-gray-400 uppercase block mb-1">Kunci:</span>
+                            <span class="text-xs font-bold text-green-700">${data.a[data.c]}</span>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-white rounded-xl border border-gray-100 shadow-sm">
+                        <span class="text-[9px] font-black text-blue-600 uppercase block mb-2 tracking-widest">PENJELASAN SINGKAT:</span>
+                        <p class="text-xs text-gray-600 leading-relaxed font-medium italic">${data.exp}</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+    </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>

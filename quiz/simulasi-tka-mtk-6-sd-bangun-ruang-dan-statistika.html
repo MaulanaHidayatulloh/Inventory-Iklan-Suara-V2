@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simulasi TKA Matematika Kelas 6 SD</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap");
+
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background: #fff5f5;
+        min-height: 100vh;
+        overflow-x: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Ornamen Matematika Melayang */
+      .math-ornament {
+        position: fixed;
+        z-index: -1;
+        font-weight: 800;
+        color: #feb2b2;
+        pointer-events: none;
+        user-select: none;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0) rotate(0deg);
+        }
+        50% {
+          transform: translateY(-20px) rotate(10deg);
+        }
+      }
+
+      .animate-float {
+        animation: float 5s ease-in-out infinite;
+      }
+
+      .glass-card {
+        background: rgba(255, 255, 255, 0.98);
+        backdrop-filter: blur(15px);
+        border: 4px solid #ffffff;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+      }
+
+      .quiz-container {
+        max-width: 480px;
+        height: 92vh;
+        max-height: 800px;
+        width: 95%;
+      }
+
+      .custom-scrollbar::-webkit-scrollbar {
+        width: 4px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #ef4444;
+        border-radius: 10px;
+      }
+
+      .btn-red {
+        background: #ef4444;
+        box-shadow: 0 6px 0 #b91c1c;
+        transition: all 0.1s;
+      }
+      .btn-red:active {
+        box-shadow: 0 0 0 #b91c1c;
+        transform: translateY(6px);
+      }
+
+      .option-btn {
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .option-btn:active {
+        transform: scale(0.97);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Background Ornaments -->
+    <div class="math-ornament text-6xl top-10 left-10 animate-float">π</div>
+    <div
+      class="math-ornament text-4xl top-1/4 right-10 animate-float"
+      style="animation-delay: 1s"
+    >
+      √
+    </div>
+    <div
+      class="math-ornament text-5xl bottom-20 left-10 animate-float"
+      style="animation-delay: 2s"
+    >
+      ∑
+    </div>
+    <div
+      class="math-ornament text-3xl top-1/2 left-5 animate-float"
+      style="animation-delay: 3s"
+    >
+      %
+    </div>
+    <div
+      class="math-ornament text-7xl bottom-10 right-10 animate-float"
+      style="animation-delay: 1.5s"
+    >
+      8
+    </div>
+
+    <div
+      id="app"
+      class="quiz-container glass-card rounded-[3rem] overflow-hidden flex flex-col relative"
+    >
+      <!-- START SCREEN -->
+      <div
+        id="screen-start"
+        class="p-8 flex flex-col h-full justify-between items-center text-center"
+      >
+        <div class="w-full">
+          <!-- Ikon Bangun Ruang Dinamis -->
+          <div class="flex justify-center gap-4 mb-8 mt-4">
+            <!-- Kubus -->
+            <div
+              class="w-14 h-14 bg-red-500 rounded-2xl flex items-center justify-center text-white shadow-lg animate-float"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                class="w-8 h-8"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <path
+                  d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
+                ></path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+              </svg>
+            </div>
+            <!-- Silinder -->
+            <div
+              class="w-14 h-14 bg-white border-4 border-red-500 rounded-2xl flex items-center justify-center text-red-500 shadow-lg animate-float"
+              style="animation-delay: 0.5s"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                class="w-8 h-8"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                <path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"></path>
+              </svg>
+            </div>
+            <!-- Chart -->
+            <div
+              class="w-14 h-14 bg-red-100 rounded-2xl flex items-center justify-center text-red-600 shadow-inner animate-float"
+              style="animation-delay: 1s"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                class="w-8 h-8"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <path d="M12 20V10M18 20V4M6 20v-4"></path>
+              </svg>
+            </div>
+          </div>
+
+          <h1 class="text-4xl font-black text-gray-900 leading-[0.9] mb-3">
+            Simulasi TKA<br /><span class="text-red-600">Matematika</span>
+          </h1>
+          <p
+            class="text-gray-400 font-extrabold text-[11px] uppercase tracking-widest mb-6"
+          >
+            Materi Bangun Ruang dan Statistika<br />
+            <span class="text-red-400">Kelas 6 SD</span>
+          </p>
+
+          <div
+            class="bg-red-50 border-2 border-red-100 rounded-[2.5rem] p-8 mb-4"
+          >
+            <p class="text-red-600 font-black text-2xl mb-6">
+              Selamat Mengerjakan!
+            </p>
+            <button
+              onclick="showScreen('screen-quiz')"
+              class="btn-red w-full py-5 text-white font-black text-xl rounded-[1.5rem] flex items-center justify-center gap-3"
+            >
+              MULAI
+              <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                <path
+                  fill-rule="evenodd"
+                  d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
+                  clip-rule="evenodd"
+                ></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div
+          class="w-full pb-4 text-gray-400 text-[10px] font-bold uppercase tracking-[0.2em]"
+        >
+          Persiapan Ujian Sekolah Dasar
+        </div>
+      </div>
+
+      <!-- QUIZ SCREEN -->
+      <div id="screen-quiz" class="hidden p-6 flex flex-col h-full">
+        <div class="flex items-center gap-4 mb-8">
+          <div class="flex-grow">
+            <p
+              id="progress-text"
+              class="text-[10px] font-black text-red-500 uppercase tracking-widest mb-2"
+            >
+              SOAL 1 DARI 15
+            </p>
+            <div
+              class="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden border border-gray-50"
+            >
+              <div
+                id="progress-bar"
+                class="bg-red-600 h-full transition-all duration-500"
+                style="width: 0%"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="question-box" class="mb-8 min-h-[120px] flex items-center">
+          <h2
+            id="question-text"
+            class="text-xl font-extrabold text-gray-800 leading-tight"
+          ></h2>
+        </div>
+
+        <div
+          id="options-container"
+          class="space-y-3 flex-grow overflow-y-auto custom-scrollbar pr-1"
+        >
+          <!-- Options via JS -->
+        </div>
+      </div>
+
+      <!-- SCORE SCREEN -->
+      <div
+        id="screen-name"
+        class="hidden p-8 text-center flex flex-col justify-between h-full"
+      >
+        <div class="pt-4">
+          <div
+            class="w-20 h-20 bg-green-100 text-green-600 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-xl shadow-green-100"
+          >
+            <svg
+              class="w-10 h-10"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              stroke-width="3"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M5 13l4 4L19 7"
+              ></path>
+            </svg>
+          </div>
+          <h2 class="text-3xl font-black text-gray-900 mb-2">
+            Simulasi Selesai
+          </h2>
+          <p class="text-gray-400 font-bold text-xs uppercase tracking-widest">
+            Kerja Bagus, Siswa Hebat!
+          </p>
+        </div>
+
+        <div class="my-6">
+          <div class="bg-red-600 p-8 rounded-[3rem] shadow-2xl shadow-red-200">
+            <p
+              class="text-[10px] font-black text-red-200 uppercase tracking-widest mb-1"
+            >
+              SKOR AKHIR
+            </p>
+            <div
+              class="text-8xl font-black text-white"
+              id="final-score-display"
+            >
+              0
+            </div>
+          </div>
+        </div>
+
+        <div class="w-full pb-4">
+          <input
+            type="text"
+            id="username-input"
+            maxlength="20"
+            placeholder="Ketik Namamu Di Sini..."
+            class="w-full p-5 bg-white border-4 border-red-50 rounded-2xl focus:border-red-500 focus:outline-none transition-all text-center font-black text-lg mb-4 shadow-inner"
+          />
+
+          <button
+            id="save-score-btn"
+            onclick="saveResult()"
+            class="btn-red w-full py-5 text-white font-black text-lg rounded-2xl"
+          >
+            SIMPAN & PERINGKAT
+          </button>
+          <button
+            onclick="showScreen('screen-evaluation')"
+            class="mt-4 text-gray-400 font-extrabold text-xs uppercase hover:text-red-600 transition-colors tracking-widest"
+          >
+            Lihat Pembahasan Terlebih Dahulu
+          </button>
+        </div>
+      </div>
+
+      <!-- EVALUATION SCREEN -->
+      <div
+        id="screen-evaluation"
+        class="hidden flex flex-col h-full bg-gray-50"
+      >
+        <div
+          class="p-6 bg-gray-900 text-white flex justify-between items-center"
+        >
+          <div>
+            <h2 class="font-black text-lg">EVALUASI</h2>
+            <p
+              class="text-[10px] text-gray-400 font-bold tracking-widest uppercase"
+            >
+              Kunci & Pembahasan
+            </p>
+          </div>
+          <button
+            onclick="showScreen('screen-name')"
+            class="bg-red-600 text-white px-4 py-2 rounded-xl text-[10px] font-black tracking-widest uppercase"
+          >
+            KEMBALI
+          </button>
+        </div>
+        <div
+          id="evaluation-list"
+          class="flex-grow overflow-y-auto custom-scrollbar p-6 space-y-5"
+        >
+          <!-- Discussion cards -->
+        </div>
+      </div>
+
+      <!-- LEADERBOARD SCREEN -->
+      <div id="screen-leaderboard" class="hidden flex flex-col h-full">
+        <div class="p-8 bg-red-600 text-white relative">
+          <h2 class="text-2xl font-black text-center mb-1 uppercase italic">
+            LEADERBOARD
+          </h2>
+          <p
+            class="text-center text-red-200 text-[10px] font-black tracking-[0.3em]"
+          >
+            TOP 50 SISWA TERBAIK
+          </p>
+        </div>
+        <div
+          class="flex-grow overflow-y-auto custom-scrollbar p-5 bg-gray-50"
+          id="leaderboard-list"
+        >
+          <!-- Ranking items -->
+        </div>
+        <div
+          class="p-6 bg-white border-t border-gray-100 grid grid-cols-2 gap-4"
+        >
+          <button
+            onclick="location.reload()"
+            class="py-4 border-4 border-red-100 text-red-600 font-black rounded-2xl text-xs tracking-widest"
+          >
+            ULANGI
+          </button>
+          <button
+            onclick="showScreen('screen-evaluation')"
+            class="py-4 bg-gray-900 text-white font-black rounded-2xl text-xs tracking-widest"
+          >
+            PEMBAHASAN
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const firebaseConfig = {
+        apiKey: "AIzaSyBEgka3bdU5YtzRkAna2KCO0EfoFeXkGPA",
+        authDomain: "guide-17e15.firebaseapp.com",
+        databaseURL: "https://guide-17e15.firebaseio.com",
+        projectId: "guide-17e15",
+        storageBucket: "guide-17e15.firebasestorage.app",
+        messagingSenderId: "291571684086",
+        appId: "1:291571684086:web:a7a80e74e2c90a3c6212d7",
+      };
+
+      const gameId = "Simulasi_Matematika_Kelas_6_SD_20260212_100500";
+      firebase.initializeApp(firebaseConfig);
+      const database = firebase.database();
+
+      const quizData = [
+        {
+          q: "Sebuah kubus memiliki panjang rusuk 12 cm. Berapakah volume kubus tersebut?",
+          a: ["1.728 cm³", "1.440 cm³", "1.240 cm³", "1.152 cm³"],
+          c: 0,
+          p: "Volume Kubus = sisi x sisi x sisi = 12 x 12 x 12 = 1.728 cm³.",
+        },
+        {
+          q: "Luas permukaan balok dengan panjang 10 cm, lebar 8 cm, dan tinggi 5 cm adalah...",
+          a: ["240 cm²", "340 cm²", "420 cm²", "480 cm²"],
+          c: 1,
+          p: "Luas Permukaan = 2 x (pl + pt + lt) = 2 x (80 + 50 + 40) = 2 x 170 = 340 cm².",
+        },
+        {
+          q: "Volume sebuah tabung dengan jari-jari 7 cm and tinggi 20 cm adalah... (π=22/7)",
+          a: ["1.540 cm³", "3.080 cm³", "3.800 cm³", "4.400 cm³"],
+          c: 1,
+          p: "Volume Tabung = π x r² x t = 22/7 x 7 x 7 x 20 = 154 x 20 = 3.080 cm³.",
+        },
+        {
+          q: "Berapakah jumlah titik sudut pada limas segiempat?",
+          a: ["4", "5", "6", "8"],
+          c: 1,
+          p: "Limas segi-n memiliki n+1 titik sudut. Jadi, 4 + 1 = 5 titik sudut.",
+        },
+        {
+          q: "Volume kerucut yang memiliki jari-jari 10 cm and tinggi 15 cm adalah... (π=3,14)",
+          a: ["1.570 cm³", "4.710 cm³", "3.140 cm³", "1.250 cm³"],
+          c: 0,
+          p: "V = 1/3 x π x r² x t = 1/3 x 3,14 x 100 x 15 = 314 x 5 = 1.570 cm³.",
+        },
+        {
+          q: "Rata-rata (mean) dari nilai: 80, 90, 75, 85, 100 adalah...",
+          a: ["82", "85", "86", "88"],
+          c: 2,
+          p: "Mean = Jumlah data / Banyak data = (80+90+75+85+100)/5 = 430/5 = 86.",
+        },
+        {
+          q: "Median dari data: 6, 8, 5, 9, 7, 7, 10 adalah...",
+          a: ["6", "7", "8", "9"],
+          c: 1,
+          p: "Data diurutkan: 5, 6, 7, (7), 8, 9, 10. Nilai tengahnya adalah 7.",
+        },
+        {
+          q: "Modus dari data: Apel, Jeruk, Apel, Mangga, Apel, Pisang, Jeruk adalah...",
+          a: ["Apel", "Jeruk", "Mangga", "Pisang"],
+          c: 0,
+          p: "Apel muncul paling sering yaitu sebanyak 3 kali.",
+        },
+        {
+          q: "Luas alas prisma segitiga 30 cm² and tinggi 12 cm. Berapa volumenya?",
+          a: ["360 cm³", "180 cm³", "120 cm³", "720 cm³"],
+          c: 0,
+          p: "V = Luas Alas x Tinggi = 30 x 12 = 360 cm³.",
+        },
+        {
+          q: "Luas permukaan bola dengan diameter 14 cm adalah...",
+          a: ["616 cm²", "1.232 cm²", "154 cm²", "308 cm²"],
+          c: 0,
+          p: "Jari-jari = 7. Luas = 4 x π x r² = 4 x 22/7 x 49 = 4 x 154 = 616 cm².",
+        },
+        {
+          q: "Data panen (kg): 12, 15, 18, 12, 20, 15, 12. Modusnya adalah...",
+          a: ["12", "15", "18", "20"],
+          c: 0,
+          p: "Angka 12 muncul sebanyak 3 kali (terbanyak).",
+        },
+        {
+          q: "Volume balok 480 cm³. Jika p=10 cm and l=8 cm, berapakah tingginya?",
+          a: ["4 cm", "5 cm", "6 cm", "8 cm"],
+          c: 2,
+          p: "Tinggi = V / (p x l) = 480 / (10 x 8) = 480 / 80 = 6 cm.",
+        },
+        {
+          q: "Sebuah tabung memiliki berapa rusuk?",
+          a: ["0", "1", "2", "3"],
+          c: 2,
+          p: "Tabung memiliki 2 rusuk lengkung (pada sisi atas and sisi bawah).",
+        },
+        {
+          q: "Data pengunjung: Sen(20), Sel(25), Rab(15), Kam(30), Jum(10). Totalnya?",
+          a: ["90", "100", "110", "120"],
+          c: 1,
+          p: "Total = 20 + 25 + 15 + 30 + 10 = 100.",
+        },
+        {
+          q: "Luas permukaan kubus adalah 150 cm². Panjang rusuknya adalah...",
+          a: ["4 cm", "5 cm", "6 cm", "10 cm"],
+          c: 1,
+          p: "6 x s² = 150 -> s² = 25 -> s = 5 cm.",
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+      let results = [];
+
+      function showScreen(screenId) {
+        document
+          .querySelectorAll("#app > div")
+          .forEach((div) => div.classList.add("hidden"));
+        document.getElementById(screenId).classList.remove("hidden");
+        if (screenId === "screen-quiz") startQuiz();
+      }
+
+      function startQuiz() {
+        currentQuestion = 0;
+        score = 0;
+        results = [];
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        const data = quizData[currentQuestion];
+        document.getElementById("progress-text").innerText =
+          `SOAL ${currentQuestion + 1} DARI ${quizData.length}`;
+        document.getElementById("progress-bar").style.width =
+          `${((currentQuestion + 1) / quizData.length) * 100}%`;
+        document.getElementById("question-text").innerText = data.q;
+
+        const container = document.getElementById("options-container");
+        container.innerHTML = "";
+
+        data.a.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.className =
+            "option-btn w-full p-4 text-left border-4 border-gray-50 rounded-2xl hover:border-red-400 hover:bg-red-50 transition-all font-bold text-gray-700 flex items-center bg-white shadow-sm";
+          btn.innerHTML = `<span class="w-8 h-8 mr-4 bg-red-50 rounded-lg flex items-center justify-center text-xs text-red-400 font-black">${String.fromCharCode(65 + idx)}</span> <span>${opt}</span>`;
+          btn.onclick = () => handleAnswer(idx);
+          container.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(idx) {
+        const data = quizData[currentQuestion];
+        const isCorrect = idx === data.c;
+        if (isCorrect) score += Math.round(100 / quizData.length);
+
+        results.push({
+          q: data.q,
+          user: data.a[idx],
+          correct: data.a[data.c],
+          isCorrect: isCorrect,
+          p: data.p,
+        });
+
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+          renderQuestion();
+        } else {
+          finishQuiz();
+        }
+      }
+
+      function finishQuiz() {
+        const finalScore = score > 100 ? 100 : score;
+        document.getElementById("final-score-display").innerText = finalScore;
+        renderEvaluation();
+        showScreen("screen-name");
+      }
+
+      function renderEvaluation() {
+        const container = document.getElementById("evaluation-list");
+        container.innerHTML = "";
+        results.forEach((res, i) => {
+          const div = document.createElement("div");
+          div.className = `p-5 rounded-[2rem] border-4 ${res.isCorrect ? "bg-green-50 border-green-100" : "bg-red-50 border-red-100"}`;
+          div.innerHTML = `
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="text-[10px] font-black uppercase tracking-widest ${res.isCorrect ? "text-green-600" : "text-red-600"}">Nomor ${i + 1}</span>
+                        <span class="text-[10px] font-black uppercase px-2 py-1 rounded-lg ${res.isCorrect ? "bg-green-500 text-white" : "bg-red-500 text-white"}">${res.isCorrect ? "BENAR" : "SALAH"}</span>
+                    </div>
+                    <p class="text-sm font-black text-gray-800 mb-4 leading-tight">${res.q}</p>
+                    <div class="grid grid-cols-1 gap-2 text-xs mb-4">
+                        <div class="flex justify-between items-center p-3 bg-white rounded-xl shadow-sm">
+                            <span class="text-gray-400 font-bold uppercase text-[9px]">Pilihanmu</span>
+                            <span class="font-black ${res.isCorrect ? "text-green-600" : "text-red-600"}">${res.user}</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-white rounded-xl shadow-sm border border-green-200">
+                            <span class="text-gray-400 font-bold uppercase text-[9px]">Kunci Jawaban</span>
+                            <span class="font-black text-green-600 underline">${res.correct}</span>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-white bg-opacity-60 rounded-2xl text-[11px] leading-relaxed border-2 border-dashed ${res.isCorrect ? "border-green-200" : "border-red-200"}">
+                        <strong class="text-gray-900 uppercase text-[9px] block mb-1 tracking-widest">Pembahasan:</strong>
+                        <span class="text-gray-600 font-medium">${res.p}</span>
+                    </div>
+                `;
+          container.appendChild(div);
+        });
+      }
+
+      async function saveResult() {
+        const usernameInput = document.getElementById("username-input");
+        const btn = document.getElementById("save-score-btn");
+        const user = usernameInput.value.trim();
+        const finalScore = parseInt(
+          document.getElementById("final-score-display").innerText,
+        );
+
+        if (!user) {
+          usernameInput.classList.add("border-red-500");
+          return;
+        }
+
+        btn.disabled = true;
+        btn.innerText = "MENYIMPAN...";
+
+        try {
+          const scoreData = {
+            id_game: gameId,
+            username: user,
+            score: finalScore,
+            timestamp: Date.now(),
+            date: new Date().toLocaleDateString("id-ID"),
+          };
+
+          const scoresRef = database.ref(`scores/${gameId}`);
+          await scoresRef.push().set(scoreData);
+          loadLeaderboard(user, finalScore);
+        } catch (error) {
+          console.error(error);
+          btn.disabled = false;
+          btn.innerText = "COBA LAGI";
+        }
+      }
+
+      function loadLeaderboard(currentUser, currentScore) {
+        showScreen("screen-leaderboard");
+        const list = document.getElementById("leaderboard-list");
+        list.innerHTML =
+          '<div class="text-center p-12 text-red-300 font-black animate-pulse tracking-widest">MEMUAT DATA...</div>';
+
+        database.ref(`scores/${gameId}`).once("value", (snapshot) => {
+          const data = snapshot.val();
+          if (!data) {
+            list.innerHTML =
+              '<div class="text-center p-8 text-gray-400">Belum ada peringkat.</div>';
+            return;
+          }
+
+          const sorted = Object.values(data)
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 50);
+          list.innerHTML = "";
+
+          sorted.forEach((item, index) => {
+            const isMe =
+              item.username === currentUser && item.score === currentScore;
+            const row = document.createElement("div");
+            row.className = `flex items-center p-4 mb-3 rounded-2xl transition-all ${isMe ? "bg-red-600 text-white shadow-xl scale-[1.02] z-10" : "bg-white border-b-4 border-gray-100"}`;
+            row.innerHTML = `
+                        <div class="font-black w-10 text-center text-sm ${isMe ? "text-red-200" : "text-gray-300"}">#${index + 1}</div>
+                        <div class="flex-grow ml-3">
+                            <div class="font-black truncate max-w-[150px] uppercase text-xs">${item.username}</div>
+                            <div class="text-[9px] ${isMe ? "text-red-100" : "text-gray-400"} font-bold">${item.date}</div>
+                        </div>
+                        <div class="text-xl font-black">${item.score}</div>
+                    `;
+            list.appendChild(row);
+          });
+        });
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

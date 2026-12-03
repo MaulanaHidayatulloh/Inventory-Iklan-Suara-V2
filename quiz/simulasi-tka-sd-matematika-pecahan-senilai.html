@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simulasi TKA SD: Pecahan Senilai</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap");
+
+      body {
+        font-family: "Plus+Jakarta+Sans", sans-serif;
+        background: #e0f2fe;
+        background-image:
+          radial-gradient(circle at 20% 20%, #bae6fd 0%, transparent 40%),
+          radial-gradient(circle at 80% 80%, #7dd3fc 0%, transparent 40%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+        padding: 10px;
+      }
+
+      .glass-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border: 2px solid #38bdf8;
+        border-radius: 24px;
+        box-shadow:
+          0 20px 25px -5px rgba(0, 0, 0, 0.1),
+          0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        width: 100%;
+        max-width: 600px;
+        max-height: 600px;
+        overflow-y: auto;
+        position: relative;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 0 #0369a1;
+      }
+
+      .btn-primary:active {
+        transform: translateY(2px);
+        box-shadow: 0 2px 0 #0369a1;
+      }
+
+      .option-card {
+        border: 2px solid #e2e8f0;
+        transition: all 0.2s;
+      }
+
+      .option-card.correct {
+        border-color: #10b981;
+        background-color: #ecfdf5;
+      }
+
+      .option-card.wrong {
+        border-color: #ef4444;
+        background-color: #fef2f2;
+      }
+
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #bae6fd;
+        border-radius: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="glass-card p-6 md:p-8" id="app">
+      <!-- Screens will be injected here -->
+    </div>
+
+    <script>
+      const gameId = "Pecahan_Senilai_SD6_20250522_143000";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyBEgka3bdU5YtzRkAna2KCO0EfoFeXkGPA",
+        authDomain: "guide-17e15.firebaseapp.com",
+        databaseURL: "https://guide-17e15.firebaseio.com",
+        projectId: "guide-17e15",
+        storageBucket: "guide-17e15.firebasestorage.app",
+        messagingSenderId: "291571684086",
+        appId: "1:291571684086:web:a7a80e74e2c90a3c6212d7",
+      };
+
+      firebase.initializeApp(firebaseConfig);
+      const database = firebase.database();
+
+      const quizData = [
+        {
+          q: "Sebuah pizza dipotong menjadi 4 bagian sama besar. Budi memakan 1 bagian. Jika pizza lain dipotong menjadi 8 bagian, berapa bagian yang harus dimakan agar nilainya sama dengan bagian Budi?",
+          options: ["1 bagian", "2 bagian", "3 bagian", "4 bagian"],
+          correct: 1,
+          explanation:
+            "1/4 senilai dengan 2/8. Karena 1x2=2 dan 4x2=8. Jadi butuh 2 bagian.",
+        },
+        {
+          q: "Pecahan yang senilai dengan 2/3 adalah...",
+          options: ["4/6", "4/9", "6/12", "5/6"],
+          correct: 0,
+          explanation:
+            "Pecahan 2/3 dikalikan dengan 2 pada pembilang dan penyebut (2x2 / 3x2) menghasilkan 4/6.",
+        },
+        {
+          q: "Jika pembilang dan penyebut suatu pecahan dikalikan dengan bilangan yang sama (bukan nol), maka akan menghasilkan...",
+          options: [
+            "Pecahan yang lebih besar",
+            "Pecahan yang lebih kecil",
+            "Pecahan senilai",
+            "Pecahan campuran",
+          ],
+          correct: 2,
+          explanation:
+            "Aturan dasar pecahan senilai adalah mengalikan atau membagi pembilang dan penyebut dengan angka yang sama.",
+        },
+        {
+          q: "Perhatikan pecahan 12/18. Bentuk paling sederhana (pecahan senilai terkecil) adalah...",
+          options: ["6/9", "3/4", "2/3", "4/6"],
+          correct: 2,
+          explanation:
+            "12 dan 18 dibagi FPB-nya yaitu 6. 12:6 = 2, 18:6 = 3. Jadi 2/3.",
+        },
+        {
+          q: "Manakah pasangan pecahan di bawah ini yang senilai?",
+          options: [
+            "1/2 dan 2/3",
+            "3/4 dan 9/12",
+            "2/5 dan 4/8",
+            "5/6 dan 10/15",
+          ],
+          correct: 1,
+          explanation:
+            "3/4 senilai dengan 9/12 karena jika 3/4 dikali 3 (3x3 / 4x3) hasilnya adalah 9/12.",
+        },
+        {
+          q: "Pecahan n/20 senilai dengan 3/5. Berapakah nilai n?",
+          options: ["12", "15", "9", "18"],
+          correct: 0,
+          explanation:
+            "Dari 5 ke 20 dikali 4. Maka pembilang 3 juga harus dikali 4. 3 x 4 = 12.",
+        },
+        {
+          q: "Ibu memiliki 1/2 meter kain merah dan 4/8 meter kain biru. Manakah pernyataan yang benar?",
+          options: [
+            "Kain merah lebih panjang",
+            "Kain biru lebih panjang",
+            "Kedua kain sama panjang",
+            "Kain biru dua kali lipat kain merah",
+          ],
+          correct: 2,
+          explanation:
+            "1/2 senilai dengan 4/8 (1x4 / 2x4 = 4/8). Maka panjangnya sama.",
+        },
+        {
+          q: "Bentuk pecahan senilai dari 0,5 adalah...",
+          options: ["1/5", "2/4", "5/100", "1/4"],
+          correct: 1,
+          explanation:
+            "0,5 = 5/10. Jika disederhanakan (bagi 5) menjadi 1/2. 1/2 senilai dengan 2/4.",
+        },
+        {
+          q: "Jika 4/x = 12/15, maka nilai x adalah...",
+          options: ["3", "5", "6", "10"],
+          correct: 1,
+          explanation:
+            "Dari 12 ke 4 dibagi 3. Maka 15 juga harus dibagi 3. 15 : 3 = 5.",
+        },
+        {
+          q: "Siswa kelas 6A terdiri dari 15 laki-laki dari total 30 siswa. Pecahan senilai yang menyatakan jumlah laki-laki adalah...",
+          options: ["1/3", "2/3", "3/4", "1/2"],
+          correct: 3,
+          explanation:
+            "15/30 dapat disederhanakan dengan membagi keduanya dengan 15, hasilnya 1/2.",
+        },
+        {
+          q: "Sebuah gambar menunjukkan lingkaran yang diarsir 3 dari 4 bagian. Gambar lain menunjukkan lingkaran yang diarsir 6 dari 8 bagian. Apakah keduanya menunjukkan pecahan senilai?",
+          options: [
+            "Ya, karena 3/4 = 6/8",
+            "Tidak, karena jumlah arsir berbeda",
+            "Ya, karena bentuknya lingkaran",
+            "Tidak, karena penyebutnya beda",
+          ],
+          correct: 0,
+          explanation:
+            "3/4 dan 6/8 adalah senilai karena 3/4 dikali 2 (3x2/4x2) adalah 6/8.",
+        },
+        {
+          q: "Hasil dari menyederhanakan 24/36 dengan membagi FPB-nya adalah...",
+          options: ["12/18", "4/6", "2/3", "3/4"],
+          correct: 2,
+          explanation:
+            "FPB dari 24 dan 36 adalah 12. 24:12 = 2, 36:12 = 3. Hasilnya 2/3.",
+        },
+        {
+          q: "Tono memiliki 2/5 bagian cokelat. Ani memiliki 6/15 bagian cokelat. Siapakah yang memiliki cokelat lebih banyak?",
+          options: ["Tono", "Ani", "Sama banyak", "Tidak bisa ditentukan"],
+          correct: 2,
+          explanation:
+            "2/5 senilai dengan 6/15 karena 2/5 dikali 3 (2x3 / 5x3) adalah 6/15.",
+        },
+        {
+          q: "Pecahan 7/9 senilai dengan...",
+          options: ["14/18", "21/24", "28/32", "35/40"],
+          correct: 0,
+          explanation: "7/9 dikali 2 (7x2 / 9x2) menghasilkan 14/18.",
+        },
+        {
+          q: "Andi mengerjakan 12 dari 20 soal. Budi mengerjakan soal dengan tingkat penyelesaian yang sama tetapi jumlah total soalnya adalah 5. Berapa soal yang dikerjakan Budi?",
+          options: ["2 soal", "3 soal", "4 soal", "1 soal"],
+          correct: 1,
+          explanation:
+            "12/20 disederhanakan (bagi 4) menjadi 3/5. Berarti Budi mengerjakan 3 soal.",
+        },
+      ];
+
+      let currentScreen = "start";
+      let currentQuestion = 0;
+      let score = 0;
+      let username = "";
+      let selectedOption = null;
+      let isAnswered = false;
+
+      function getAvatar(name) {
+        const colors = [
+          "#0ea5e9",
+          "#6366f1",
+          "#8b5cf6",
+          "#ec4899",
+          "#f59e0b",
+          "#10b981",
+        ];
+        const char = name.charAt(0).toUpperCase();
+        const colorIndex = char.charCodeAt(0) % colors.length;
+        return `<div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold" style="background:${colors[colorIndex]}">${char}</div>`;
+      }
+
+      function render() {
+        const app = document.getElementById("app");
+
+        if (currentScreen === "start") {
+          app.innerHTML = `
+                    <div class="text-center py-10">
+                        <div class="inline-block p-4 bg-blue-100 rounded-full mb-6">
+                            <svg class="w-12 h-12 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                        </div>
+                        <h1 class="text-3xl font-extrabold text-gray-800 mb-2">Simulasi TKA SD</h1>
+                        <p class="text-blue-600 font-semibold mb-6">Matematika: Pecahan Senilai</p>
+                        <div class="bg-blue-50 p-4 rounded-xl text-left mb-8 text-sm text-gray-600 border border-blue-100">
+                            <ul class="space-y-2">
+                                <li class="flex items-center"><span class="w-2 h-2 bg-blue-500 rounded-full mr-2"></span> 15 Soal dengan Pembahasan</li>
+                                <li class="flex items-center"><span class="w-2 h-2 bg-blue-500 rounded-full mr-2"></span> Materi: Konsep, Aturan & HOTS</li>
+                                <li class="flex items-center"><span class="w-2 h-2 bg-blue-500 rounded-full mr-2"></span> Level: Kelas 6 SD</li>
+                            </ul>
+                        </div>
+                        <button onclick="startQuiz()" class="btn-primary w-full py-4 text-white font-bold rounded-xl text-lg">Mulai Simulasi</button>
+                    </div>
+                `;
+        } else if (currentScreen === "quiz") {
+          const q = quizData[currentQuestion];
+          const progress = ((currentQuestion + 1) / quizData.length) * 100;
+
+          app.innerHTML = `
+                    <div class="flex justify-between items-center mb-6">
+                        <span class="text-sm font-bold text-blue-600">SOAL ${currentQuestion + 1}/${quizData.length}</span>
+                        <div class="w-2/3 h-2 bg-gray-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-blue-500 transition-all duration-300" style="width: ${progress}%"></div>
+                        </div>
+                    </div>
+                    <h2 class="text-xl font-bold text-gray-800 mb-6 leading-relaxed">${q.q}</h2>
+                    <div class="space-y-3 mb-6">
+                        ${q.options
+                          .map((opt, i) => {
+                            let statusClass = "";
+                            if (isAnswered) {
+                              if (i === q.correct)
+                                statusClass = "correct shadow-sm";
+                              else if (i === selectedOption)
+                                statusClass = "wrong shadow-sm";
+                              else statusClass = "opacity-50";
+                            }
+                            return `
+                                <button onclick="handleAnswer(${i})" ${isAnswered ? "disabled" : ""} class="option-card w-full p-4 rounded-xl text-left flex items-center ${statusClass}">
+                                    <span class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center font-bold text-gray-500 mr-4 ${isAnswered && i === q.correct ? "bg-green-500 text-white" : isAnswered && i === selectedOption ? "bg-red-500 text-white" : ""}">${String.fromCharCode(65 + i)}</span>
+                                    <span class="text-gray-700 font-medium">${opt}</span>
+                                </button>
+                            `;
+                          })
+                          .join("")}
+                    </div>
+
+                    ${
+                      isAnswered
+                        ? `
+                        <div class="mb-6 p-4 rounded-xl bg-blue-50 border border-blue-200 animate-fade-in">
+                            <h4 class="font-bold text-blue-800 text-sm mb-1 uppercase tracking-wider">Pembahasan:</h4>
+                            <p class="text-gray-700 text-sm leading-relaxed">${q.explanation}</p>
+                        </div>
+                        <button onclick="nextQuestion()" class="btn-primary w-full py-4 text-white font-bold rounded-xl text-lg">
+                            ${currentQuestion === quizData.length - 1 ? "Lihat Hasil Akhir" : "Lanjut ke Soal Berikutnya"}
+                        </button>
+                    `
+                        : ""
+                    }
+                `;
+        } else if (currentScreen === "inputName") {
+          app.innerHTML = `
+                    <div class="text-center py-6">
+                        <div class="text-5xl mb-4">🎉</div>
+                        <h2 class="text-2xl font-bold text-gray-800 mb-2">Simulasi Selesai!</h2>
+                        <p class="text-gray-600 mb-6">Skor kamu: <span class="text-blue-600 font-extrabold text-2xl">${score}</span></p>
+                        <div class="bg-white p-6 rounded-2xl border-2 border-dashed border-blue-200 mb-6">
+                            <label class="block text-left text-sm font-bold text-gray-700 mb-2">Masukkan Nama Kamu:</label>
+                            <input type="text" id="usernameInput" class="w-full p-4 bg-gray-50 border-2 border-gray-100 rounded-xl focus:border-blue-400 outline-none transition-all" placeholder="Contoh: Andi Wijaya" maxlength="20">
+                        </div>
+                        <button onclick="saveScore()" class="btn-primary w-full py-4 text-white font-bold rounded-xl text-lg">Simpan & Lihat Papan Skor</button>
+                    </div>
+                `;
+        } else if (currentScreen === "leaderboard") {
+          app.innerHTML = `
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-2xl font-black text-gray-800">Papan Skor</h2>
+                        <button onclick="resetQuiz()" class="text-blue-600 font-bold text-sm bg-blue-50 px-3 py-1 rounded-lg">Ulangi</button>
+                    </div>
+                    <div id="leaderboardList" class="space-y-3 min-h-[300px]">
+                        <div class="flex justify-center items-center h-40">
+                            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                        </div>
+                    </div>
+                `;
+          fetchLeaderboard();
+        }
+      }
+
+      function startQuiz() {
+        currentScreen = "quiz";
+        currentQuestion = 0;
+        score = 0;
+        selectedOption = null;
+        isAnswered = false;
+        render();
+      }
+
+      function handleAnswer(idx) {
+        if (isAnswered) return;
+        selectedOption = idx;
+        isAnswered = true;
+        if (idx === quizData[currentQuestion].correct) {
+          score += Math.round(100 / quizData.length);
+        }
+        render();
+      }
+
+      function nextQuestion() {
+        if (currentQuestion < quizData.length - 1) {
+          currentQuestion++;
+          selectedOption = null;
+          isAnswered = false;
+          render();
+        } else {
+          if (score > 100) score = 100;
+          currentScreen = "inputName";
+          render();
+        }
+      }
+
+      async function saveScore() {
+        const input = document.getElementById("usernameInput");
+        username = input.value.trim() || "Anonim";
+
+        const scoreData = {
+          id_game: gameId,
+          username: username,
+          score: score,
+          timestamp: Date.now(),
+          date: new Date().toISOString().split("T")[0],
+        };
+
+        try {
+          const scoresRef = database.ref(`scores/${gameId}`);
+          const newScoreRef = scoresRef.push();
+          await newScoreRef.set(scoreData);
+          currentScreen = "leaderboard";
+          render();
+        } catch (e) {
+          console.error(e);
+          currentScreen = "leaderboard";
+          render();
+        }
+      }
+
+      function fetchLeaderboard() {
+        const scoresRef = database.ref(`scores/${gameId}`);
+        scoresRef.on("value", (snapshot) => {
+          const data = snapshot.val();
+          const list = document.getElementById("leaderboardList");
+          if (!data) {
+            list.innerHTML = `<div class="text-center text-gray-500 py-10">Belum ada skor. Jadilah yang pertama!</div>`;
+            return;
+          }
+
+          const sortedScores = Object.values(data)
+            .sort((a, b) => b.score - a.score || b.timestamp - a.timestamp)
+            .slice(0, 50);
+
+          list.innerHTML = sortedScores
+            .map((entry, index) => {
+              const isCurrentUser =
+                entry.username === username && entry.score === score;
+              return `
+                        <div class="flex items-center p-4 rounded-xl transition-all ${isCurrentUser ? "bg-blue-100 border-2 border-blue-400 scale-[1.02]" : "bg-gray-50 border border-gray-100"}">
+                            <span class="w-8 font-black ${index < 3 ? "text-blue-600" : "text-gray-400"}">${index + 1}</span>
+                            <div class="mr-3">${getAvatar(entry.username)}</div>
+                            <div class="flex-1">
+                                <div class="font-bold text-gray-800 truncate max-w-[150px]">${entry.username}</div>
+                                <div class="text-xs text-gray-500">${entry.date}</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-xl font-black text-blue-600">${entry.score}</div>
+                                <div class="text-[10px] font-bold text-blue-400 uppercase">POIN</div>
+                            </div>
+                        </div>
+                    `;
+            })
+            .join("");
+        });
+      }
+
+      function resetQuiz() {
+        currentScreen = "start";
+        render();
+      }
+
+      render();
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

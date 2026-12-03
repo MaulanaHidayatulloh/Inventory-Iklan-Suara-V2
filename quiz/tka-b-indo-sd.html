@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simulasi TKA Kelas 6 SD - Bahasa Indonesia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <style>
+      body {
+        background-color: #000000;
+        color: #e0e0e0;
+        font-family:
+          "Inter",
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        overflow-x: hidden;
+      }
+      .quiz-container {
+        max-width: 600px;
+        max-height: 90vh;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      #screen-content {
+        overflow-y: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        width: 100%;
+        padding: 1rem;
+      }
+      #screen-content::-webkit-scrollbar {
+        display: none;
+      }
+      .btn-green {
+        background-color: #22c55e;
+        color: #000;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 14px 0 rgba(34, 197, 94, 0.39);
+      }
+      .btn-green:active {
+        transform: scale(0.98);
+      }
+      .glass-panel {
+        background: rgba(20, 20, 20, 0.95);
+        border: 1px solid #222;
+        border-radius: 1.5rem;
+      }
+      .option-btn {
+        border: 1px solid #333;
+        background: #111;
+        transition: all 0.2s;
+        touch-action: manipulation;
+      }
+      .option-btn:active {
+        background: #22c55e;
+        color: #000;
+        border-color: #22c55e;
+      }
+      .current-user-row {
+        background-color: rgba(34, 197, 94, 0.15) !important;
+        border-left: 4px solid #22c55e;
+      }
+      .discussion-item {
+        border-bottom: 1px solid #222;
+        padding: 1.25rem 0;
+      }
+      .book-icon {
+        filter: drop-shadow(0 0 15px rgba(34, 197, 94, 0.4));
+      }
+    </style>
+  </head>
+  <body class="flex items-center justify-center min-h-screen bg-black">
+    <div id="app" class="quiz-container glass-panel">
+      <div id="screen-content" class="flex flex-col items-center">
+        <div class="text-green-500 font-bold animate-pulse">
+          Inisialisasi...
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // CRITICAL: Game ID generated at generation time
+      const gameId = "Simulasi_TKA_Kelas_6_SD_20260225_101215";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyBEgka3bdU5YtzRkAna2KCO0EfoFeXkGPA",
+        authDomain: "guide-17e15.firebaseapp.com",
+        databaseURL: "https://guide-17e15.firebaseio.com",
+        projectId: "guide-17e15",
+        storageBucket: "guide-17e15.firebasestorage.app",
+        messagingSenderId: "291571684086",
+        appId: "1:291571684086:web:a7a80e74e2c90a3c6212d7",
+      };
+
+      firebase.initializeApp(firebaseConfig);
+      const database = firebase.database();
+
+      const quizData = [
+        {
+          q: "Apa antonim dari kata 'rajin'?",
+          a: ["Malas", "Giat", "Pintar", "Tekun"],
+          c: 0,
+          p: "Antonim adalah lawan kata. Lawan kata rajin adalah malas.",
+        },
+        {
+          q: "Kalimat berikut yang merupakan kalimat efektif adalah...",
+          a: [
+            "Para ibu-ibu sedang memasak.",
+            "Buku itu dibaca oleh saya.",
+            "Ani menyirami bunga di taman.",
+            "Rumah di mana saya tinggal sangat besar.",
+          ],
+          c: 2,
+          p: "Kalimat efektif tidak boros kata. 'Para ibu-ibu' boros karena para sudah jamak.",
+        },
+        {
+          q: "Tokoh utama dalam sebuah cerita disebut...",
+          a: ["Antagonis", "Protagonis", "Tritagonis", "Figuran"],
+          c: 1,
+          p: "Protagonis adalah tokoh utama yang biasanya berwatak baik.",
+        },
+        {
+          q: "Lawan kata 'Subur' adalah...",
+          a: ["Gersang", "Lebat", "Hijau", "Basah"],
+          c: 0,
+          p: "Subur artinya subur, lawannya adalah gersang (tidak subur).",
+        },
+        {
+          q: "Tanda baca yang digunakan untuk mengakhiri kalimat tanya adalah...",
+          a: ["Titik (.)", "Koma (,)", "Tanda Seru (!)", "Tanda Tanya (?)"],
+          c: 3,
+          p: "Kalimat tanya selalu diakhiri dengan tanda tanya (?).",
+        },
+        {
+          q: "Ide pokok paragraf biasanya terletak di...",
+          a: [
+            "Awal atau akhir paragraf",
+            "Hanya di tengah",
+            "Hanya di judul",
+            "Hanya di lampiran",
+          ],
+          c: 0,
+          p: "Ide pokok bisa terletak di awal (deduktif) atau akhir (induktif).",
+        },
+        {
+          q: "Sinonim dari kata 'Bahagia' adalah...",
+          a: ["Sedih", "Gembira", "Marah", "Kecewa"],
+          c: 1,
+          p: "Sinonim adalah persamaan kata. Bahagia sama artinya dengan gembira.",
+        },
+        {
+          q: "Puisi lama yang setiap baitnya terdiri dari empat baris disebut...",
+          a: ["Prosa", "Novel", "Pantun", "Cerpen"],
+          c: 2,
+          p: "Pantun adalah puisi lama dengan ciri 4 baris tiap bait.",
+        },
+        {
+          q: "Kalimat yang berisi perintah disebut kalimat...",
+          a: ["Tanya", "Berita", "Perintah", "Ajakan"],
+          c: 2,
+          p: "Kalimat perintah digunakan untuk meminta seseorang melakukan sesuatu.",
+        },
+        {
+          q: "Kata dasar dari 'Mempertanggungjawabkan' adalah...",
+          a: ["Tanggung", "Jawab", "Tanggung jawab", "Pertanggung"],
+          c: 2,
+          p: "Kata dasar majemuk 'tanggung jawab' mendapatkan imbuhan me-per-kan.",
+        },
+        {
+          q: "Penulisan huruf kapital yang benar adalah...",
+          a: ["hari senin", "Hari Senin", "hari Senin", "Hari senin"],
+          c: 1,
+          p: "Nama hari diawali dengan huruf kapital.",
+        },
+        {
+          q: "Majas yang membandingkan benda mati seolah hidup adalah...",
+          a: ["Metafora", "Hiperbola", "Personifikasi", "Litotes"],
+          c: 2,
+          p: "Personifikasi memberikan sifat manusia pada benda mati.",
+        },
+        {
+          q: "Latar dalam sebuah cerita meliputi...",
+          a: [
+            "Tempat, waktu, suasana",
+            "Tokoh saja",
+            "Alur saja",
+            "Judul saja",
+          ],
+          c: 0,
+          p: "Latar atau setting mencakup ruang, waktu, dan suasana kejadian.",
+        },
+        {
+          q: "Penyajian singkat dari sebuah karangan disebut...",
+          a: ["Daftar isi", "Ringkasan", "Indeks", "Lampiran"],
+          c: 1,
+          p: "Ringkasan menyajikan intisari tulisan secara singkat.",
+        },
+        {
+          q: "Di sebuah desa, hiduplah Kancil yang cerdik. Suatu hari ia ingin menyeberangi sungai penuh buaya. Ia membohongi buaya agar berjajar sehingga bisa ia injak kepalanya sebagai jembatan. Watak Kancil dalam cerita tersebut adalah...",
+          a: ["Jujur", "Penakut", "Cerdik", "Pemalas"],
+          c: 2,
+          p: "Kancil dikenal cerdik karena ide-idenya dalam mengatasi masalah.",
+        },
+        {
+          q: "Berikut ini yang termasuk unsur intrinsik drama, kecuali...",
+          a: ["Tema", "Alur", "Biografi penulis", "Latar"],
+          c: 2,
+          p: "Biografi penulis adalah unsur ekstrinsik.",
+        },
+        {
+          q: "Cerita rakyat yang menceritakan asal-usul suatu tempat disebut...",
+          a: ["Fabel", "Mite", "Legenda", "Sage"],
+          c: 2,
+          p: "Legenda adalah cerita rakyat tentang asal-usul tempat.",
+        },
+        {
+          q: "Penggunaan tanda koma yang tepat adalah...",
+          a: [
+            "Ibu membeli bayam, kangkung dan sawi.",
+            "Ibu membeli bayam, kangkung, dan sawi.",
+            "Ibu membeli, bayam kangkung sawi.",
+            "Ibu, membeli bayam kangkung sawi.",
+          ],
+          c: 1,
+          p: "Koma digunakan untuk pemisahan unsur-unsur dalam rincian.",
+        },
+        {
+          q: "'Buku ini adalah jendela dunia,' kata Pak Guru. 'Maka bacalah agar kalian tahu banyak hal.' Amanat dari kutipan cerita tersebut adalah...",
+          a: [
+            "Membeli buku mahal",
+            "Rajin membaca buku",
+            "Mencuci jendela",
+            "Menjadi guru",
+          ],
+          c: 1,
+          p: "Amanat adalah pesan moral, yaitu ajakan untuk rajin membaca.",
+        },
+        {
+          q: "Surat yang dikirim oleh instansi kepada seseorang disebut surat...",
+          a: ["Pribadi", "Resmi", "Cinta", "Kaleng"],
+          c: 1,
+          p: "Surat instansi/lembaga disebut surat resmi/dinas.",
+        },
+        {
+          q: "Andi melihat dompet jatuh di jalan. Ia segera mengambilnya dan menyerahkannya ke kantor polisi. Sifat Andi dalam cerita tersebut adalah...",
+          a: ["Berani", "Jujur", "Rajin", "Hemat"],
+          c: 1,
+          p: "Mengembalikan barang yang bukan miliknya adalah sikap jujur.",
+        },
+        {
+          q: "Kata 'melihat' jika diberi awalan 'ter-' menjadi...",
+          a: ["Termelihat", "Terlihat", "Teelihat", "Ter-lihat"],
+          c: 1,
+          p: "Awalan ter- bertemu lihat menjadi terlihat.",
+        },
+        {
+          q: "Matahari bersinar terik, namun Budi tetap mengayuh sepedanya. Ia ingin sampai ke rumah nenek tepat waktu untuk membantu memanen padi. Latar waktu cerita tersebut adalah...",
+          a: ["Malam hari", "Siang hari", "Pagi subuh", "Sore kelam"],
+          c: 1,
+          p: "Matahari terik menunjukkan waktu siang hari.",
+        },
+        {
+          q: "Paragraf yang kalimat utamanya di awal disebut paragraf...",
+          a: ["Deduktif", "Induktif", "Campuran", "Naratif"],
+          c: 0,
+          p: "Deduktif berasal dari kata 'Depan' (awal).",
+        },
+        {
+          q: "Laporan hasil pengamatan harus dibuat berdasarkan...",
+          a: ["Khayalan", "Fakta", "Opini orang lain", "Mimpi"],
+          c: 1,
+          p: "Laporan pengamatan harus objektif sesuai kenyataan (fakta).",
+        },
+        {
+          q: "Ungkapan 'Kepala Dingin' berarti...",
+          a: ["Marah", "Sombong", "Tenang", "Pintar"],
+          c: 2,
+          p: "Kepala dingin artinya tenang atau sabar dalam menghadapi masalah.",
+        },
+        {
+          q: "Kata 'Sangat luas sekali' tidak efektif karena...",
+          a: [
+            "Kurang kata",
+            "Terlalu panjang",
+            "Pemborosan kata",
+            "Sulit dibaca",
+          ],
+          c: 2,
+          p: "Penggunaan 'sangat' dan 'sekali' secara bersamaan adalah pemborosan.",
+        },
+        {
+          q: "Bagian penutup dalam pidato berisi...",
+          a: [
+            "Salam pembuka",
+            "Isi materi",
+            "Harapan dan salam penutup",
+            "Latar belakang",
+          ],
+          c: 2,
+          p: "Penutup pidato mencakup ringkasan, harapan, dan salam perpisahan.",
+        },
+        {
+          q: "Kura-kura terus berjalan meski lambat. Kelinci yang sombong tertidur di bawah pohon karena merasa sudah jauh di depan. Akhirnya Kura-kura menang. Hikmah cerita tersebut adalah...",
+          a: [
+            "Jangan tidur di hutan",
+            "Jangan meremehkan orang lain",
+            "Berlari lebih cepat",
+            "Mencari pohon rindang",
+          ],
+          c: 1,
+          p: "Kesombongan Kelinci membuatnya kalah dari Kura-kura yang tekun.",
+        },
+        {
+          q: "Buku yang berisi kumpulan peta disebut...",
+          a: ["Kamus", "Ensiklopedia", "Atlas", "Biografi"],
+          c: 2,
+          p: "Atlas adalah kumpulan peta yang dibukukan.",
+        },
+      ];
+
+      let currentScreen = "start";
+      let currentQuestion = 0;
+      let score = 0;
+      let userName = "";
+      let lastSavedScore = null;
+      let userAnswers = [];
+
+      const container = document.getElementById("screen-content");
+
+      function render() {
+        container.innerHTML = "";
+        if (currentScreen === "start") {
+          container.innerHTML = `
+                    <div class="flex flex-col items-center py-6 w-full h-full justify-between">
+                        <div class="text-center">
+                            <h1 class="text-4xl font-black text-green-500 mb-1 tracking-tighter uppercase">Simulasi TKA</h1>
+                            <p class="text-gray-400 font-medium">Bahasa Indonesia • Kelas 6 SD</p>
+                        </div>
+                        
+                        <div class="my-8 flex flex-col items-center">
+                            <svg class="book-icon w-32 h-32 text-green-500 mb-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                            </svg>
+                            <p class="text-sm italic text-gray-400 text-center px-6 leading-relaxed">
+                                "Selamat mengerjakan dengan teliti dan cermat"
+                            </p>
+                        </div>
+
+                        <button onclick="changeScreen('quiz')" class="btn-green w-full max-w-xs py-5 rounded-2xl font-bold text-lg uppercase tracking-widest shadow-lg">Mulai</button>
+                    </div>
+                `;
+        } else if (currentScreen === "quiz") {
+          const q = quizData[currentQuestion];
+          container.innerHTML = `
+                    <div class="w-full flex flex-col h-full">
+                        <div class="flex justify-between items-center mb-6 pt-2">
+                            <span class="text-[10px] font-bold text-gray-500 uppercase tracking-[0.2em]">Soal ${currentQuestion + 1} / ${quizData.length}</span>
+                            <div class="h-1 w-20 bg-gray-900 rounded-full overflow-hidden">
+                                <div class="h-full bg-green-500 transition-all duration-300" style="width: ${((currentQuestion + 1) / quizData.length) * 100}%"></div>
+                            </div>
+                        </div>
+                        <div class="bg-gray-900/40 p-5 rounded-2xl border border-gray-800 mb-6 min-h-[140px] flex items-center justify-center">
+                            <h2 class="text-lg font-semibold text-white leading-relaxed text-center">${q.q}</h2>
+                        </div>
+                        <div class="grid grid-cols-1 gap-3 w-full pb-6">
+                            ${q.a
+                              .map(
+                                (opt, idx) => `
+                                <button onclick="handleAnswer(${idx})" class="option-btn w-full p-4 rounded-xl text-left flex items-center group">
+                                    <span class="w-8 h-8 rounded-lg bg-gray-800 flex-shrink-0 flex items-center justify-center mr-4 text-xs font-bold text-gray-400 group-hover:text-green-500">${String.fromCharCode(65 + idx)}</span>
+                                    <span class="text-sm font-medium text-gray-200">${opt}</span>
+                                </button>
+                            `,
+                              )
+                              .join("")}
+                        </div>
+                    </div>
+                `;
+        } else if (currentScreen === "input-name") {
+          container.innerHTML = `
+                    <div class="w-full flex flex-col items-center py-6">
+                        <h2 class="text-2xl font-black text-green-500 mb-1">LUAR BIASA!</h2>
+                        <p class="text-gray-500 text-sm mb-6">Quiz telah diselesaikan</p>
+                        
+                        <div class="text-center mb-8">
+                            <p class="text-xs text-gray-500 uppercase tracking-widest mb-1">Skor Kamu</p>
+                            <span class="text-white font-black text-6xl">${score}</span>
+                        </div>
+
+                        <div class="w-full max-w-sm space-y-4">
+                            <div>
+                                <label class="block text-[10px] font-bold text-gray-500 uppercase mb-2 ml-1">Nama Untuk Leaderboard</label>
+                                <input type="text" id="username-input" maxlength="20" class="w-full bg-gray-900 border border-gray-800 p-4 rounded-2xl text-white focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500" placeholder="Ketik namamu...">
+                            </div>
+                            <button onclick="saveScore()" class="btn-green w-full py-4 rounded-2xl font-bold uppercase shadow-lg">Simpan Skor</button>
+                        </div>
+                    </div>
+                `;
+        } else if (currentScreen === "leaderboard") {
+          container.innerHTML = `
+                    <div class="w-full flex flex-col h-full">
+                        <h2 class="text-xl font-black text-green-500 mb-6 text-center pt-2">PAPAN SKOR</h2>
+                        <div id="leaderboard-list" class="w-full space-y-2 mb-8 flex-grow">
+                            <div class="text-center py-10 text-gray-600 animate-pulse">Menghubungkan ke database...</div>
+                        </div>
+                        <div class="flex flex-col gap-3 pb-4">
+                            <button onclick="changeScreen('discussion')" class="w-full py-3 border border-gray-700 text-gray-400 rounded-xl font-bold uppercase text-xs tracking-widest hover:border-green-500 hover:text-green-500 transition-colors">Lihat Pembahasan</button>
+                            <button onclick="resetGame()" class="btn-green w-full py-4 rounded-2xl font-black uppercase">Main Lagi</button>
+                        </div>
+                    </div>
+                `;
+          fetchLeaderboard();
+        } else if (currentScreen === "discussion") {
+          container.innerHTML = `
+                    <div class="w-full flex flex-col h-full">
+                        <div class="flex justify-between items-center mb-6 pt-2">
+                            <h2 class="text-xl font-black text-green-500">EVALUASI</h2>
+                            <button onclick="changeScreen('leaderboard')" class="bg-gray-800 px-3 py-1 rounded-full text-[10px] text-gray-300 font-bold uppercase">Skor</button>
+                        </div>
+                        <div class="w-full space-y-6 overflow-y-auto pr-1 pb-4">
+                            ${quizData
+                              .map((item, i) => {
+                                const isCorrect = userAnswers[i] === item.c;
+                                return `
+                                    <div class="discussion-item">
+                                        <div class="flex items-center gap-2 mb-3">
+                                            <span class="w-8 h-8 rounded-lg ${isCorrect ? "bg-green-500/20 text-green-500" : "bg-red-500/20 text-red-500"} flex items-center justify-center text-xs font-bold">${i + 1}</span>
+                                            <span class="text-[10px] font-bold px-2 py-1 rounded bg-gray-900 ${isCorrect ? "text-green-500" : "text-red-500"} uppercase">${isCorrect ? "Benar" : "Salah"}</span>
+                                        </div>
+                                        <p class="text-sm font-medium text-white mb-3 leading-relaxed">${item.q}</p>
+                                        <div class="bg-gray-900/60 p-3 rounded-xl mb-3 border-l-2 border-green-500">
+                                            <p class="text-[10px] text-gray-500 uppercase font-bold mb-1">Kunci Jawaban</p>
+                                            <p class="text-xs text-green-400 font-semibold">${item.a[item.c]}</p>
+                                        </div>
+                                        <p class="text-xs text-gray-400 leading-relaxed"><span class="text-green-500/80 font-bold">PEMBAHASAN:</span> ${item.p}</p>
+                                    </div>
+                                `;
+                              })
+                              .join("")}
+                        </div>
+                        <div class="pt-4">
+                            <button onclick="resetGame()" class="btn-green w-full py-4 rounded-2xl font-black uppercase shadow-lg">Main Lagi</button>
+                        </div>
+                    </div>
+                `;
+        }
+      }
+
+      function changeScreen(screen) {
+        currentScreen = screen;
+        render();
+        // Scroll to top when changing screen
+        const content = document.getElementById("screen-content");
+        if (content) content.scrollTop = 0;
+      }
+
+      function handleAnswer(idx) {
+        userAnswers[currentQuestion] = idx;
+        if (idx === quizData[currentQuestion].c) {
+          score += 10;
+        }
+        if (currentQuestion < quizData.length - 1) {
+          currentQuestion++;
+          render();
+        } else {
+          changeScreen("input-name");
+        }
+      }
+
+      async function saveScore() {
+        const input = document.getElementById("username-input");
+        const sanitizedUsername =
+          input.value.trim().substring(0, 20) || "Pelajar Hebat";
+        userName = sanitizedUsername;
+        const finalScore = score;
+
+        const scoreData = {
+          id_game: gameId,
+          username: sanitizedUsername,
+          score: finalScore,
+          timestamp: Date.now(),
+          date: new Date().toISOString().split("T")[0],
+        };
+
+        try {
+          const scoresRef = database.ref(`scores/${gameId}`);
+          const newScoreRef = scoresRef.push();
+          await newScoreRef.set(scoreData);
+          lastSavedScore = scoreData;
+          changeScreen("leaderboard");
+        } catch (e) {
+          console.error(e);
+          alert("Gagal menyimpan skor.");
+        }
+      }
+
+      function getAvatar(name) {
+        const colors = [
+          "#22c55e",
+          "#3b82f6",
+          "#ef4444",
+          "#eab308",
+          "#a855f7",
+          "#06b6d4",
+        ];
+        let hash = 0;
+        for (let i = 0; i < name.length; i++) {
+          hash = name.charCodeAt(i) + ((hash << 5) - hash);
+        }
+        const color = colors[Math.abs(hash) % colors.length];
+        return `<div class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-black text-black" style="background-color: ${color}">${name.substring(0, 2).toUpperCase()}</div>`;
+      }
+
+      function fetchLeaderboard() {
+        const scoresRef = database.ref(`scores/${gameId}`);
+        scoresRef.once("value", (snapshot) => {
+          const data = snapshot.val();
+          const listContainer = document.getElementById("leaderboard-list");
+          if (!data) {
+            listContainer.innerHTML =
+              '<div class="text-center py-12 text-gray-500 text-xs italic">Jadilah yang pertama mencetak rekor!</div>';
+            return;
+          }
+
+          const scoresArray = Object.values(data)
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 5);
+          listContainer.innerHTML = scoresArray
+            .map((item, index) => {
+              const isCurrentUser =
+                lastSavedScore &&
+                item.username === lastSavedScore.username &&
+                item.score === lastSavedScore.score &&
+                item.timestamp === lastSavedScore.timestamp;
+              return `
+                        <div class="flex items-center p-3 rounded-2xl bg-gray-900/50 border border-gray-800 ${isCurrentUser ? "current-user-row" : ""}">
+                            <span class="w-8 text-xs font-black text-gray-600 pl-1">${index + 1}</span>
+                            <div class="mr-3">${getAvatar(item.username)}</div>
+                            <div class="flex-grow">
+                                <div class="text-sm font-bold text-white truncate w-32">${item.username}</div>
+                                <div class="text-[9px] text-gray-500 uppercase tracking-tighter">${item.date}</div>
+                            </div>
+                            <div class="text-green-500 font-black text-xl pr-1">${item.score}</div>
+                        </div>
+                    `;
+            })
+            .join("");
+        });
+      }
+
+      function resetGame() {
+        currentQuestion = 0;
+        score = 0;
+        userAnswers = [];
+        lastSavedScore = null;
+        changeScreen("start");
+      }
+
+      window.onload = render;
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simulasi TKA Bahasa Indonesia Kelas 9</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap");
+      body {
+        font-family: "Inter", sans-serif;
+      }
+      .custom-scrollbar::-webkit-scrollbar {
+        width: 5px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 10px;
+      }
+      .quiz-container {
+        max-width: 600px;
+        max-height: 85vh;
+        overflow-y: auto;
+      }
+      .glass-effect {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+      }
+    </style>
+  </head>
+  <body
+    class="bg-indigo-900 min-h-screen flex items-center justify-center p-4"
+    style="background-image: linear-gradient(135deg, #4338ca 0%, #1e1b4b 100%)"
+  >
+    <div
+      id="app"
+      class="quiz-container w-full bg-white rounded-3xl shadow-2xl p-6 relative overflow-hidden flex flex-col"
+    >
+      <!-- Screens will be injected here -->
+    </div>
+
+    <script>
+      const gameId = "TKA_Bahasa_Indonesia_SMP_9_20260218_134625";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyBEgka3bdU5YtzRkAna2KCO0EfoFeXkGPA",
+        authDomain: "guide-17e15.firebaseapp.com",
+        databaseURL: "https://guide-17e15.firebaseio.com",
+        projectId: "guide-17e15",
+        storageBucket: "guide-17e15.firebasestorage.app",
+        messagingSenderId: "291571684086",
+        appId: "1:291571684086:web:a7a80e74e2c90a3c6212d7",
+      };
+
+      firebase.initializeApp(firebaseConfig);
+      const database = firebase.database();
+
+      const quizData = [
+        {
+          q: "Bacalah teks berikut!\n\n'Museum Nasional atau Museum Gajah memiliki koleksi artefak sejarah yang sangat lengkap. Wisatawan dapat menemukan berbagai arca dari masa Hindu-Budha serta prasasti penting.'\n\nInformasi tersurat yang sesuai dengan teks adalah...",
+          a: [
+            "Museum Nasional hanya dikunjungi oleh sejarawan.",
+            "Museum Nasional memiliki koleksi arca masa Hindu-Budha.",
+            "Prasasti di Museum Nasional sulit dipelajari.",
+            "Museum Gajah adalah museum terbesar di dunia.",
+          ],
+          c: 1,
+          exp: "Teks secara eksplisit menyebutkan wisatawan dapat menemukan arca masa Hindu-Budha.",
+        },
+        {
+          q: "Urutan pembuatan laporan yang benar secara logis adalah...",
+          a: [
+            "Pengamatan - Analisis - Simpulan - Judul",
+            "Judul - Pengamatan - Analisis - Simpulan",
+            "Simpulan - Judul - Pengamatan - Analisis",
+            "Analisis - Judul - Pengamatan - Simpulan",
+          ],
+          c: 1,
+          exp: "Struktur teks laporan diawali dengan identitas (Judul), diikuti proses (Pengamatan), pengolahan data (Analisis), dan hasil (Simpulan).",
+        },
+        {
+          q: "'Langit sore itu berwarna jingga pekat. Burung-burung camar terbang rendah menuju rimbunnya bakau.'\n\nSimpulan tersirat dari teks di atas adalah...",
+          a: [
+            "Hari akan segera hujan deras.",
+            "Waktu menjelang malam hari.",
+            "Burung camar sedang mencari ikan.",
+            "Hutan bakau telah rusak.",
+          ],
+          c: 1,
+          exp: "Langit jingga dan burung kembali ke peraduan menandakan waktu senja/magrib.",
+        },
+        {
+          q: "'Penggunaan gadget pada anak usia dini mempercepat perkembangan kognitif secara signifikan tanpa dampak buruk.'\n\nKalimat di atas dikategorikan sebagai...",
+          a: [
+            "Fakta ilmiah",
+            "Opini subjektif",
+            "Gagasan utama teks",
+            "Data statistik",
+          ],
+          c: 1,
+          exp: "Pernyataan 'tanpa dampak buruk' bersifat subjektif karena mengabaikan sisi lain (risiko psikologis), sehingga termasuk opini.",
+        },
+        {
+          q: "'Tokoh Aku merasa sangat kecil saat berdiri di kaki gunung Merapi yang megah.'\n\nRefleksi diri yang tepat berdasarkan kalimat tersebut adalah...",
+          a: [
+            "Manusia harus selalu mendaki gunung.",
+            "Kesombongan manusia tidak berarti di hadapan alam.",
+            "Gunung Merapi adalah tempat yang berbahaya.",
+            "Tokoh Aku tidak suka ketinggian.",
+          ],
+          c: 1,
+          exp: "Perasaan 'kecil' di hadapan kemegahan alam merefleksikan kerendahan hati.",
+        },
+        {
+          q: "Informasi tersurat: 'Roti Gandum mengandung serat lebih tinggi dibanding roti putih.'\n\nPenyajian kembali informasi tersebut yang benar adalah...",
+          a: [
+            "Roti putih tidak sehat bagi pencernaan.",
+            "Kandungan serat roti putih lebih rendah dari roti gandum.",
+            "Roti gandum adalah satu-satunya sumber serat.",
+            "Orang diet harus makan roti gandum.",
+          ],
+          c: 1,
+          exp: "Ini adalah penyajian ulang informasi dengan struktur kalimat yang berbeda namun makna tetap (paraprase).",
+        },
+        {
+          q: "'Ayah membawa bungkusan besar sambil tersenyum lebar saat pulang kantor. Adik langsung berlari menyambutnya.'\n\nApa yang paling mungkin ada dalam bungkusan tersebut?",
+          a: [
+            "Pekerjaan kantor yang belum selesai.",
+            "Hadiah atau makanan untuk anak-anak.",
+            "Pakaian kotor dari kantor.",
+            "Sampah dari perjalanan.",
+          ],
+          c: 1,
+          exp: "Senyum lebar dan sambutan antusias adik menyiratkan hal menyenangkan (hadiah/makanan).",
+        },
+        {
+          q: "Evaluasi Bahasa: 'Mobil itu berlari sangat kencang menembus badai.'\n\nPenggunaan kata 'berlari' pada benda mati tersebut merupakan majas...",
+          a: ["Metafora", "Personifikasi", "Hiperbola", "Litotes"],
+          c: 1,
+          exp: "Memberikan sifat manusia (berlari) pada benda mati (mobil) adalah personifikasi.",
+        },
+        {
+          q: "Ide pokok teks eksplisit: 'Olahraga teratur dapat menjaga kesehatan jantung.'\n\nKelompokkan informasi pendukung yang relevan...",
+          a: [
+            "Harga sepatu lari mahal.",
+            "Jantung memompa darah ke seluruh tubuh.",
+            "Lari pagi meningkatkan stamina jantung.",
+            "Rumah sakit menyediakan layanan jantung.",
+          ],
+          c: 2,
+          exp: "Manfaat lari pagi secara langsung mendukung ide menjaga kesehatan jantung.",
+        },
+        {
+          q: "'Pemerintah memberikan subsidi energi demi kesejahteraan rakyat.'\n\nTanggapan kritis terhadap teks tersebut adalah...",
+          a: [
+            "Subsidi adalah hal yang tidak perlu dibahas.",
+            "Perlu dipastikan apakah subsidi tersebut tepat sasaran.",
+            "Pemerintah sangat baik hati dan tidak bercelah.",
+            "Subsidi energi pasti merugikan negara.",
+          ],
+          c: 1,
+          exp: "Tanggapan kritis melibatkan penilaian objektif terhadap pelaksanaan gagasan tersebut.",
+        },
+        {
+          q: "Identifikasi informasi tersurat: 'Bunga Rafflesia arnoldii tidak memiliki akar, batang, maupun daun.'\n\nPernyataan yang benar sesuai teks adalah...",
+          a: [
+            "Rafflesia adalah tumbuhan lengkap.",
+            "Rafflesia tidak mempunyai organ daun.",
+            "Rafflesia tumbuh di pot bunga.",
+            "Batang Rafflesia sangat besar.",
+          ],
+          c: 1,
+          exp: "Eksplisit disebutkan tidak memiliki daun.",
+        },
+        {
+          q: "Inferensi: 'Setelah pengumuman juara dibacakan, Budi menunduk dan segera meninggalkan panggung.'\n\nBagaimana perasaan Budi?",
+          a: [
+            "Sangat senang",
+            "Kecewa atau sedih",
+            "Marah kepada juri",
+            "Sangat bangga",
+          ],
+          c: 1,
+          exp: "Menunduk dan pergi dengan cepat biasanya menunjukkan rasa malu atau kecewa karena kalah.",
+        },
+        {
+          q: "Ikhtisar teks: 'Hutan mangrove melindungi pantai dari abrasi. Selain itu, ia menjadi tempat berkembang biak ikan.'\n\nIkhtisar yang tepat adalah...",
+          a: [
+            "Hutan mangrove hanya untuk ikan.",
+            "Mangrove bermanfaat bagi lingkungan dan biota laut.",
+            "Abrasi tidak dapat dicegah tanpa mangrove.",
+            "Ikan senang tinggal di hutan bakau.",
+          ],
+          c: 1,
+          exp: "Mencakup kedua poin utama (pelindung pantai dan tempat ikan).",
+        },
+        {
+          q: "Apresiasi Bahasa: 'Wajahnya seputih kapas.'\n\nMakna estetis dari penggunaan bahasa tersebut adalah...",
+          a: [
+            "Wajah yang sangat kotor.",
+            "Wajah yang sangat pucat atau bersih.",
+            "Wajah yang terbuat dari kain.",
+            "Wajah yang lembut sekali.",
+          ],
+          c: 1,
+          exp: "Perumpamaan ini digunakan untuk menekankan tingkat keputihan/pucat secara puitis.",
+        },
+        {
+          q: "Identifikasi Fakta: 'Candi Borobudur dibangun pada masa Dinasti Syailendra.'\n\nPernyataan tersebut adalah...",
+          a: ["Gagasan utama", "Fakta sejarah", "Opini penulis", "Imanajinasi"],
+          c: 1,
+          exp: "Dapat dibuktikan secara sejarah/ilmiah.",
+        },
+        {
+          q: "Menyusun ulang: (1) Tuangkan air (2) Masukkan mi (3) Rebus hingga matang (4) Siapkan bumbu.\n\nUrutan prosedur yang tepat adalah...",
+          a: ["4-1-2-3", "1-4-2-3", "2-3-1-4", "4-3-2-1"],
+          c: 0,
+          exp: "Siapkan bumbu, tuangkan air, masukkan mi, lalu rebus.",
+        },
+        {
+          q: "'Ia adalah tulang punggung keluarga.'\n\nMakna tersirat dari 'tulang punggung' adalah...",
+          a: [
+            "Orang yang sedang sakit punggung.",
+            "Pencari nafkah utama.",
+            "Anak yang paling besar badannya.",
+            "Orang yang suka memikul beban.",
+          ],
+          c: 1,
+          exp: "Idiom yang berarti penopang ekonomi keluarga.",
+        },
+        {
+          q: "Tanggapan isi teks: 'Tokoh Rara tetap memaafkan temannya yang sudah berbohong.'\n\nTanggapan yang menunjukkan refleksi diri adalah...",
+          a: [
+            "Rara adalah tokoh yang lemah.",
+            "Berbohong adalah perbuatan biasa.",
+            "Saya ingin meniru sifat pemaaf Rara.",
+            "Teman Rara harus dihukum berat.",
+          ],
+          c: 2,
+          exp: "Mengkaitkan tindakan tokoh dengan diri sendiri (refleksi).",
+        },
+        {
+          q: "Informasi Tersurat: 'Suhu di puncak Everest mencapai minus 40 derajat Celsius.'\n\nSatuan suhu yang digunakan adalah...",
+          a: ["Fahrenheit", "Kelvin", "Celsius", "Reamur"],
+          c: 2,
+          exp: "Eksplisit tertulis dalam teks.",
+        },
+        {
+          q: "Evaluasi: 'Buku ini sangat tipis sehingga mudah dibawa ke mana saja.'\n\nPenilaian terhadap keunggulan fisik buku tersebut adalah...",
+          a: [
+            "Isinya tidak lengkap.",
+            "Harganya murah.",
+            "Praktis dan portabel.",
+            "Mudah robek.",
+          ],
+          c: 2,
+          exp: "Mudah dibawa ke mana saja sama dengan praktis/portabel.",
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+      let username = "";
+      let answers = [];
+
+      function showScreen(content) {
+        document.getElementById("app").innerHTML = content;
+      }
+
+      function initStart() {
+        showScreen(`
+                <div class="flex-1 flex flex-col items-center justify-center text-center p-4">
+                    <div class="w-20 h-20 bg-indigo-100 rounded-2xl flex items-center justify-center mb-6 shadow-inner">
+                        <svg class="w-12 h-12 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                    </div>
+                    <h1 class="text-3xl font-bold text-gray-800 mb-2">Simulasi TKA</h1>
+                    <p class="text-gray-500 mb-8 px-4 text-sm">Uji kompetensi Bahasa Indonesia Kelas 9 (Pemahaman Tekstual, Inferensial, & Evaluasi)</p>
+                    <button onclick="startQuiz()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl transition-all transform hover:scale-[1.02] active:scale-95 shadow-lg">
+                        Mulai Simulasi
+                    </button>
+                    <p class="mt-4 text-xs text-gray-400">Total 20 Soal • Skor Maksimal 100</p>
+                </div>
+            `);
+      }
+
+      function startQuiz() {
+        currentQuestion = 0;
+        score = 0;
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        const data = quizData[currentQuestion];
+        const progress = ((currentQuestion + 1) / quizData.length) * 100;
+
+        showScreen(`
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-xs font-semibold text-indigo-600">SOAL ${currentQuestion + 1}/${quizData.length}</span>
+                    <div class="w-32 bg-gray-200 rounded-full h-2">
+                        <div class="bg-indigo-600 h-2 rounded-full transition-all" style="width: ${progress}%"></div>
+                    </div>
+                </div>
+                <div class="flex-1 overflow-y-auto custom-scrollbar pr-1 mb-4">
+                    <p class="text-gray-800 font-medium text-lg leading-relaxed whitespace-pre-wrap mb-6">${data.q}</p>
+                    <div class="space-y-3">
+                        ${data.a
+                          .map(
+                            (opt, i) => `
+                            <button onclick="checkAnswer(${i})" class="w-full text-left p-4 border-2 border-gray-100 rounded-xl hover:border-indigo-300 hover:bg-indigo-50 transition-all text-sm font-medium text-gray-700">
+                                ${String.fromCharCode(65 + i)}. ${opt}
+                            </button>
+                        `,
+                          )
+                          .join("")}
+                    </div>
+                </div>
+            `);
+      }
+
+      function checkAnswer(idx) {
+        const data = quizData[currentQuestion];
+        const isCorrect = idx === data.c;
+        if (isCorrect) score += 100 / quizData.length;
+
+        showScreen(`
+                <div class="flex-1 flex flex-col">
+                    <div class="mb-4 text-center">
+                        <div class="inline-block p-3 rounded-full ${isCorrect ? "bg-green-100" : "bg-red-100"} mb-2">
+                            ${
+                              isCorrect
+                                ? `<svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>`
+                                : `<svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>`
+                            }
+                        </div>
+                        <h2 class="text-xl font-bold ${isCorrect ? "text-green-600" : "text-red-600"}">
+                            ${isCorrect ? "Jawaban Benar!" : "Jawaban Salah"}
+                        </h2>
+                    </div>
+                    
+                    <div class="flex-1 overflow-y-auto custom-scrollbar bg-gray-50 rounded-2xl p-4 mb-4">
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Kunci Jawaban</p>
+                        <p class="text-gray-800 font-semibold mb-3">${data.a[data.c]}</p>
+                        <hr class="mb-3">
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Penjelasan</p>
+                        <p class="text-gray-600 text-sm leading-relaxed">${data.exp}</p>
+                    </div>
+
+                    <button onclick="nextQuestion()" class="w-full bg-indigo-600 text-white font-bold py-4 rounded-xl shadow-lg">
+                        ${currentQuestion < quizData.length - 1 ? "Lanjut Soal Berikutnya" : "Lihat Hasil Akhir"}
+                    </button>
+                </div>
+            `);
+      }
+
+      function nextQuestion() {
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+          renderQuestion();
+        } else {
+          initInputName();
+        }
+      }
+
+      function initInputName() {
+        const finalScore = Math.round(score);
+        showScreen(`
+                <div class="flex-1 flex flex-col items-center justify-center p-4">
+                    <div class="text-center mb-8">
+                        <span class="text-sm font-bold text-gray-400 uppercase tracking-widest">Skor Kamu</span>
+                        <div class="text-6xl font-black text-indigo-600 my-2">${finalScore}</div>
+                        <p class="text-gray-500">Selesaikan untuk masuk ke Leaderboard</p>
+                    </div>
+                    <div class="w-full space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-400 uppercase mb-1 ml-1">Nama Lengkap</label>
+                            <input type="text" id="usernameInput" placeholder="Masukkan namamu..." class="w-full p-4 bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 font-semibold">
+                        </div>
+                        <button onclick="saveScore()" id="saveBtn" class="w-full bg-indigo-600 text-white font-bold py-4 rounded-xl shadow-lg flex items-center justify-center">
+                            Simpan & Lihat Leaderboard
+                        </button>
+                    </div>
+                </div>
+            `);
+      }
+
+      async function saveScore() {
+        const input = document.getElementById("usernameInput");
+        const btn = document.getElementById("saveBtn");
+        const sanitizedUsername = input.value.trim().substring(0, 20);
+
+        if (!sanitizedUsername) {
+          input.classList.add("ring-2", "ring-red-400");
+          return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = `<svg class="animate-spin h-5 w-5 text-white" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>`;
+
+        const finalScore = Math.round(score);
+        username = sanitizedUsername;
+
+        const scoreData = {
+          id_game: gameId,
+          username: sanitizedUsername,
+          score: finalScore,
+          timestamp: Date.now(),
+          date: new Date().toISOString().split("T")[0],
+        };
+
+        try {
+          const scoresRef = database.ref(`scores/${gameId}`);
+          const newScoreRef = scoresRef.push();
+          await newScoreRef.set(scoreData);
+          showLeaderboard();
+        } catch (e) {
+          btn.disabled = false;
+          btn.innerText = "Error. Coba lagi.";
+        }
+      }
+
+      function getAvatar(name) {
+        const colors = [
+          "bg-red-400",
+          "bg-blue-400",
+          "bg-green-400",
+          "bg-yellow-400",
+          "bg-purple-400",
+          "bg-pink-400",
+        ];
+        const charCode = name.charCodeAt(0) || 65;
+        return {
+          char: name.charAt(0).toUpperCase() || "?",
+          color: colors[charCode % colors.length],
+        };
+      }
+
+      async function showLeaderboard() {
+        showScreen(`
+                <div class="flex-1 flex flex-col h-full">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+                        <svg class="w-6 h-6 text-yellow-500 mr-2" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+                        Leaderboard
+                    </h2>
+                    <div id="leaderboardList" class="flex-1 overflow-y-auto custom-scrollbar space-y-2 pr-1 mb-4">
+                        <div class="flex justify-center p-8">
+                            <div class="animate-pulse flex space-x-4">
+                                <div class="rounded-full bg-gray-200 h-10 w-10"></div>
+                                <div class="flex-1 space-y-6 py-1">
+                                    <div class="h-2 bg-gray-200 rounded"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="initStart()" class="w-full bg-gray-100 text-gray-600 font-bold py-4 rounded-xl hover:bg-gray-200 transition-all">
+                        Main Lagi
+                    </button>
+                </div>
+            `);
+
+        const scoresRef = database.ref(`scores/${gameId}`);
+        scoresRef.once("value", (snapshot) => {
+          const data = snapshot.val();
+          if (!data) return;
+
+          const sortedScores = Object.values(data)
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 50);
+          const listContainer = document.getElementById("leaderboardList");
+
+          listContainer.innerHTML = sortedScores
+            .map((s, i) => {
+              const avatar = getAvatar(s.username);
+              const isCurrentUser =
+                s.username === username && s.score === Math.round(score);
+
+              return `
+                        <div class="flex items-center p-3 rounded-xl transition-all ${isCurrentUser ? "bg-indigo-50 border-2 border-indigo-200" : "bg-white border border-gray-100"}">
+                            <div class="w-8 font-bold text-gray-400 text-sm">${i + 1}</div>
+                            <div class="w-10 h-10 ${avatar.color} rounded-full flex items-center justify-center text-white font-bold mr-3 shadow-sm">
+                                ${avatar.char}
+                            </div>
+                            <div class="flex-1">
+                                <div class="font-bold text-gray-800 text-sm truncate w-32">${s.username}</div>
+                                <div class="text-[10px] text-gray-400 font-medium">${s.date}</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-black text-indigo-600">${s.score}</div>
+                                <div class="text-[10px] font-bold text-gray-300 uppercase">Points</div>
+                            </div>
+                        </div>
+                    `;
+            })
+            .join("");
+        });
+      }
+
+      window.onload = initStart;
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

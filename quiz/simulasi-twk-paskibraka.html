@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis TWK Paskibraka 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap");
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        min-height: 100vh;
+      }
+
+      .card-red-white {
+        border-top: 10px solid #ff0000;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+      }
+
+      .option-btn {
+        transition: all 0.2s ease;
+        border: 2px solid #e5e7eb;
+      }
+
+      .option-btn:hover:not([disabled]) {
+        border-color: #ff0000;
+        background-color: #fff5f5;
+        transform: translateY(-2px);
+      }
+
+      .option-correct {
+        background-color: #d1fae5 !important;
+        border-color: #10b981 !important;
+        color: #065f46 !important;
+      }
+
+      .option-wrong {
+        background-color: #fee2e2 !important;
+        border-color: #ef4444 !important;
+        color: #991b1b !important;
+      }
+
+      .progress-bar {
+        transition: width 0.5s ease-in-out;
+      }
+
+      .shake {
+        animation: shake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+      }
+
+      @keyframes shake {
+        10%,
+        90% {
+          transform: translate3d(-1px, 0, 0);
+        }
+        20%,
+        80% {
+          transform: translate3d(2px, 0, 0);
+        }
+        30%,
+        50%,
+        70% {
+          transform: translate3d(-4px, 0, 0);
+        }
+        40%,
+        60% {
+          transform: translate3d(4px, 0, 0);
+        }
+      }
+
+      .animate-bounce-in {
+        animation: bounceIn 0.6s ease-out;
+      }
+
+      @keyframes bounceIn {
+        0% {
+          transform: scale(0.9);
+          opacity: 0;
+        }
+        70% {
+          transform: scale(1.05);
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body class="p-4 md:p-8 flex items-center justify-center">
+    <div class="max-w-3xl w-full mx-auto">
+      <!-- Header Tanpa Gambar -->
+      <div class="text-center mb-10">
+        <h1
+          class="text-4xl font-extrabold text-gray-900 uppercase tracking-tighter"
+        >
+          <span class="text-red-600">Tes Wawasan</span> Kebangsaan
+        </h1>
+        <div class="h-1 w-24 bg-red-600 mx-auto my-3 rounded-full"></div>
+        <p class="text-gray-600 font-bold uppercase tracking-widest text-sm">
+          Paskibraka 2026
+        </p>
+      </div>
+
+      <!-- Quiz Container -->
+      <div
+        id="quiz-card"
+        class="bg-white rounded-3xl p-6 md:p-10 card-red-white relative"
+      >
+        <!-- Progress Section -->
+        <div class="mb-8">
+          <div class="flex justify-between items-end mb-3">
+            <div>
+              <p
+                class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1"
+              >
+                Kemajuan Tes
+              </p>
+              <span class="text-lg font-bold text-gray-800" id="progress-text"
+                >Soal 1 / 15</span
+              >
+            </div>
+            <div class="text-right">
+              <p
+                class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1"
+              >
+                Skor Saat Ini
+              </p>
+              <span class="text-xl font-black text-red-600" id="score-text"
+                >0</span
+              >
+            </div>
+          </div>
+          <div class="w-full bg-gray-100 rounded-full h-3">
+            <div
+              id="progress-bar"
+              class="bg-red-600 h-3 rounded-full progress-bar shadow-sm"
+              style="width: 6.66%"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-container">
+          <div class="bg-gray-50 p-6 rounded-2xl mb-8 border border-gray-100">
+            <h2
+              id="question-text"
+              class="text-xl md:text-2xl font-semibold text-gray-800 leading-relaxed"
+            >
+              Sedang memuat pertanyaan...
+            </h2>
+          </div>
+
+          <div id="options-grid" class="grid grid-cols-1 gap-4 mb-8">
+            <!-- Tombol pilihan akan muncul di sini -->
+          </div>
+        </div>
+
+        <!-- Feedback Area -->
+        <div id="feedback-container" class="hidden animate-bounce-in">
+          <div id="feedback-box" class="p-5 rounded-2xl mb-6 border-l-8">
+            <div class="flex items-center mb-2">
+              <i id="feedback-icon" class="mr-3 text-xl"></i>
+              <h3 id="feedback-title" class="font-bold text-lg"></h3>
+            </div>
+            <p
+              id="feedback-text"
+              class="text-gray-700 text-sm leading-relaxed"
+            ></p>
+          </div>
+          <button
+            id="next-btn"
+            class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-4 rounded-2xl transition-all shadow-lg hover:shadow-red-200 transform active:scale-95 flex items-center justify-center"
+          >
+            <span>Lanjut ke Soal Berikutnya</span>
+            <i class="fas fa-arrow-right ml-3"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Result Card -->
+      <div
+        id="result-card"
+        class="hidden bg-white rounded-3xl p-10 card-red-white text-center shadow-2xl"
+      >
+        <div class="mb-6">
+          <i class="fas fa-award text-7xl text-red-600"></i>
+        </div>
+        <h2 class="text-3xl font-bold text-gray-800 mb-2">
+          Evaluasi Tes Selesai
+        </h2>
+        <p class="text-gray-500 mb-8">Hasil capaian wawasan kebangsaan Anda:</p>
+
+        <div class="inline-block bg-red-50 px-10 py-6 rounded-3xl mb-8">
+          <div class="text-7xl font-black text-red-600" id="final-score">0</div>
+          <p
+            class="text-red-400 font-bold uppercase tracking-widest text-xs mt-2"
+          >
+            Skor Akhir
+          </p>
+        </div>
+
+        <p
+          class="text-gray-700 font-medium px-4 mb-10 leading-relaxed"
+          id="result-message"
+        ></p>
+
+        <button
+          onclick="location.reload()"
+          class="w-full md:w-auto bg-gray-900 hover:bg-black text-white font-bold py-4 px-12 rounded-2xl transition-all shadow-xl"
+        >
+          <i class="fas fa-redo mr-3"></i> Coba Lagi
+        </button>
+      </div>
+
+      <!-- Footer -->
+      <p class="text-center text-gray-400 text-xs mt-10 font-medium">
+        &copy; 2026 Simulasi Tes Paskibraka • Pancasila dalam Tindakan
+      </p>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          question:
+            "Pancasila sebagai ideologi terbuka harus mampu menyesuaikan diri dengan perkembangan zaman tanpa mengubah nilai-nilai dasarnya. Apa yang dimaksud dengan nilai instrumental dalam ideologi terbuka?",
+          options: [
+            "Nilai yang bersifat mutlak dan tidak berubah sepanjang masa.",
+            "Penjabaran dari nilai dasar yang disesuaikan dengan perkembangan zaman.",
+            "Nilai yang hanya berlaku dalam situasi darurat kenegaraan.",
+            "Nilai yang bersumber dari hukum internasional saja.",
+          ],
+          answer: 1,
+          feedback:
+            "Nilai instrumental adalah arahan, kebijakan, atau strategi yang menjabarkan nilai dasar ke dalam bentuk yang lebih operasional seperti Undang-Undang atau Peraturan.",
+        },
+        {
+          question:
+            "Sidang pertama BPUPKI pada tanggal 29 Mei - 1 Juni 1945 fokus membahas tentang...",
+          options: [
+            "Batasan wilayah negara Indonesia.",
+            "Rancangan Undang-Undang Dasar.",
+            "Dasar Negara Indonesia.",
+            "Bentuk pemerintahan dan kepala negara.",
+          ],
+          answer: 2,
+          feedback:
+            "Sidang pertama BPUPKI bertujuan merumuskan landasan atau dasar negara merdeka, di mana Ir. Soekarno menyampaikan pidato Lahirnya Pancasila.",
+        },
+        {
+          question:
+            "Pengamalan Pancasila sila ke-3, 'Persatuan Indonesia', dalam kehidupan sehari-hari dapat ditunjukkan melalui sikap...",
+          options: [
+            "Menghormati teman yang sedang beribadah.",
+            "Gemar membeli dan menggunakan produk dalam negeri.",
+            "Memberikan bantuan kepada korban bencana alam secara adil.",
+            "Mengikuti musyawarah pemilihan ketua kelas.",
+          ],
+          answer: 1,
+          feedback:
+            "Mencintai produk lokal adalah wujud nasionalisme dan patriotisme ekonomi yang memperkuat rasa persatuan bangsa.",
+        },
+        {
+          question:
+            "Berapa kali Undang-Undang Dasar 1945 telah diamandemen sejak masa Reformasi?",
+          options: ["2 kali", "3 kali", "4 kali", "5 kali"],
+          answer: 2,
+          feedback:
+            "UUD 1945 mengalami empat kali amandemen dalam kurun waktu 1999 sampai 2002.",
+        },
+        {
+          question: "Wawasan Nusantara memiliki kedudukan sebagai...",
+          options: [
+            "Landasan Idiil negara.",
+            "Landasan Konstitusional negara.",
+            "Landasan Visional dalam penyelenggaraan nasional.",
+            "Landasan Operasional pembangunan.",
+          ],
+          answer: 2,
+          feedback:
+            "Wawasan Nusantara berkedudukan sebagai landasan visional, yaitu cara pandang bangsa yang menjadi visi pembangunan nasional.",
+        },
+        {
+          question:
+            "Semboyan 'Bhinneka Tunggal Ika' pertama kali ditemukan dalam kitab Sutasoma. Pada masa kerajaan mana kitab tersebut ditulis?",
+          options: [
+            "Kerajaan Singasari.",
+            "Kerajaan Majapahit.",
+            "Kerajaan Sriwijaya.",
+            "Kerajaan Kediri.",
+          ],
+          answer: 1,
+          feedback:
+            "Kitab Sutasoma digubah oleh Mpu Tantular pada masa kejayaan Kerajaan Majapahit.",
+        },
+        {
+          question:
+            "Sesuai dengan Pasal 1 ayat (2) UUD 1945 setelah amandemen, kedaulatan berada di tangan rakyat dan dilaksanakan menurut...",
+          options: [
+            "Keputusan Majelis Permusyawaratan Rakyat.",
+            "Undang-Undang Dasar.",
+            "Instruksi Presiden.",
+            "Kehendak mayoritas penduduk.",
+          ],
+          answer: 1,
+          feedback:
+            "Setelah amandemen, kedaulatan rakyat dilaksanakan menurut Undang-Undang Dasar (Negara Hukum).",
+        },
+        {
+          question:
+            "Paskibraka memiliki peran sebagai 'Duta Pancasila'. Apa tugas utama dari peran tersebut setelah purna tugas?",
+          options: [
+            "Menjadi pengawal pribadi pejabat negara.",
+            "Hanya bertugas menaikkan bendera setiap tanggal 17 Agustus.",
+            "Menanamkan dan mengamalkan nilai-nilai Pancasila dalam masyarakat.",
+            "Bekerja secara eksklusif di Badan Pembinaan Ideologi Pancasila (BPIP).",
+          ],
+          answer: 2,
+          feedback:
+            "Sebagai Duta Pancasila, purna Paskibraka bertugas menjadi teladan pengamalan nilai-nilai luhur bangsa di masyarakat.",
+        },
+        {
+          question:
+            "Menurut UUD 1945, Presiden tidak dapat membekukan dan/atau membubarkan...",
+          options: [
+            "Dewan Perwakilan Rakyat (DPR).",
+            "Kabinet Menteri.",
+            "Lembaga Swadaya Masyarakat.",
+            "Pemerintah Daerah.",
+          ],
+          answer: 0,
+          feedback:
+            "Sesuai Pasal 7C UUD 1945, Presiden dilarang membekukan atau membubarkan DPR.",
+        },
+        {
+          question:
+            "Sikap primordialisme yang berlebihan dapat mengancam integrasi nasional karena...",
+          options: [
+            "Mendorong semangat kerjasama antar suku.",
+            "Mengutamakan kepentingan kelompok sendiri di atas bangsa.",
+            "Meningkatkan rasa cinta terhadap budaya daerah.",
+            "Mempercepat proses asimilasi budaya.",
+          ],
+          answer: 1,
+          feedback:
+            "Primordialisme berlebih menciptakan loyalitas sempit yang dapat memicu perpecahan antar kelompok dalam bangsa.",
+        },
+        {
+          question:
+            "Lambang negara Garuda Pancasila diatur dalam Undang-Undang Nomor...",
+          options: [
+            "UU No. 12 Tahun 2011.",
+            "UU No. 24 Tahun 2009.",
+            "UU No. 32 Tahun 2004.",
+            "UU No. 20 Tahun 2003.",
+          ],
+          answer: 1,
+          feedback:
+            "UU No. 24 Tahun 2009 mengatur Bendera, Bahasa, Lambang Negara, serta Lagu Kebangsaan.",
+        },
+        {
+          question:
+            "Salah satu bentuk kewajiban warga negara dalam upaya bela negara menurut Pasal 27 ayat (3) UUD 1945 adalah...",
+          options: [
+            "Wajib mengikuti pendidikan militer bagi seluruh pemuda.",
+            "Setiap warga negara berhak dan wajib ikut serta dalam upaya pembelaan negara.",
+            "Menjadi anggota TNI atau Polri.",
+            "Membayar pajak tepat waktu sebagai satu-satunya cara bela negara.",
+          ],
+          answer: 1,
+          feedback:
+            "Membela negara adalah hak sekaligus kewajiban asasi setiap warga negara Indonesia.",
+        },
+        {
+          question:
+            "Sila kelima Pancasila dilambangkan dengan Padi dan Kapas. Apa makna dari lambang tersebut?",
+          options: [
+            "Kemakmuran spiritual masyarakat Indonesia.",
+            "Kebutuhan dasar manusia berupa pangan dan sandang.",
+            "Kekuatan militer dan pertahanan pangan.",
+            "Kesuburan tanah air Indonesia.",
+          ],
+          answer: 1,
+          feedback:
+            "Padi dan Kapas melambangkan sandang dan pangan sebagai prasyarat kemakmuran bagi seluruh rakyat.",
+        },
+        {
+          question:
+            "Dalam sistem pembagian kekuasaan di Indonesia, lembaga yang berwenang mengadili pada tingkat kasasi adalah...",
+          options: [
+            "Mahkamah Konstitusi.",
+            "Mahkamah Agung.",
+            "Komisi Yudisial.",
+            "Pengadilan Tinggi.",
+          ],
+          answer: 1,
+          feedback:
+            "Mahkamah Agung memegang kekuasaan kehakiman tertinggi untuk memutus permohonan kasasi.",
+        },
+        {
+          question:
+            "Nilai-nilai luhur Pancasila digali dari bumi Indonesia sendiri. Hal ini menunjukkan bahwa Pancasila memiliki kedudukan sebagai...",
+          options: [
+            "Ideologi impor yang disesuaikan.",
+            "Perjanjian luhur bangsa Indonesia.",
+            "Kepribadian Bangsa Indonesia.",
+            "Satu-satunya sumber hukum di dunia.",
+          ],
+          answer: 2,
+          feedback:
+            "Kepribadian Bangsa berarti Pancasila adalah cerminan jati diri dan karakter asli masyarakat Indonesia.",
+        },
+      ];
+
+      let currentQuestionIndex = 0;
+      let score = 0;
+
+      const questionText = document.getElementById("question-text");
+      const optionsGrid = document.getElementById("options-grid");
+      const progressText = document.getElementById("progress-text");
+      const progressBar = document.getElementById("progress-bar");
+      const scoreText = document.getElementById("score-text");
+      const feedbackContainer = document.getElementById("feedback-container");
+      const feedbackBox = document.getElementById("feedback-box");
+      const feedbackTitle = document.getElementById("feedback-title");
+      const feedbackIcon = document.getElementById("feedback-icon");
+      const feedbackText = document.getElementById("feedback-text");
+      const nextBtn = document.getElementById("next-btn");
+      const quizCard = document.getElementById("quiz-card");
+      const resultCard = document.getElementById("result-card");
+
+      function loadQuestion() {
+        const currentQuestion = questions[currentQuestionIndex];
+        feedbackContainer.classList.add("hidden");
+        optionsGrid.innerHTML = "";
+
+        progressText.innerText = `Soal ${currentQuestionIndex + 1} / ${questions.length}`;
+        progressBar.style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+
+        questionText.innerText = currentQuestion.question;
+
+        currentQuestion.options.forEach((option, index) => {
+          const btn = document.createElement("button");
+          btn.className =
+            "option-btn w-full text-left p-5 rounded-2xl font-semibold bg-white text-gray-700 shadow-sm flex items-start";
+          btn.innerHTML = `
+                    <span class="bg-gray-100 text-gray-400 font-black px-3 py-1 rounded-lg mr-4 text-xs mt-0.5">${String.fromCharCode(65 + index)}</span>
+                    <span class="flex-1">${option}</span>
+                `;
+          btn.onclick = () => selectOption(index);
+          optionsGrid.appendChild(btn);
+        });
+      }
+
+      function selectOption(index) {
+        const currentQuestion = questions[currentQuestionIndex];
+        const buttons = optionsGrid.getElementsByTagName("button");
+
+        for (let btn of buttons) btn.disabled = true;
+
+        if (index === currentQuestion.answer) {
+          buttons[index].classList.add("option-correct");
+          score += 10;
+          scoreText.innerText = score;
+
+          feedbackBox.className =
+            "p-5 rounded-2xl mb-6 border-l-8 bg-green-50 border-green-500 text-green-800";
+          feedbackTitle.innerText = "Jawaban Tepat!";
+          feedbackIcon.className =
+            "fas fa-check-circle text-green-500 mr-3 text-xl";
+        } else {
+          buttons[index].classList.add("option-wrong");
+          buttons[currentQuestion.answer].classList.add("option-correct");
+          quizCard.classList.add("shake");
+          setTimeout(() => quizCard.classList.remove("shake"), 500);
+
+          feedbackBox.className =
+            "p-5 rounded-2xl mb-6 border-l-8 bg-red-50 border-red-500 text-red-800";
+          feedbackTitle.innerText = "Belum Tepat";
+          feedbackIcon.className =
+            "fas fa-times-circle text-red-500 mr-3 text-xl";
+        }
+
+        feedbackText.innerText = currentQuestion.feedback;
+        feedbackContainer.classList.remove("hidden");
+      }
+
+      nextBtn.onclick = () => {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+          loadQuestion();
+        } else {
+          showResults();
+        }
+      };
+
+      function showResults() {
+        quizCard.classList.add("hidden");
+        resultCard.classList.remove("hidden");
+
+        const maxScore = questions.length * 10;
+        document.getElementById("final-score").innerText = score;
+
+        let message = "";
+        if (score === maxScore) {
+          message =
+            "Luar biasa! Pengetahuan kebangsaan Anda sangat mumpuni. Anda benar-benar siap menjadi Duta Pancasila di Paskibraka 2026!";
+        } else if (score >= maxScore * 0.7) {
+          message =
+            "Bagus sekali! Pemahaman Anda terhadap nilai-negara sudah cukup kuat. Teruslah mengasah kemampuan agar semakin matang.";
+        } else {
+          message =
+            "Tetap semangat. Menjadi Paskibraka butuh ketekunan. Mari pelajari kembali materi Pancasila dan UUD 1945 agar lebih siap menghadapi seleksi.";
+        }
+        document.getElementById("result-message").innerText = message;
+      }
+
+      loadQuestion();
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

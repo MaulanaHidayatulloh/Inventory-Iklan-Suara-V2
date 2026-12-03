@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Gaya Kerja Tokoh Nasional</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+      }
+      .glass-card {
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+      }
+      .option-btn {
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .option-btn:hover {
+        transform: scale(1.01);
+        background-color: #fef2f2;
+        border-color: #dc2626;
+      }
+      .option-btn:active {
+        transform: scale(0.98);
+      }
+      .progress-bar {
+        transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .animate-fade {
+        animation: fadeIn 0.4s ease-out forwards;
+      }
+      .result-img,
+      .header-img {
+        width: 100%;
+        height: 250px;
+        object-fit: cover;
+        border-radius: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex items-center justify-center p-4">
+    <div id="app" class="w-full max-w-2xl">
+      <!-- Start Screen -->
+      <div
+        id="start-screen"
+        class="glass-card rounded-[2rem] p-8 md:p-10 text-center shadow-2xl animate-fade"
+      >
+        <!-- Header Image -->
+        <img
+          src="https://media.suara.com/pictures/653x366/2026/01/31/58094-presiden-indonesia-dari-masa-ke-masa-kpu.jpg"
+          alt="Presiden RI dari masa ke masa"
+          class="header-img"
+        />
+
+        <h1
+          class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-4 tracking-tight"
+        >
+          Siapa Presiden RI yang Mirip Cara Kerjamu?
+        </h1>
+        <p class="text-slate-600 mb-10 text-lg leading-relaxed">
+          Temukan gaya kepemimpinanmu: Apakah kamu seorang Strategis, Eksekutor,
+          Penjaga Prinsip, Komandan, atau Humanis?
+        </p>
+        <button
+          onclick="startQuiz()"
+          class="group relative w-full sm:w-auto px-12 py-5 bg-slate-900 hover:bg-red-600 text-white font-bold rounded-2xl transition-all duration-300 shadow-xl overflow-hidden"
+        >
+          <span class="relative z-10">Mulai Kuis</span>
+          <div
+            class="absolute inset-0 bg-red-600 translate-y-full group-hover:translate-y-0 transition-transform duration-300"
+          ></div>
+        </button>
+      </div>
+
+      <!-- Quiz Screen -->
+      <div
+        id="quiz-screen"
+        class="hidden glass-card rounded-[2rem] p-8 md:p-12 shadow-2xl animate-fade"
+      >
+        <div class="mb-10">
+          <div class="flex justify-between items-end mb-3">
+            <div>
+              <p
+                id="question-number"
+                class="text-sm font-bold text-red-600 uppercase tracking-[0.2em]"
+              >
+                Analisis 1 dari 10
+              </p>
+            </div>
+            <div class="text-right">
+              <span
+                id="percent-complete"
+                class="text-xs font-bold text-slate-400"
+                >10%</span
+              >
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div
+              id="progress"
+              class="progress-bar h-full bg-red-600 rounded-full"
+              style="width: 10%"
+            ></div>
+          </div>
+        </div>
+
+        <h2
+          id="question-text"
+          class="text-2xl md:text-3xl font-extrabold text-slate-800 mb-10 leading-tight"
+        >
+          Memuat pertanyaan...
+        </h2>
+
+        <div id="options-container" class="grid grid-cols-1 gap-3">
+          <!-- Options injected here -->
+        </div>
+      </div>
+
+      <!-- Result Screen -->
+      <div
+        id="result-screen"
+        class="hidden glass-card rounded-[2rem] p-8 md:p-12 shadow-2xl text-center border-t-[12px] border-red-600 animate-fade"
+      >
+        <div
+          class="mb-4 inline-block px-4 py-1 bg-red-100 text-red-700 rounded-full text-xs font-bold uppercase tracking-widest"
+        >
+          Profil Kepemimpinan
+        </div>
+
+        <!-- Result Image Container -->
+        <div id="image-container">
+          <img
+            id="result-image"
+            src=""
+            alt="Tokoh RI"
+            class="result-img"
+            onerror="this.style.display = 'none'"
+          />
+        </div>
+
+        <h2
+          id="result-name"
+          class="text-4xl md:text-5xl font-black text-slate-900 mb-6 tracking-tighter"
+        >
+          Nama Tokoh
+        </h2>
+        <p
+          id="result-desc"
+          class="text-lg md:text-xl text-slate-600 mb-10 leading-relaxed max-w-lg mx-auto italic font-medium"
+        >
+          "Deskripsi gaya kepemimpinan..."
+        </p>
+
+        <div
+          class="bg-white/50 border border-slate-100 rounded-3xl p-8 mb-10 text-left shadow-sm"
+        >
+          <h4 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-5 w-5 text-red-600"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.381z"
+                clip-rule="evenodd"
+              />
+            </svg>
+            Karakteristik Cara Kerja:
+          </h4>
+          <ul id="result-traits" class="text-slate-600 space-y-4">
+            <!-- Traits injected here -->
+          </ul>
+        </div>
+
+        <button
+          onclick="location.reload()"
+          class="w-full py-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl transition-all border border-slate-200"
+        >
+          Ulangi Analisis
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          q: "Apa fokus utamamu dalam menjalankan sebuah tugas besar?",
+          options: [
+            {
+              text: "Menjamin keamanan, ketertiban, dan stabilitas agar proses berjalan lancar.",
+              key: "A",
+            },
+            {
+              text: "Menjaga marwah organisasi dan kepatuhan pada aturan yang ada.",
+              key: "B",
+            },
+            {
+              text: "Langsung turun ke lapangan untuk memastikan semua detail berjalan cepat.",
+              key: "C",
+            },
+            {
+              text: "Menanamkan disiplin tinggi dan mengandalkan strategi yang kuat.",
+              key: "D",
+            },
+            {
+              text: "Mengutamakan dialog yang santai dan menghargai perbedaan pendapat.",
+              key: "E",
+            },
+          ],
+        },
+        {
+          q: "Bagaimana caramu berkomunikasi dengan rekan satu tim?",
+          options: [
+            {
+              text: "Sedikit bicara, banyak tersenyum, namun tetap memberikan kesan 'mengawasi'.",
+              key: "A",
+            },
+            {
+              text: "Berwibawa, formal, dan sering kali menggunakan bahasa simbolis.",
+              key: "B",
+            },
+            {
+              text: "Sederhana, apa adanya, dan menggunakan bahasa rakyat sehari-hari.",
+              key: "C",
+            },
+            {
+              text: "Tegas, penuh semangat, dan meledak-ledak jika bicara soal kedaulatan.",
+              key: "D",
+            },
+            {
+              text: "Humoris, penuh teka-teki, dan sangat luwes dalam bergaul.",
+              key: "E",
+            },
+          ],
+        },
+        {
+          q: "Apa yang paling kamu benci dalam sebuah lingkungan kerja?",
+          options: [
+            {
+              text: "Kegaduhan atau demonstrasi yang merusak rencana jangka panjang.",
+              key: "A",
+            },
+            {
+              text: "Kurangnya rasa hormat terhadap etika dan aturan main organisasi.",
+              key: "B",
+            },
+            {
+              text: "Birokrasi yang berbelit-belit dan lambat dalam bekerja.",
+              key: "C",
+            },
+            {
+              text: "Sikap lemah dan ketergantungan pada pihak luar/asing.",
+              key: "D",
+            },
+            {
+              text: "Penindasan terhadap hak-hak individu atau kelompok minoritas.",
+              key: "E",
+            },
+          ],
+        },
+        {
+          q: "Bagaimana gaya kepemimpinanmu saat terjadi krisis?",
+          options: [
+            {
+              text: "Menggunakan pendekatan tangan dingin untuk meredam konflik dengan cepat.",
+              key: "A",
+            },
+            {
+              text: "Tetap tenang, menjaga jarak, dan menunggu waktu yang tepat untuk bertindak.",
+              key: "B",
+            },
+            {
+              text: "Mengambil keputusan teknis secara cepat di lokasi kejadian.",
+              key: "C",
+            },
+            {
+              text: "Tampil di depan dengan sikap ksatria dan memberikan komando yang jelas.",
+              key: "D",
+            },
+            {
+              text: "Mencairkan suasana dengan candaan agar ketegangan berkurang.",
+              key: "E",
+            },
+          ],
+        },
+        {
+          q: "Apa prioritasmu dalam membangun sebuah tim/organisasi?",
+          options: [
+            {
+              text: "Pertumbuhan ekonomi/hasil dan swasembada yang merata.",
+              key: "A",
+            },
+            {
+              text: "Menjaga ideologi dasar dan kedaulatan agar tidak tergoyahkan.",
+              key: "B",
+            },
+            {
+              text: "Pembangunan infrastruktur fisik yang bisa dilihat langsung.",
+              key: "C",
+            },
+            {
+              text: "Membangun kekuatan pertahanan dan martabat di mata dunia.",
+              key: "D",
+            },
+            {
+              text: "Menegakkan kemানুsiaan, demokrasi, dan toleransi.",
+              key: "E",
+            },
+          ],
+        },
+        {
+          q: "Apa prinsip 'Sukses' menurutmu?",
+          options: [
+            {
+              text: "Terciptanya struktur yang rapi dan kestabilan jangka panjang.",
+              key: "A",
+            },
+            {
+              text: "Berhasil menjaga warisan nilai-nilai luhur tetap hidup.",
+              key: "B",
+            },
+            {
+              text: "Berhasil menyelesaikan proyek nyata yang bermanfaat.",
+              key: "C",
+            },
+            {
+              text: "Berhasil membawa organisasi menjadi kuat dan disegani.",
+              key: "D",
+            },
+            {
+              text: "Berhasil memanusiakan manusia tanpa membedakan latar belakang.",
+              key: "E",
+            },
+          ],
+        },
+        {
+          q: "Saat ada bawahan yang berbuat kesalahan, apa yang kamu lakukan?",
+          options: [
+            {
+              text: "Memberikan teguran halus namun punya dampak jangka panjang.",
+              key: "A",
+            },
+            {
+              text: "Mengingatkan mereka tentang aturan dan marwah institusi.",
+              key: "B",
+            },
+            {
+              text: "Meminta mereka segera memperbaiki kesalahan saat itu juga.",
+              key: "C",
+            },
+            {
+              text: "Menegur dengan keras dan tegas demi kedisiplinan.",
+              key: "D",
+            },
+            {
+              text: "Membela hak mereka jika mereka memang dalam posisi sulit.",
+              key: "E",
+            },
+          ],
+        },
+        {
+          q: "Apa hobi atau kegiatan yang paling menggambarkan dirimu?",
+          options: [
+            {
+              text: "Menikmati hasil alam atau berkebun dalam ketenangan.",
+              key: "A",
+            },
+            {
+              text: "Berkumpul dengan keluarga besar sambil menjaga tradisi.",
+              key: "B",
+            },
+            {
+              text: "Jalan-jalan melihat keramaian tanpa pengawalan ketat.",
+              key: "C",
+            },
+            {
+              text: "Kegiatan fisik yang memacu keberanian dan kedisiplinan.",
+              key: "D",
+            },
+            {
+              text: "Membaca buku dan berdiskusi dengan berbagai golongan.",
+              key: "E",
+            },
+          ],
+        },
+        {
+          q: "Bagaimana caramu menghadapi lawan atau pesaing?",
+          options: [
+            {
+              text: "Merangkul mereka ke dalam sistemmu agar tidak lagi melawan.",
+              key: "A",
+            },
+            {
+              text: "Mengabaikan mereka dan tetap teguh pada prinsipmu sendiri.",
+              key: "B",
+            },
+            {
+              text: "Mengajak mereka bekerja sama dalam proyek yang nyata.",
+              key: "C",
+            },
+            {
+              text: "Menantang mereka secara terbuka untuk beradu ide.",
+              key: "D",
+            },
+            {
+              text: "Menjadikan mereka teman diskusi lewat pendekatan manusiawi.",
+              key: "E",
+            },
+          ],
+        },
+        {
+          q: "Apa 'Legacy' (Warisan) yang ingin kamu tinggalkan?",
+          options: [
+            { text: "Sistem pembangunan yang terencana dan rapi.", key: "A" },
+            { text: "Keteguhan prinsip dan penjaga konstitusi.", key: "B" },
+            { text: "Hasil kerja fisik dan efisiensi birokrasi.", key: "C" },
+            {
+              text: "Kemandirian dan martabat organisasi yang kuat.",
+              key: "D",
+            },
+            {
+              text: "Kebebasan berpendapat dan nilai-nilai demokrasi.",
+              key: "E",
+            },
+          ],
+        },
+      ];
+
+      const results = {
+        A: {
+          name: "Soeharto",
+          image:
+            "https://media.suara.com/pictures/653x366/2026/01/31/79716-presiden-soeharto-wikipedia.jpg",
+          desc: "Anda adalah tipe 'The Strategist' yang tenang namun sangat terukur dalam melangkah.",
+          traits: [
+            "Sangat menghargai stabilitas dan ketertiban sistem.",
+            "Memiliki rencana jangka panjang yang sangat mendetail (GBHN).",
+            "Cenderung memimpin dengan 'tangan dingin' dan penuh kewibawaan.",
+            "Fokus pada pertumbuhan ekonomi dan pembangunan yang terstruktur.",
+          ],
+        },
+        B: {
+          name: "Megawati Soekarnoputri",
+          image:
+            "https://media.suara.com/pictures/653x366/2026/01/15/29022-ilustrasi-ketua-umum-pdip-megawati-soekarnoputri.jpg",
+          desc: "Anda adalah tipe 'The Guardian' yang teguh memegang prinsip dan marwah institusi.",
+          traits: [
+            "Sangat setia pada ideologi dan aturan main organisasi.",
+            "Memiliki wibawa yang tenang dan sering menggunakan bahasa simbolis.",
+            "Sangat menghargai proses diplomasi dan konstitusi.",
+            "Sabar dalam menunggu momentum yang tepat untuk bertindak.",
+          ],
+        },
+        C: {
+          name: "Joko Widodo",
+          image:
+            "https://media.suara.com/pictures/653x366/2025/09/26/34982-presiden-joko-widodo-setneggoid.jpg",
+          desc: "Anda adalah tipe 'The Executor' yang praktis, lincah, dan berorientasi pada hasil.",
+          traits: [
+            "Tidak suka birokrasi yang berbelit-belit dan formalitas.",
+            "Lebih percaya pada bukti nyata di lapangan daripada sekadar laporan.",
+            "Gaya komunikasi sederhana, langsung, dan merakyat.",
+            "Berani mengambil keputusan teknis yang cepat demi pembangunan fisik.",
+          ],
+        },
+        D: {
+          name: "Prabowo Subianto",
+          image:
+            "https://media.suara.com/pictures/653x366/2026/01/30/21271-presiden-ri-prabowo-subianto-instagrampresidenrepublikindonesia.jpg",
+          desc: "Anda adalah tipe 'The Commander' yang visioner, tegas, dan patriotik.",
+          traits: [
+            "Memiliki semangat kedaulatan dan kemandirian yang sangat tinggi.",
+            "Sangat menekankan disiplin, loyalitas, dan kekuatan pertahanan tim.",
+            "Gaya komunikasi lugas, berapi-api, dan membakar semangat.",
+            "Memiliki visi besar untuk membawa organisasi disegani di level global.",
+          ],
+        },
+        E: {
+          name: "Abdurrahman Wahid (Gus Dur)",
+          image:
+            "https://media.suara.com/pictures/653x366/2024/08/25/83822-ilustrasi-presiden-ke-4-ri-abdurrahman-wahid-atau-gus-dur-dok-nu.jpg",
+          desc: "Anda adalah tipe 'The Humanist' yang cerdas, inklusif, dan berpikiran terbuka.",
+          traits: [
+            "Sangat menjunjung tinggi toleransi, demokrasi, dan kemanusiaan.",
+            "Memiliki kecerdasan intelektual yang tajam dibalut dengan humor.",
+            "Berani mendobrak tradisi kaku demi keadilan sosial.",
+            "Sangat menghargai kebebasan berpendapat bagi setiap individu.",
+          ],
+        },
+      };
+
+      let currentQuestion = 0;
+      let scores = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+
+      function startQuiz() {
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const q = questions[currentQuestion];
+        document.getElementById("question-number").innerText =
+          `Analisis ${currentQuestion + 1} dari ${questions.length}`;
+        document.getElementById("percent-complete").innerText =
+          `${Math.round(((currentQuestion + 1) / questions.length) * 100)}%`;
+        document.getElementById("progress").style.width =
+          `${((currentQuestion + 1) / questions.length) * 100}%`;
+        document.getElementById("question-text").innerText = q.q;
+
+        const container = document.getElementById("options-container");
+        container.innerHTML = "";
+
+        q.options.forEach((opt, index) => {
+          const btn = document.createElement("button");
+          btn.className =
+            "option-btn w-full text-left p-6 rounded-2xl border-2 border-slate-100 bg-white text-slate-700 font-semibold flex items-center gap-4 group animate-fade";
+          btn.style.animationDelay = `${index * 0.1}s`;
+          btn.innerHTML = `
+                    <div class="flex-shrink-0 w-10 h-10 rounded-xl bg-slate-50 group-hover:bg-red-600 group-hover:text-white flex items-center justify-center font-bold text-slate-400 transition-colors">
+                        ${String.fromCharCode(65 + index)}
+                    </div>
+                    <span class="text-base md:text-lg">${opt.text}</span>
+                `;
+          btn.onclick = () => selectOption(opt.key);
+          container.appendChild(btn);
+        });
+      }
+
+      function selectOption(key) {
+        scores[key]++;
+        currentQuestion++;
+
+        if (currentQuestion < questions.length) {
+          showQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+
+        let winner = "A";
+        let maxScore = -1;
+        for (let key in scores) {
+          if (scores[key] > maxScore) {
+            maxScore = scores[key];
+            winner = key;
+          }
+        }
+
+        const resultData = results[winner];
+
+        // Set Image
+        const resultImg = document.getElementById("result-image");
+        resultImg.src = resultData.image;
+        resultImg.style.display = "block";
+
+        document.getElementById("result-name").innerText = resultData.name;
+        document.getElementById("result-desc").innerText =
+          `"${resultData.desc}"`;
+
+        const traitsList = document.getElementById("result-traits");
+        traitsList.innerHTML = "";
+        resultData.traits.forEach((trait) => {
+          const li = document.createElement("li");
+          li.className =
+            "flex items-start gap-3 text-slate-700 font-medium animate-fade";
+          li.innerHTML = `
+                    <div class="mt-1 flex-shrink-0 w-5 h-5 rounded-full bg-red-100 flex items-center justify-center">
+                         <div class="w-2 h-2 rounded-full bg-red-600"></div>
+                    </div>
+                    <span>${trait}</span>
+                `;
+          traitsList.appendChild(li);
+        });
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

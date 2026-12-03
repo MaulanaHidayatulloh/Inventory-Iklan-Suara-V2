@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Latihan Soal TKA Matematika Kelas 6 SD</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap");
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background-image:
+          linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)),
+          url("https://media.suara.com/pictures/653x366/2025/11/11/74094-ilustrasi-contoh-soal-matematika-sd.jpg");
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .glass-card {
+        background: rgba(255, 255, 255, 0.96);
+        border-radius: 20px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(5px);
+      }
+
+      .option-btn {
+        transition: all 0.2s ease;
+        border: 2px solid #e2e8f0;
+      }
+
+      .option-btn:hover:not(:disabled) {
+        border-color: #3b82f6;
+        background-color: #eff6ff;
+        transform: translateY(-2px);
+      }
+
+      .correct {
+        background-color: #10b981 !important;
+        color: white !important;
+        border-color: #059669 !important;
+      }
+
+      .incorrect {
+        background-color: #ef4444 !important;
+        color: white !important;
+        border-color: #dc2626 !important;
+      }
+
+      .fade-in {
+        animation: fadeIn 0.5s ease-in forwards;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Animasi Mengambang untuk Emoji */
+      .floating {
+        animation: floating 3s ease-in-out infinite;
+      }
+
+      @keyframes floating {
+        0% {
+          transform: translate(0, 0px);
+        }
+        50% {
+          transform: translate(0, -10px);
+        }
+        100% {
+          transform: translate(0, 0px);
+        }
+      }
+
+      #explanation-box,
+      #quiz-screen,
+      #result-screen {
+        display: none;
+      }
+
+      .timer-badge {
+        background: #fee2e2;
+        color: #ef4444;
+        padding: 4px 12px;
+        border-radius: 99px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      }
+    </style>
+  </head>
+  <body class="p-4 md:p-8">
+    <div
+      class="max-w-2xl w-full glass-card p-6 md:p-8 my-8 relative overflow-hidden"
+    >
+      <!-- START SCREEN -->
+      <div id="start-screen" class="text-center py-6 fade-in">
+        <div class="mb-6">
+          <!-- Emoji buku yang lebih menarik dengan animasi mengambang -->
+          <div
+            class="inline-block p-4 rounded-full bg-yellow-100 mb-4 floating shadow-sm"
+          >
+            <span class="text-6xl" role="img" aria-label="Buku">📚</span>
+          </div>
+          <h1
+            class="text-3xl md:text-4xl font-bold text-blue-800 leading-tight"
+          >
+            Simulasi Soal TKA Matematika Kelas 6 SD
+          </h1>
+          <p class="text-gray-600 mt-4 text-lg">
+            Uji kemampuanmu dalam materi pecahan, operasi hitung campuran, dan
+            geometri dasar.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 mb-8">
+          <div class="bg-blue-50 p-4 rounded-xl border border-blue-100">
+            <p class="text-xs text-blue-500 font-bold uppercase">Jumlah Soal</p>
+            <p class="text-xl font-bold text-blue-800">15 Soal</p>
+          </div>
+          <div class="bg-blue-50 p-4 rounded-xl border border-blue-100">
+            <p class="text-xs text-blue-500 font-bold uppercase">Stopwatch</p>
+            <p class="text-xl font-bold text-blue-800">Aktif</p>
+          </div>
+        </div>
+
+        <button
+          onclick="startQuiz()"
+          class="w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-12 rounded-full shadow-lg transition transform hover:scale-105"
+        >
+          Mulai Kuis Sekarang
+        </button>
+        <p class="text-gray-400 text-xs mt-4">
+          Siapkan alat tulis dan kertas coretan!
+        </p>
+      </div>
+
+      <!-- Header (Hanya muncul saat kuis berjalan) -->
+      <div id="quiz-header" class="hidden mb-6 text-center fade-in">
+        <div class="flex justify-between items-center mb-4">
+          <div class="timer-badge text-sm">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-4 w-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+            <span id="timer">00:00</span>
+          </div>
+          <p
+            id="progress-text"
+            class="text-xs text-gray-500 uppercase tracking-widest font-bold"
+          >
+            Soal 1 dari 15
+          </p>
+        </div>
+
+        <h2 class="text-xl font-bold text-blue-800">Latihan TKA Matematika</h2>
+
+        <div class="w-full bg-gray-200 h-3 rounded-full mt-4 overflow-hidden">
+          <div
+            id="progress-bar"
+            class="bg-blue-500 h-full transition-all duration-300"
+            style="width: 0%"
+          ></div>
+        </div>
+      </div>
+
+      <!-- Quiz Screen -->
+      <div id="quiz-screen">
+        <div id="question-container" class="mb-6">
+          <h3
+            id="question-text"
+            class="text-lg md:text-xl font-semibold text-gray-800 mb-4 leading-relaxed"
+          >
+            Memuat soal...
+          </h3>
+          <div id="options-container" class="grid grid-cols-1 gap-3">
+            <!-- Tombol pilihan akan muncul di sini -->
+          </div>
+        </div>
+
+        <!-- Feedback & Explanation -->
+        <div
+          id="explanation-box"
+          class="mt-6 p-4 rounded-xl bg-yellow-50 border-l-4 border-yellow-400 fade-in"
+        >
+          <p class="font-bold text-yellow-800 mb-1">Pembahasan:</p>
+          <p
+            id="explanation-text"
+            class="text-sm text-gray-700 leading-relaxed"
+          ></p>
+          <button
+            onclick="nextQuestion()"
+            class="mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg shadow-lg transition"
+          >
+            Lanjut ke Soal Berikutnya
+          </button>
+        </div>
+      </div>
+
+      <!-- Result Screen -->
+      <div id="result-screen" class="text-center py-10 fade-in">
+        <div class="mb-6">
+          <div
+            class="inline-block p-4 rounded-full bg-blue-100 text-blue-600 mb-4"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-16 w-16"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+          </div>
+          <h2 class="text-3xl font-bold text-gray-800">Kuis Selesai!</h2>
+          <p class="text-gray-600 mt-2">
+            Total waktu pengerjaan:
+            <span id="total-time" class="font-bold text-blue-600">00:00</span>
+          </p>
+        </div>
+
+        <div class="text-5xl font-bold text-blue-600 mb-4" id="final-score">
+          0
+        </div>
+        <p
+          id="score-message"
+          class="text-lg font-medium text-gray-700 mb-8"
+        ></p>
+
+        <button
+          onclick="location.reload()"
+          class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition"
+        >
+          Coba Lagi
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const quizData = [
+        {
+          question: "Hasil dari 2/5 + 1/4 adalah...",
+          options: ["3/9", "3/20", "13/20", "8/20"],
+          correct: 2,
+          explanation:
+            "Untuk menjumlahkan pecahan, samakan penyebutnya. KPK 5 dan 4 adalah 20. (2/5 = 8/20) + (1/4 = 5/20) = 13/20.",
+        },
+        {
+          question:
+            "Nilai dari 0,75 jika diubah menjadi pecahan biasa yang paling sederhana adalah...",
+          options: ["75/100", "3/4", "1/2", "3/5"],
+          correct: 1,
+          explanation:
+            "0,75 = 75/100. Jika dibagi dengan FPB yaitu 25, maka 75:25 / 100:25 = 3/4.",
+        },
+        {
+          question: "Hasil dari 1,2 x 0,5 adalah...",
+          options: ["0,6", "6,0", "0,06", "1,7"],
+          correct: 0,
+          explanation: "1,2 x 0,5 = 0,60 atau 0,6.",
+        },
+        {
+          question: "Bentuk persen dari 4/5 adalah...",
+          options: ["40%", "50%", "80%", "90%"],
+          correct: 2,
+          explanation: "4/5 x 100% = 400/5 % = 80%.",
+        },
+        {
+          question: "Hasil dari 150 : (-5) + 20 adalah...",
+          options: ["-10", "-50", "10", "50"],
+          correct: 0,
+          explanation:
+            "Operasi hitung didahulukan pembagian: 150 : (-5) = -30. Kemudian -30 + 20 = -10.",
+        },
+        {
+          question: "Hasil dari 3/4 - 1/2 adalah...",
+          options: ["1/2", "1/4", "2/4", "1/8"],
+          correct: 1,
+          explanation: "Samakan penyebut menjadi 4: 3/4 - 2/4 = 1/4.",
+        },
+        {
+          question: "Nilai dari 5 x (12 + 8) : 4 adalah...",
+          options: ["20", "25", "30", "15"],
+          correct: 1,
+          explanation:
+            "Kerjakan dalam kurung dahulu: (12+8)=20. Lalu 5 x 20 : 4 = 100 : 4 = 25.",
+        },
+        {
+          question: "Sebuah persegi memiliki sisi 12 cm. Berapa luasnya?",
+          options: ["48 cm²", "144 cm²", "24 cm²", "100 cm²"],
+          correct: 1,
+          explanation: "Luas Persegi = Sisi x Sisi = 12 x 12 = 144 cm².",
+        },
+        {
+          question:
+            "Faktor Persekutuan Terbesar (FPB) dari 12 dan 18 adalah...",
+          options: ["3", "4", "6", "12"],
+          correct: 2,
+          explanation:
+            "Faktor 12: 1, 2, 3, 4, 6, 12. Faktor 18: 1, 2, 3, 6, 9, 18. Faktor terbesar yang sama adalah 6.",
+        },
+        {
+          question:
+            "Kelipatan Persekutuan Terkecil (KPK) dari 4 dan 6 adalah...",
+          options: ["10", "12", "18", "24"],
+          correct: 1,
+          explanation:
+            "Kelipatan 4: 4, 8, 12, 16... Kelipatan 6: 6, 12, 18... KPK-nya adalah 12.",
+        },
+        {
+          question: "Hasil dari -12 - (-5) adalah...",
+          options: ["-17", "-7", "17", "7"],
+          correct: 1,
+          explanation:
+            "Tanda negatif bertemu negatif menjadi positif: -12 + 5 = -7.",
+        },
+        {
+          question: "Jika n + 15 = -5, maka nilai n adalah...",
+          options: ["-10", "10", "-20", "20"],
+          correct: 2,
+          explanation: "Pindahkan angka: n = -5 - 15 = -20.",
+        },
+        {
+          question: "Hasil dari 1/2 : 1/4 adalah...",
+          options: ["1/8", "2", "4", "1/2"],
+          correct: 1,
+          explanation:
+            "Ubah pembagian menjadi perkalian dengan membalik pecahan kedua: 1/2 x 4/1 = 4/2 = 2.",
+        },
+        {
+          question: "Hasil dari 2,5 + 3/4 adalah...",
+          options: ["3,25", "3,5", "2,75", "4,25"],
+          correct: 0,
+          explanation: "Ubah 3/4 ke desimal: 0,75. Maka 2,5 + 0,75 = 3,25.",
+        },
+        {
+          question: "Berapa hasil dari 10³ ?",
+          options: ["30", "100", "1000", "300"],
+          correct: 2,
+          explanation: "10 pangkat 3 artinya 10 x 10 x 10 = 1000.",
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+      let timerInterval;
+      let seconds = 0;
+      let totalSeconds = 0;
+
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
+      }
+
+      function startTimer() {
+        seconds = 0;
+        clearInterval(timerInterval);
+        document.getElementById("timer").innerText = "00:00";
+        timerInterval = setInterval(() => {
+          seconds++;
+          totalSeconds++;
+          document.getElementById("timer").innerText = formatTime(seconds);
+        }, 1000);
+      }
+
+      function startQuiz() {
+        document.getElementById("start-screen").style.display = "none";
+        document.getElementById("quiz-header").classList.remove("hidden");
+        document.getElementById("quiz-screen").style.display = "block";
+        loadQuestion();
+      }
+
+      function loadQuestion() {
+        const question = quizData[currentQuestion];
+        document.getElementById("question-text").innerText = question.question;
+        document.getElementById("progress-text").innerText =
+          `Soal ${currentQuestion + 1} dari ${quizData.length}`;
+        document.getElementById("progress-bar").style.width =
+          `${((currentQuestion + 1) / quizData.length) * 100}%`;
+
+        const optionsContainer = document.getElementById("options-container");
+        optionsContainer.innerHTML = "";
+        document.getElementById("explanation-box").style.display = "none";
+
+        question.options.forEach((option, index) => {
+          const button = document.createElement("button");
+          button.innerText = option;
+          button.classList.add(
+            "option-btn",
+            "p-4",
+            "text-left",
+            "rounded-xl",
+            "font-medium",
+            "text-gray-700",
+            "bg-white",
+          );
+          button.onclick = () => checkAnswer(index, button);
+          optionsContainer.appendChild(button);
+        });
+
+        startTimer();
+      }
+
+      function checkAnswer(selectedIndex, button) {
+        clearInterval(timerInterval);
+        const correctIndex = quizData[currentQuestion].correct;
+        const buttons = document.querySelectorAll(".option-btn");
+
+        buttons.forEach((btn) => (btn.disabled = true));
+
+        if (selectedIndex === correctIndex) {
+          button.classList.add("correct");
+          score++;
+        } else {
+          button.classList.add("incorrect");
+          buttons[correctIndex].classList.add("correct");
+        }
+
+        document.getElementById("explanation-text").innerText =
+          quizData[currentQuestion].explanation;
+        document.getElementById("explanation-box").style.display = "block";
+      }
+
+      function nextQuestion() {
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+          loadQuestion();
+        } else {
+          showResults();
+        }
+      }
+
+      function showResults() {
+        clearInterval(timerInterval);
+        document.getElementById("quiz-header").classList.add("hidden");
+        document.getElementById("quiz-screen").style.display = "none";
+        document.getElementById("result-screen").style.display = "block";
+        document.getElementById("total-time").innerText =
+          formatTime(totalSeconds);
+
+        const finalScore = Math.round((score / quizData.length) * 100);
+        document.getElementById("final-score").innerText = finalScore;
+
+        let message = "";
+        if (finalScore === 100) message = "Luar Biasa! Kamu Jenius Matematika!";
+        else if (finalScore >= 80)
+          message = "Bagus Sekali! Pertahankan prestasimu!";
+        else if (finalScore >= 60)
+          message = "Cukup Bagus! Ayo belajar lebih giat lagi.";
+        else message = "Jangan menyerah! Teruslah berlatih.";
+
+        document.getElementById("score-message").innerText = message;
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

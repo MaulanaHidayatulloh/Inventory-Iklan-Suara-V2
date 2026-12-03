@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simulasi TKA Bahasa Indonesia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <style>
+      body {
+        background: linear-gradient(135deg, #eef2f3 0%, #8e9eab 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Inter", sans-serif;
+        margin: 0;
+        padding: 10px;
+      }
+      .quiz-container {
+        width: 100%;
+        max-width: 600px;
+        max-height: 600px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        overflow-y: auto;
+        position: relative;
+      }
+      .option-btn {
+        transition: all 0.2s ease;
+        border: 2px solid #f1f5f9;
+        text-align: left;
+        padding: 1rem;
+        border-radius: 0.75rem;
+        width: 100%;
+        font-weight: 500;
+        position: relative;
+      }
+      .option-btn:not(.disabled):hover {
+        border-color: #6366f1;
+        background-color: #f8fafc;
+      }
+      .option-btn.correct {
+        border-color: #10b981 !important;
+        background-color: #ecfdf5 !important;
+        color: #065f46 !important;
+      }
+      .option-btn.wrong {
+        border-color: #ef4444 !important;
+        background-color: #fef2f2 !important;
+        color: #991b1b !important;
+      }
+      .hidden {
+        display: none;
+      }
+      .avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        color: white;
+        font-size: 0.875rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="quiz-container p-6">
+      <!-- Start Screen -->
+      <div id="start-screen" class="text-center py-8">
+        <h1 class="text-3xl font-extrabold text-gray-900 mb-4">
+          TKA Bahasa Indonesia
+        </h1>
+        <div class="bg-indigo-50 rounded-2xl p-6 mb-8 text-indigo-800">
+          <p class="font-bold text-lg">Kelas 9 SMP</p>
+          <p class="text-sm opacity-80">Simulasi 16 Soal Pilihan Ganda</p>
+        </div>
+        <button
+          onclick="startQuiz()"
+          class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl shadow-lg transition transform hover:-translate-y-1"
+        >
+          Mulai Ujian
+        </button>
+      </div>
+
+      <!-- Quiz Screen -->
+      <div id="quiz-screen" class="hidden">
+        <div class="flex justify-between items-center mb-6">
+          <span
+            id="progress-text"
+            class="text-xs font-bold text-indigo-600 uppercase"
+            >Soal 1 / 16</span
+          >
+          <div class="w-24 bg-gray-200 rounded-full h-1.5">
+            <div
+              id="progress-bar"
+              class="bg-indigo-600 h-1.5 rounded-full"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+        <div id="question-box" class="mb-6">
+          <h2
+            id="question-text"
+            class="text-lg font-bold text-gray-800 leading-snug"
+          ></h2>
+        </div>
+        <div id="options-container" class="space-y-3"></div>
+        <div
+          id="feedback-text"
+          class="mt-4 text-sm font-bold hidden text-center"
+        ></div>
+        <button
+          id="next-btn"
+          onclick="nextQuestion()"
+          disabled
+          class="mt-8 w-full bg-gray-200 text-gray-400 font-bold py-3 rounded-xl cursor-not-allowed transition"
+        >
+          Lanjut ke Soal Berikutnya
+        </button>
+      </div>
+
+      <!-- Name Input Screen -->
+      <div id="name-screen" class="hidden text-center">
+        <h2 class="text-2xl font-bold text-gray-800 mb-2">Simulasi Selesai</h2>
+        <div
+          class="text-5xl font-black text-indigo-600 my-6"
+          id="final-score-val"
+        >
+          0
+        </div>
+        <p class="text-gray-500 mb-6 px-4 text-sm">
+          Hasil Anda akan dicatat di papan peringkat global.
+        </p>
+        <input
+          type="text"
+          id="username"
+          maxlength="15"
+          placeholder="Tulis nama Anda..."
+          class="w-full px-4 py-3 rounded-xl border-2 border-gray-100 focus:border-indigo-500 outline-none mb-4 text-center"
+        />
+        <button
+          onclick="submitScore()"
+          class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl transition"
+        >
+          Kirim Skor
+        </button>
+      </div>
+
+      <!-- Leaderboard Screen -->
+      <div id="leaderboard-screen" class="hidden">
+        <h2
+          class="text-xl font-bold text-gray-800 mb-6 flex items-center justify-center gap-2"
+        >
+          🏆 Papan Peringkat
+        </h2>
+        <div id="leaderboard-list" class="space-y-2 mb-8"></div>
+        <button
+          onclick="location.reload()"
+          class="w-full bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold py-4 rounded-xl transition"
+        >
+          Coba Lagi
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const gameId = "Simulasi_TKA_Bahasa_Indonesia_20260208_124150";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyBEgka3bdU5YtzRkAna2KCO0EfoFeXkGPA",
+        authDomain: "guide-17e15.firebaseapp.com",
+        databaseURL: "https://guide-17e15.firebaseio.com",
+        projectId: "guide-17e15",
+        storageBucket: "guide-17e15.firebasestorage.app",
+        messagingSenderId: "291571684086",
+        appId: "1:291571684086:web:a7a80e74e2c90a3c6212d7",
+      };
+
+      firebase.initializeApp(firebaseConfig);
+      const database = firebase.database();
+
+      const quizData = [
+        {
+          q: "Manakah perbedaan utama antara teks informasi (nonfiksi) dengan teks fiksi?",
+          a: [
+            "Teks fiksi berdasarkan data, informasi berdasarkan khayalan",
+            "Teks informasi bersifat faktual, teks fiksi bersifat imajinatif",
+            "Teks informasi menggunakan majas, teks fiksi menggunakan bahasa baku",
+            "Keduanya tidak memiliki perbedaan dalam penggunaan bahasa",
+          ],
+          c: 1,
+        },
+        {
+          q: "Apa ide pokok dari paragraf yang membahas dampak polusi udara terhadap kesehatan paru-paru anak?",
+          a: [
+            "Penyebab utama polusi udara",
+            "Dampak polusi bagi kesehatan anak",
+            "Cara mengurangi polusi udara",
+            "Jenis-jenis penyakit paru-paru",
+          ],
+          c: 1,
+        },
+        {
+          q: "Ciri kebahasaan teks laporan hasil observasi adalah menggunakan...",
+          a: [
+            "Kalimat perintah",
+            "Kata kerja material",
+            "Istilah teknis atau keilmuan",
+            "Kata ganti orang pertama",
+          ],
+          c: 2,
+        },
+        {
+          q: "Unsur intrinsik cerpen yang berkaitan dengan tempat, waktu, dan suasana disebut...",
+          a: ["Alur", "Latar", "Amanat", "Penokohan"],
+          c: 1,
+        },
+        {
+          q: "Kalimat berikut yang merupakan fakta adalah...",
+          a: [
+            "Udara di pegunungan sangat segar",
+            "Ibu kota Indonesia adalah Jakarta",
+            "Belajar bahasa Indonesia itu sulit",
+            "Makanan ini rasanya sangat lezat",
+          ],
+          c: 1,
+        },
+        {
+          q: "Struktur teks diskusi yang berisi pendapat pendukung disebut...",
+          a: ["Isu", "Argumen Pro", "Argumen Kontra", "Simpulan"],
+          c: 1,
+        },
+        {
+          q: "Sinonim dari kata 'signifikan' adalah...",
+          a: ["Sederhana", "Berarti", "Berlebihan", "Sering"],
+          c: 1,
+        },
+        {
+          q: "Berikut yang termasuk konjungsi temporal adalah...",
+          a: ["Dan", "Tetapi", "Kemudian", "Karena"],
+          c: 2,
+        },
+        {
+          q: "Majas yang membandingkan dua hal secara langsung tanpa kata pembanding disebut...",
+          a: ["Simile", "Metafora", "Personifikasi", "Hiperbola"],
+          c: 1,
+        },
+        {
+          q: "Tujuan utama teks persuasi adalah...",
+          a: [
+            "Menjelaskan proses",
+            "Menceritakan kejadian",
+            "Membujuk pembaca",
+            "Menggambarkan objek",
+          ],
+          c: 2,
+        },
+        {
+          q: "Dalam teks ulasan, bagian yang berisi ringkasan cerita disebut...",
+          a: ["Orientasi", "Tafsiran", "Evaluasi", "Rangkuman"],
+          c: 1,
+        },
+        {
+          q: "Penulisan kata serapan yang benar adalah...",
+          a: ["Apotik", "Analisa", "Risiko", "Praktek"],
+          c: 2,
+        },
+        {
+          q: "Kalimat efektif ditandai dengan...",
+          a: [
+            "Subjek dan predikat yang jelas",
+            "Banyak kata kiasan",
+            "Kalimat yang sangat panjang",
+            "Pengulangan kata",
+          ],
+          c: 0,
+        },
+        {
+          q: "Bagian penutup dalam pidato persuasif biasanya berisi...",
+          a: [
+            "Salam pembuka",
+            "Inti sari dan harapan",
+            "Latar belakang masalah",
+            "Data-data statistik",
+          ],
+          c: 1,
+        },
+        {
+          q: "Ciri utama dari teks prosedur adalah penggunaan...",
+          a: [
+            "Kalimat tanya",
+            "Kalimat imperatif",
+            "Kalimat pasif",
+            "Kalimat majemuk",
+          ],
+          c: 1,
+        },
+        {
+          q: "Nilai dalam karya sastra yang berkaitan dengan perilaku baik dan buruk disebut...",
+          a: ["Nilai sosial", "Nilai religi", "Nilai moral", "Nilai budaya"],
+          c: 2,
+        },
+      ];
+
+      let currentQ = 0;
+      let score = 0;
+      let answered = false;
+
+      function startQuiz() {
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        showQuestion();
+      }
+
+      function showQuestion() {
+        answered = false;
+        const q = quizData[currentQ];
+        document.getElementById("question-text").innerText = q.q;
+        document.getElementById("progress-text").innerText =
+          `Soal ${currentQ + 1} / ${quizData.length}`;
+        document.getElementById("progress-bar").style.width =
+          `${((currentQ + 1) / quizData.length) * 100}%`;
+        document.getElementById("feedback-text").classList.add("hidden");
+
+        const container = document.getElementById("options-container");
+        container.innerHTML = "";
+        q.a.forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn";
+          btn.innerText = opt;
+          btn.onclick = () => selectOption(i);
+          container.appendChild(btn);
+        });
+
+        updateNextBtn(false);
+      }
+
+      function selectOption(idx) {
+        if (answered) return;
+        answered = true;
+
+        const q = quizData[currentQ];
+        const correctIdx = q.c;
+        const btns = document.querySelectorAll(".option-btn");
+        const feedback = document.getElementById("feedback-text");
+
+        btns.forEach((btn, i) => {
+          btn.classList.add("disabled");
+          if (i === correctIdx) {
+            btn.classList.add("correct");
+          } else if (i === idx) {
+            btn.classList.add("wrong");
+          }
+        });
+
+        if (idx === correctIdx) {
+          score += Math.round(100 / quizData.length);
+          feedback.innerText = "Benar! Bagus sekali.";
+          feedback.className =
+            "mt-4 text-sm font-bold block text-center text-green-600";
+        } else {
+          feedback.innerText = `Kurang tepat. Jawaban yang benar adalah: ${q.a[correctIdx]}`;
+          feedback.className =
+            "mt-4 text-sm font-bold block text-center text-red-600";
+        }
+
+        updateNextBtn(true);
+      }
+
+      function updateNextBtn(isAnswered) {
+        const btn = document.getElementById("next-btn");
+        if (isAnswered) {
+          btn.disabled = false;
+          btn.classList.replace("bg-gray-200", "bg-indigo-600");
+          btn.classList.replace("text-gray-400", "text-white");
+          btn.classList.remove("cursor-not-allowed");
+        } else {
+          btn.disabled = true;
+          btn.classList.replace("bg-indigo-600", "bg-gray-200");
+          btn.classList.replace("text-white", "text-gray-400");
+          btn.classList.add("cursor-not-allowed");
+        }
+      }
+
+      function nextQuestion() {
+        currentQ++;
+        if (currentQ < quizData.length) {
+          showQuestion();
+        } else {
+          showNameScreen();
+        }
+      }
+
+      function showNameScreen() {
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("name-screen").classList.remove("hidden");
+        document.getElementById("final-score-val").innerText = score;
+      }
+
+      async function submitScore() {
+        const username =
+          document.getElementById("username").value.trim() || "Anonim";
+        const scoreData = {
+          id_game: gameId,
+          username: username,
+          score: score,
+          timestamp: Date.now(),
+          date: new Date().toISOString().split("T")[0],
+        };
+
+        const scoresRef = database.ref(`scores/${gameId}`);
+        const newScoreRef = scoresRef.push();
+        await newScoreRef.set(scoreData);
+        showLeaderboard(username, score);
+      }
+
+      function getAvatarColor(name) {
+        const colors = [
+          "#ef4444",
+          "#f59e0b",
+          "#10b981",
+          "#3b82f6",
+          "#8b5cf6",
+          "#ec4899",
+        ];
+        let hash = 0;
+        for (let i = 0; i < name.length; i++)
+          hash = name.charCodeAt(i) + ((hash << 5) - hash);
+        return colors[Math.abs(hash) % colors.length];
+      }
+
+      function showLeaderboard(currentUsername, currentScore) {
+        document.getElementById("name-screen").classList.add("hidden");
+        document
+          .getElementById("leaderboard-screen")
+          .classList.remove("hidden");
+        const list = document.getElementById("leaderboard-list");
+        list.innerHTML =
+          '<div class="text-center py-4">Memperbarui peringkat...</div>';
+
+        database.ref(`scores/${gameId}`).once("value", (snapshot) => {
+          const data = snapshot.val();
+          let scores = [];
+          if (data) {
+            scores = Object.values(data);
+            scores.sort(
+              (a, b) => b.score - a.score || b.timestamp - a.timestamp,
+            );
+          }
+
+          list.innerHTML = "";
+          scores.slice(0, 8).forEach((s, i) => {
+            const isUser =
+              s.username === currentUsername && s.score === currentScore;
+            const item = document.createElement("div");
+            item.className = `flex items-center justify-between p-3 rounded-xl ${isUser ? "bg-indigo-50 border border-indigo-200" : "bg-gray-50"}`;
+
+            const char = s.username.charAt(0).toUpperCase();
+            const color = getAvatarColor(s.username);
+
+            item.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs font-bold text-gray-400 w-4">${i + 1}</span>
+                            <div class="avatar" style="background-color: ${color}">${char}</div>
+                            <span class="font-bold text-sm text-gray-700">${s.username}</span>
+                        </div>
+                        <span class="font-black text-indigo-600">${s.score}</span>
+                    `;
+            list.appendChild(item);
+          });
+        });
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

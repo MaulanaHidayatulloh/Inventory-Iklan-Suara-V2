@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Peta Interaktif Pangkalan Militer AS di Timur Tengah</title>
+
+    <!-- Leaflet CSS -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap");
+
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background-color: #0f172a;
+        color: #f1f5f9;
+      }
+
+      #map {
+        height: 500px;
+        width: 100%;
+        border-radius: 1rem;
+        z-index: 10;
+      }
+
+      @media (min-width: 1024px) {
+        #map {
+          height: 700px;
+        }
+      }
+
+      .custom-popup .leaflet-popup-content-wrapper {
+        background: #1e293b;
+        color: #f1f5f9;
+        border-radius: 0.5rem;
+        border: 1px solid #c5a059;
+      }
+
+      .custom-popup .leaflet-popup-tip {
+        background: #1e293b;
+      }
+
+      .base-item {
+        transition: all 0.2s ease;
+        cursor: pointer;
+        border-left: 3px solid transparent;
+      }
+
+      .base-item:hover {
+        background: rgba(197, 160, 89, 0.1);
+        border-left-color: #c5a059;
+      }
+
+      /* Custom marker styling */
+      .number-marker {
+        background: #ef4444;
+        border: 2px solid white;
+        border-radius: 50%;
+        color: white;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+      }
+    </style>
+  </head>
+  <body class="p-4 md:p-8">
+    <div class="max-w-7xl mx-auto">
+      <header class="mb-8 text-center lg:text-left">
+        <h1 class="text-3xl md:text-4xl font-bold text-white mb-2">
+          Pangkalan Militer AS di Timur Tengah
+        </h1>
+        <p class="text-slate-400">
+          Peta interaktif berdasarkan data geospasial OpenStreetMap.
+        </p>
+      </header>
+
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <!-- Sidebar Navigation -->
+        <div
+          class="lg:col-span-1 bg-slate-800/50 rounded-2xl p-4 overflow-y-auto max-h-[500px] lg:max-h-[700px] border border-slate-700"
+        >
+          <h2
+            class="text-[#c5a059] font-bold uppercase text-xs tracking-widest mb-4"
+          >
+            Daftar Lokasi
+          </h2>
+          <div id="location-list" class="space-y-1">
+            <!-- Lokasi akan diinjeksi oleh JavaScript -->
+          </div>
+        </div>
+
+        <!-- Map Area -->
+        <div class="lg:col-span-3 relative">
+          <div id="map" class="shadow-2xl border border-slate-700"></div>
+
+          <!-- Legend Mobile Overlay -->
+          <div
+            class="absolute bottom-4 left-4 z-[1000] bg-slate-900/90 p-3 rounded-lg border border-slate-700 text-[10px] hidden md:block"
+          >
+            <div class="flex items-center gap-2">
+              <div
+                class="w-3 h-3 bg-red-500 rounded-full border border-white"
+              ></div>
+              <span>Pangkalan / Port Militer</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="mt-8 text-center text-slate-500 text-xs">
+        Data lokasi dipetakan berdasarkan koordinat estimasi OpenStreetMap untuk
+        keperluan edukasi.
+      </footer>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+      // Data Pangkalan (Koordinat Estimasi berdasarkan nama lokasi)
+      const militaryBases = [
+        {
+          id: 1,
+          country: "JORDAN",
+          name: "Muwaffaq Salti Airbase",
+          lat: 31.8344,
+          lng: 36.7878,
+        },
+        {
+          id: 2,
+          country: "IRAQ",
+          name: "Al-Asad Air Base",
+          lat: 33.9497,
+          lng: 42.44,
+        },
+        {
+          id: 3,
+          country: "KUWAIT",
+          name: "Ali Al-Salem Air Base",
+          lat: 29.3478,
+          lng: 47.5208,
+        },
+        {
+          id: 4,
+          country: "KUWAIT",
+          name: "Ahmad Al-Jabir Air Base",
+          lat: 28.9358,
+          lng: 47.7925,
+        },
+        {
+          id: 5,
+          country: "KUWAIT",
+          name: "Camp Arifjan",
+          lat: 28.8778,
+          lng: 48.1636,
+        },
+        {
+          id: 6,
+          country: "SAUDI ARABIA",
+          name: "Eskan Village Air Base",
+          lat: 24.5833,
+          lng: 46.8667,
+        },
+        {
+          id: 7,
+          country: "BAHRAIN",
+          name: "Khalifa Bin Salman Port",
+          lat: 26.1969,
+          lng: 50.6978,
+        },
+        {
+          id: 8,
+          country: "BAHRAIN",
+          name: "Shaykh Isa Air Base",
+          lat: 25.9125,
+          lng: 50.5906,
+        },
+        {
+          id: 9,
+          country: "QATAR",
+          name: "Al Udeid Air Base",
+          lat: 25.1172,
+          lng: 51.3147,
+        },
+        {
+          id: 10,
+          country: "UNITED ARAB EMIRATES",
+          name: "Al-Dhafra Air Base",
+          lat: 24.2483,
+          lng: 54.5478,
+        },
+        {
+          id: 11,
+          country: "UNITED ARAB EMIRATES",
+          name: "Jebel Ali Port",
+          lat: 24.9847,
+          lng: 55.0742,
+        },
+        {
+          id: 12,
+          country: "UNITED ARAB EMIRATES",
+          name: "Fujairah Naval Base",
+          lat: 25.1744,
+          lng: 56.3606,
+        },
+        {
+          id: 13,
+          country: "OMAN",
+          name: "Musnanah Air Base",
+          lat: 23.6358,
+          lng: 57.5144,
+        },
+        {
+          id: 14,
+          country: "OMAN",
+          name: "Muscat International Airport",
+          lat: 23.5933,
+          lng: 58.2844,
+        },
+        {
+          id: 15,
+          country: "OMAN",
+          name: "RAFO Masirah",
+          lat: 20.6753,
+          lng: 58.9058,
+        },
+        {
+          id: 16,
+          country: "OMAN",
+          name: "Al Duqm Port",
+          lat: 19.1667,
+          lng: 57.7,
+        },
+        {
+          id: 17,
+          country: "OMAN",
+          name: "RAFO Thumrait",
+          lat: 17.6653,
+          lng: 54.0244,
+        },
+        {
+          id: 18,
+          country: "OMAN",
+          name: "Salalah Port",
+          lat: 16.945,
+          lng: 54.0025,
+        },
+      ];
+
+      // Inisialisasi Peta
+      const map = L.map("map").setView([25.0, 48.0], 5);
+
+      // Tambahkan Tile Layer OpenStreetMap (Dark Mode Style menggunakan CartoDB)
+      L.tileLayer(
+        "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+        {
+          attribution: "&copy; OpenStreetMap contributors &copy; CARTO",
+          subdomains: "abcd",
+          maxZoom: 19,
+        },
+      ).addTo(map);
+
+      const markers = {};
+
+      // Fungsi untuk merender daftar dan marker
+      function initDashboard() {
+        const listContainer = document.getElementById("location-list");
+        let currentCountry = "";
+
+        militaryBases.forEach((base) => {
+          // Tambahkan header negara jika berganti
+          if (base.country !== currentCountry) {
+            currentCountry = base.country;
+            const header = document.createElement("div");
+            header.className =
+              "text-[10px] font-bold text-slate-500 mt-4 mb-1 px-2 uppercase";
+            header.innerText = currentCountry;
+            listContainer.appendChild(header);
+          }
+
+          // Tambahkan item ke list
+          const item = document.createElement("div");
+          item.className =
+            "base-item p-2 rounded text-sm text-slate-300 flex items-start gap-3";
+          item.innerHTML = `
+                    <span class="bg-red-500/20 text-red-500 text-[10px] font-bold px-1.5 py-0.5 rounded border border-red-500/30">${base.id}</span>
+                    <span>${base.name}</span>
+                `;
+          item.onclick = () => focusBase(base.id);
+          listContainer.appendChild(item);
+
+          // Tambahkan Marker ke Peta
+          const customIcon = L.divIcon({
+            className: "custom-div-icon",
+            html: `<div class="number-marker" style="width:24px; height:24px; font-size:12px;">${base.id}</div>`,
+            iconSize: [24, 24],
+            iconAnchor: [12, 12],
+          });
+
+          const marker = L.marker([base.lat, base.lng], { icon: customIcon })
+            .bindPopup(
+              `
+                        <div class="custom-popup">
+                            <strong style="color:#c5a059; font-size:14px;">#${base.id} ${base.name}</strong><br/>
+                            <span style="font-size:11px; opacity:0.8;">Negara: ${base.country}</span>
+                        </div>
+                    `,
+              { className: "custom-popup" },
+            )
+            .addTo(map);
+
+          markers[base.id] = marker;
+        });
+      }
+
+      function focusBase(id) {
+        const base = militaryBases.find((b) => b.id === id);
+        if (base) {
+          map.flyTo([base.lat, base.lng], 8, {
+            duration: 1.5,
+          });
+          markers[id].openPopup();
+        }
+      }
+
+      // Jalankan inisialisasi
+      initDashboard();
+
+      // Resize handler untuk memastikan peta selalu pas
+      window.addEventListener("resize", () => {
+        map.invalidateSize();
+      });
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis: Tipe Traveler Macam Apa Kamu?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      /* Menggunakan font Quicksand untuk kesan unik, bulat, dan modern */
+      @import url("https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&family=Bree+Serif&display=swap");
+
+      body {
+        font-family: "Quicksand", sans-serif;
+        /* Warna Biru Laut (Ocean Blue) */
+        background: #e0f2f1;
+        background: linear-gradient(180deg, #e0f7fa 0%, #80deea 100%);
+        color: #006064;
+        min-height: 100vh;
+        overflow-x: hidden;
+        position: relative;
+      }
+
+      h1,
+      h2,
+      .result-title {
+        font-family: "Bree Serif", serif;
+      }
+
+      .gradient-bg {
+        /* Gradasi Biru Laut ke Biru Dalam */
+        background: linear-gradient(135deg, #00acc1 0%, #007c91 100%);
+      }
+
+      /* Update Card: Menghilangkan putih polos, diganti Glassmorphism Biru Transparan */
+      .card {
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-radius: 30px;
+        box-shadow: 0 20px 40px rgba(0, 96, 100, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        background: linear-gradient(
+          145deg,
+          rgba(255, 255, 255, 0.9) 0%,
+          rgba(224, 247, 250, 0.8) 100%
+        );
+      }
+
+      .option-btn {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 2px solid rgba(0, 172, 193, 0.2);
+        color: #006064;
+        font-weight: 600;
+        background: rgba(255, 255, 255, 0.5);
+      }
+
+      .option-btn:hover {
+        border-color: #00acc1;
+        background-color: rgba(255, 255, 255, 0.9);
+        transform: scale(1.02);
+      }
+
+      .option-btn.selected {
+        border-color: #00838f;
+        background-color: #b2ebf2;
+        color: #004d40;
+        box-shadow: 0 4px 12px rgba(0, 172, 193, 0.3);
+      }
+
+      .progress-bar {
+        transition: width 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+
+      .floating-icon {
+        animation: float 4s ease-in-out infinite;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0px) rotate(-2deg);
+        }
+        50% {
+          transform: translateY(-20px) rotate(5deg);
+        }
+      }
+
+      /* Dekorasi Pesawat Bergerak */
+      .moving-plane {
+        position: absolute;
+        color: rgba(0, 124, 145, 0.15);
+        pointer-events: none;
+        z-index: 0;
+        animation: fly linear infinite;
+      }
+
+      @keyframes fly {
+        from {
+          transform: translateX(-100px) translateY(0);
+        }
+        to {
+          transform: translateX(calc(100vw + 100px)) translateY(-50px);
+        }
+      }
+
+      .wave {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 100px;
+        background: url("https://raw.githubusercontent.com/cruip/tailwind-learning/main/waves.svg")
+          repeat-x;
+        opacity: 0.3;
+        z-index: -1;
+      }
+
+      .hidden {
+        display: none;
+      }
+    </style>
+  </head>
+  <body class="flex items-center justify-center p-4">
+    <div class="wave"></div>
+    <div id="plane-container"></div>
+
+    <!-- Welcome Screen -->
+    <div id="welcome-screen" class="max-w-md w-full text-center space-y-8 z-10">
+      <div class="relative inline-block mb-4">
+        <div class="flex justify-center gap-6 text-5xl mb-6">
+          <i
+            class="fas fa-passport text-cyan-600 floating-icon"
+            style="animation-delay: 0s"
+          ></i>
+          <i
+            class="fas fa-plane text-cyan-800 floating-icon"
+            style="animation-delay: 0.5s"
+          ></i>
+          <i
+            class="fas fa-umbrella-beach text-cyan-500 floating-icon"
+            style="animation-delay: 1s"
+          ></i>
+        </div>
+        <h1 class="text-4xl font-bold text-cyan-900 leading-tight">
+          Tipe Traveler Macam Apa Kamu?
+        </h1>
+        <p class="mt-4 text-cyan-700 font-medium text-lg">
+          Jelajahi samudera kepribadianmu melalui kuis ini!
+        </p>
+      </div>
+
+      <div class="card p-8 space-y-6">
+        <div
+          class="rounded-3xl overflow-hidden h-52 shadow-md bg-cyan-100 relative"
+        >
+          <!-- Gambar diperbarui sesuai permintaan user -->
+          <img
+            src="https://media.suara.com/pictures/653x366/2026/01/21/15487-ilustrasi-traveling.jpg"
+            alt="Ilustrasi Traveling"
+            class="w-full h-full object-cover"
+          />
+          <div
+            class="absolute inset-0 bg-gradient-to-t from-cyan-900/60 to-transparent flex items-end justify-center pb-4"
+          >
+            <span class="text-white font-bold text-xl tracking-wide"
+              >Mulai Petualangan</span
+            >
+          </div>
+        </div>
+        <button
+          onclick="startQuiz()"
+          class="w-full gradient-bg text-white font-bold text-xl py-5 rounded-2xl hover:brightness-110 transition transform hover:scale-105 shadow-xl border-b-4 border-cyan-900"
+        >
+          Ayo Berangkat! <i class="fas fa-anchor ml-2"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz-screen" class="max-w-2xl w-full hidden z-10">
+      <div class="mb-8">
+        <div class="flex justify-between items-end mb-3 px-4">
+          <span
+            id="question-number"
+            class="text-lg font-bold text-cyan-800 tracking-wide"
+            >Destinasi 1/8</span
+          >
+          <span
+            id="score-display"
+            class="bg-cyan-100 text-cyan-800 px-3 py-1 rounded-full text-xs font-bold border border-cyan-200 uppercase tracking-tighter"
+            >Skor: 0</span
+          >
+        </div>
+        <div class="w-full bg-cyan-100/50 rounded-full h-4 p-1 shadow-inner">
+          <div
+            id="progress"
+            class="progress-bar bg-cyan-600 h-full rounded-full shadow-sm"
+            style="width: 12.5%"
+          ></div>
+        </div>
+      </div>
+
+      <div class="card p-8 md:p-10">
+        <h2
+          id="question-text"
+          class="text-2xl font-bold text-cyan-900 mb-10 leading-relaxed italic"
+        >
+          Pertanyaan sedang dimuat...
+        </h2>
+
+        <div id="options-container" class="grid grid-cols-1 gap-5">
+          <!-- Options injected here -->
+        </div>
+
+        <div class="mt-10 flex justify-between items-center">
+          <i
+            class="fas fa-compass text-cyan-400 text-4xl animate-spin"
+            style="animation-duration: 10s"
+          ></i>
+          <button
+            id="next-btn"
+            onclick="handleNext()"
+            disabled
+            class="bg-cyan-200 text-cyan-800 font-bold py-4 px-10 rounded-2xl cursor-not-allowed transition-all shadow-md flex items-center"
+          >
+            Lanjut <i class="fas fa-arrow-right ml-3"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen" class="max-w-md w-full hidden z-10">
+      <div class="card p-10 text-center space-y-8 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-2 gradient-bg"></div>
+        <div
+          id="result-icon"
+          class="text-7xl mb-4 inline-block p-6 rounded-full bg-cyan-50 border-4 border-cyan-100 shadow-sm"
+        >
+          <i class="fas fa-ship"></i>
+        </div>
+        <div>
+          <h3
+            class="text-cyan-600 font-bold uppercase tracking-[0.3em] text-xs mb-2"
+          >
+            Identitas Travelingmu
+          </h3>
+          <h2
+            id="result-title"
+            class="text-4xl font-extrabold text-cyan-900 mb-4 result-title"
+          >
+            Si Perencana
+          </h2>
+          <p
+            id="result-desc"
+            class="text-cyan-800 leading-relaxed text-lg font-medium"
+          >
+            Deskripsi hasil kuis.
+          </p>
+        </div>
+
+        <button
+          onclick="location.reload()"
+          class="w-full py-4 rounded-xl border-2 border-cyan-600 text-cyan-700 font-bold hover:bg-cyan-50 transition flex items-center justify-center bg-white/50"
+        >
+          <i class="fas fa-sync-alt mr-3"></i> Main Lagi
+        </button>
+      </div>
+    </div>
+
+    <script>
+      // Fungsi untuk membuat banyak pesawat bergerak
+      function createPlanes() {
+        const container = document.getElementById("plane-container");
+        const planeCount = 10; // Jumlah pesawat dekoratif
+
+        for (let i = 0; i < planeCount; i++) {
+          const plane = document.createElement("i");
+          plane.className = "fas fa-plane moving-plane";
+
+          // Variasi acak untuk posisi, ukuran, dan kecepatan
+          const topPos = Math.random() * 85;
+          const duration = 15 + Math.random() * 25;
+          const delay = Math.random() * 20;
+          const size = 0.8 + Math.random() * 1.5;
+          const opacity = 0.08 + Math.random() * 0.12;
+
+          plane.style.top = `${topPos}%`;
+          plane.style.fontSize = `${size}rem`;
+          plane.style.animationDuration = `${duration}s`;
+          plane.style.animationDelay = `-${delay}s`;
+          plane.style.opacity = opacity;
+
+          container.appendChild(plane);
+        }
+      }
+
+      const questions = [
+        {
+          q: "Pesawat akan mendarat dalam 30 menit. Apa yang sedang kamu lakukan?",
+          options: [
+            {
+              text: "Mengecek kembali daftar alamat hotel dan rute transportasi.",
+              pts: 10,
+            },
+            {
+              text: "Mengajak ngobrol orang di sebelah tentang rekomendasi makanan lokal.",
+              pts: 30,
+            },
+            {
+              text: "Sedang asyik mengedit foto awan atau video untuk update medsos.",
+              pts: 20,
+            },
+            {
+              text: "Tidur pulas, bangun-bangun sudah sampai di tujuan.",
+              pts: 40,
+            },
+          ],
+        },
+        {
+          q: "Apa barang 'wajib' yang ada di dalam tas kecilmu?",
+          options: [
+            {
+              text: "Peta fisik atau aplikasi navigasi yang sudah di-download.",
+              pts: 10,
+            },
+            {
+              text: "Kacamata hitam dan outfit cadangan agar tampilan tetap segar.",
+              pts: 20,
+            },
+            {
+              text: "Powerbank kapasitas besar dan kamera profesional.",
+              pts: 30,
+            },
+            {
+              text: "Sepatu lari atau sandal gunung yang nyaman untuk segala medan.",
+              pts: 40,
+            },
+          ],
+        },
+        {
+          q: "Kamu menemukan restoran yang antreannya sangat panjang tapi viral. Reaksimu?",
+          options: [
+            {
+              text: "Sudah pesan meja dari jauh-jauh hari agar tidak perlu mengantre.",
+              pts: 10,
+            },
+            {
+              text: "Ikut antre demi rasa penasaran dan konten yang bagus.",
+              pts: 20,
+            },
+            {
+              text: "Bertanya ke orang sekitar apakah ada tempat serupa yang lebih enak.",
+              pts: 30,
+            },
+            {
+              text: "Cari warung pinggir jalan yang sepi tapi terlihat sangat lokal.",
+              pts: 40,
+            },
+          ],
+        },
+        {
+          q: "Bagaimana gaya berpakaianmu saat liburan?",
+          options: [
+            {
+              text: "Baju fungsional dengan banyak kantong untuk menyimpan barang.",
+              pts: 10,
+            },
+            {
+              text: "Mix and match yang modis dan terlihat estetik di foto.",
+              pts: 20,
+            },
+            {
+              text: "Apa pun yang membuatmu terlihat membaur dengan penduduk lokal.",
+              pts: 30,
+            },
+            {
+              text: "Baju santai, yang penting nyaman dipakai jalan kaki seharian.",
+              pts: 40,
+            },
+          ],
+        },
+        {
+          q: "Kamu tersesat di gang kecil yang tidak ada di peta. Apa yang kamu rasakan?",
+          options: [
+            {
+              text: "Sedikit panik dan langsung berusaha mencari sinyal GPS.",
+              pts: 10,
+            },
+            {
+              text: "Kesempatan bagus untuk mengambil foto suasana gang yang unik.",
+              pts: 20,
+            },
+            {
+              text: "Berhenti di kedai kopi terdekat untuk bertanya arah pada warga.",
+              pts: 30,
+            },
+            {
+              text: "Senang! Ini waktunya eksplorasi tempat yang jarang dikunjungi orang.",
+              pts: 40,
+            },
+          ],
+        },
+        {
+          q: "Apa prioritas utamamu saat memilih tempat menginap?",
+          options: [
+            {
+              text: "Dekat dengan transportasi umum dan pusat informasi wisata.",
+              pts: 10,
+            },
+            {
+              text: "Punya desain interior yang keren dan sangat Instagrammable.",
+              pts: 20,
+            },
+            {
+              text: "Hostel dengan ruang bersama agar bisa berkenalan dengan orang baru.",
+              pts: 30,
+            },
+            {
+              text: "Lokasi yang sunyi, jauh dari keramaian, dan dekat dengan alam.",
+              pts: 40,
+            },
+          ],
+        },
+        {
+          q: "Saat mengunjungi museum atau galeri, kamu cenderung...",
+          options: [
+            {
+              text: "Membaca setiap keterangan di samping karya seni dengan sangat teliti.",
+              pts: 10,
+            },
+            {
+              text: "Mencari sudut pencahayaan terbaik untuk mengabadikan momen.",
+              pts: 20,
+            },
+            {
+              text: "Ikut tur bersama pemandu agar bisa melakukan sesi tanya jawab.",
+              pts: 30,
+            },
+            {
+              text: "Hanya lewat sebentar, lalu lebih memilih jalan-jalan ke pasar tradisional.",
+              pts: 40,
+            },
+          ],
+        },
+        {
+          q: "Apa kenang-kenangan (oleh-oleh) terbaik bagimu?",
+          options: [
+            {
+              text: "Magnet kulkas, gantungan kunci, atau brosur wisata yang tersusun rapi.",
+              pts: 10,
+            },
+            {
+              text: "Foto-foto dan video cinematic yang sudah diedit dengan rapi.",
+              pts: 20,
+            },
+            {
+              text: "Barang antik atau kerajinan tangan langsung dari pengrajin lokal.",
+              pts: 30,
+            },
+            {
+              text: "Cerita petualangan tak terduga yang tidak bisa dibeli dengan uang.",
+              pts: 40,
+            },
+          ],
+        },
+      ];
+
+      let currentQuestion = 0;
+      let totalScore = 0;
+      let selectedPts = null;
+
+      window.onload = function () {
+        createPlanes();
+      };
+
+      function startQuiz() {
+        document.getElementById("welcome-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const question = questions[currentQuestion];
+        document.getElementById("question-text").innerText = question.q;
+        document.getElementById("question-number").innerText =
+          `Destinasi ${currentQuestion + 1}/${questions.length}`;
+        document.getElementById("progress").style.width =
+          `${((currentQuestion + 1) / questions.length) * 100}%`;
+
+        const container = document.getElementById("options-container");
+        container.innerHTML = "";
+
+        const shuffledOptions = [...question.options].sort(
+          () => Math.random() - 0.5,
+        );
+
+        shuffledOptions.forEach((opt, index) => {
+          const btn = document.createElement("button");
+          btn.className =
+            "option-btn w-full p-5 text-left rounded-2xl flex items-center group shadow-sm";
+          btn.innerHTML = `
+                    <div class="w-10 h-10 rounded-xl bg-cyan-100/50 border-2 border-cyan-200 flex items-center justify-center mr-4 group-hover:bg-cyan-500 group-hover:text-white group-hover:border-cyan-500 transition-colors font-bold">
+                        ${String.fromCharCode(65 + index)}
+                    </div>
+                    <span class="flex-1 text-lg">${opt.text}</span>
+                `;
+          btn.onclick = () => selectOption(btn, opt.pts);
+          container.appendChild(btn);
+        });
+
+        const nextBtn = document.getElementById("next-btn");
+        nextBtn.disabled = true;
+        nextBtn.classList.remove("gradient-bg", "text-white");
+        nextBtn.classList.add(
+          "bg-cyan-200",
+          "text-cyan-800",
+          "cursor-not-allowed",
+        );
+      }
+
+      function selectOption(element, pts) {
+        const buttons = document.querySelectorAll(".option-btn");
+        buttons.forEach((b) => b.classList.remove("selected"));
+        element.classList.add("selected");
+
+        selectedPts = pts;
+
+        const nextBtn = document.getElementById("next-btn");
+        nextBtn.disabled = false;
+        nextBtn.classList.add("gradient-bg", "text-white");
+        nextBtn.classList.remove(
+          "bg-cyan-200",
+          "text-cyan-800",
+          "cursor-not-allowed",
+        );
+      }
+
+      function handleNext() {
+        totalScore += selectedPts;
+        document.getElementById("score-display").innerText =
+          `Skor: ${totalScore}`;
+
+        currentQuestion++;
+
+        if (currentQuestion < questions.length) {
+          showQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+
+        let title = "";
+        let desc = "";
+        let iconClass = "";
+
+        if (totalScore >= 80 && totalScore <= 150) {
+          title = "Si Perencana";
+          desc =
+            "Kamu sangat terorganisir. Bagimu, kenyamanan datang dari persiapan yang matang dan jadwal yang jelas. Semua harus terkendali!";
+          iconClass = "fa-map-location-dot text-cyan-600";
+        } else if (totalScore >= 160 && totalScore <= 230) {
+          title = "Si Pemburu Konten";
+          desc =
+            "Kamu memiliki mata yang tajam untuk keindahan visual. Liburanmu adalah tentang mengabadikan momen dan membagikannya kepada dunia.";
+          iconClass = "fa-camera-retro text-cyan-600";
+        } else if (totalScore >= 240 && totalScore <= 310) {
+          title = "Si Kupu-Kupu Sosial (Social Butterfly)";
+          desc =
+            "Bagimu, esensi traveling adalah bertemu orang baru. Kamu lebih suka mendengar cerita penduduk lokal daripada membaca buku panduan.";
+          iconClass = "fa-comments text-cyan-600";
+        } else {
+          title = "Si Petualang Sejati";
+          desc =
+            "Kamu adalah penjelajah tanpa batas. Kamu mencari pengalaman autentik yang menantang dan tidak takut keluar dari zona nyaman.";
+          iconClass = "fa-mountain-sun text-cyan-600";
+        }
+
+        document.getElementById("result-title").innerText = title;
+        document.getElementById("result-desc").innerText = desc;
+        document.getElementById("result-icon").innerHTML =
+          `<i class="fas ${iconClass}"></i>`;
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

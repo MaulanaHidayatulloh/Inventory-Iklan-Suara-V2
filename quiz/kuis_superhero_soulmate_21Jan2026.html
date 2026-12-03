@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Superhero Soulmate - Slate Blue Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;600&display=swap");
+
+      :root {
+        --slate-dark: #1e293b; /* Slate 900 */
+        --slate-medium: #334155; /* Slate 700 */
+        --slate-light: #94a3b8; /* Slate 400 */
+        --accent-yellow: #fbbf24; /* Amber 400 */
+      }
+
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: var(--slate-dark);
+        background-image: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        color: #f8fafc;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .comic-font {
+        font-family: "Bangers", cursive;
+        letter-spacing: 1.5px;
+      }
+
+      .hero-card {
+        background: #1e293b;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 24px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      }
+
+      .option-btn {
+        background: #334155;
+        color: #f1f5f9;
+        transition: all 0.2s ease-in-out;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      .option-btn:hover {
+        background: #475569;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        border-color: var(--accent-yellow);
+      }
+
+      .progress-bar {
+        height: 8px;
+        background: #0f172a;
+        border-radius: 20px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #64748b, #fbbf24);
+        transition: width 0.4s ease;
+      }
+
+      #result-img {
+        max-width: 100%;
+        width: 320px;
+        height: 180px;
+        object-fit: cover;
+        border: 4px solid var(--slate-light);
+        border-radius: 16px;
+        margin: 0 auto;
+      }
+
+      .emoji-bg {
+        position: absolute;
+        font-size: 1.5rem;
+        opacity: 0.1;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      .fade-in {
+        animation: fadeIn 0.5s ease-in;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Dekorasi Latar Belakang -->
+    <div class="emoji-bg" style="top: 5%; left: 10%">🌃</div>
+    <div class="emoji-bg" style="bottom: 10%; right: 10%">🦇</div>
+    <div class="emoji-bg" style="top: 20%; right: 5%">🔭</div>
+    <div class="emoji-bg" style="bottom: 15%; left: 5%">🦾</div>
+
+    <div class="max-w-lg w-full hero-card p-8 md:p-10 relative z-10">
+      <!-- Halaman Mulai -->
+      <div id="start-screen" class="text-center">
+        <h1 class="comic-font text-5xl md:text-6xl mb-4 text-slate-200">
+          SUPERHERO <span class="text-amber-400">SOULMATE</span>
+        </h1>
+        <p class="text-slate-400 mb-8 leading-relaxed">
+          Siap untuk mengetahui pahlawan super mana yang paling mirip dengan
+          kepribadian kamu? Yuk, ikuti kuis santai ini!
+        </p>
+        <button
+          onclick="startQuiz()"
+          class="comic-font bg-amber-400 hover:bg-amber-300 text-slate-900 text-2xl py-3 px-10 rounded-xl transition-all shadow-lg active:scale-95"
+        >
+          MULAI ANALISIS 🔍
+        </button>
+      </div>
+
+      <!-- Halaman Kuis -->
+      <div id="quiz-screen" class="hidden">
+        <div class="mb-8">
+          <div class="flex justify-between items-center mb-2">
+            <span
+              id="question-number"
+              class="text-xs font-bold uppercase tracking-widest text-slate-400"
+              >Tahap 1/10</span
+            >
+          </div>
+          <div class="progress-bar">
+            <div
+              id="progress-fill"
+              class="progress-fill"
+              style="width: 10%"
+            ></div>
+          </div>
+        </div>
+
+        <h2
+          id="question-text"
+          class="text-xl font-semibold mb-8 text-slate-100"
+        >
+          Lagi asik santai, tiba-tiba ada masalah... tindakan kamu apa? 🤔
+        </h2>
+
+        <div id="options-container" class="space-y-3">
+          <!-- Tombol disisipkan via JS -->
+        </div>
+      </div>
+
+      <!-- Halaman Hasil -->
+      <div id="result-screen" class="hidden text-center fade-in">
+        <h2
+          class="text-sm font-bold tracking-[0.2em] text-slate-400 mb-2 uppercase"
+        >
+          Hasil Analisis
+        </h2>
+        <h1
+          id="hero-name"
+          class="comic-font text-5xl text-amber-400 mb-6 uppercase"
+        >
+          NAMA HERO
+        </h1>
+
+        <div class="mb-6 relative inline-block">
+          <img id="result-img" src="" alt="Superhero" />
+          <div
+            class="absolute -bottom-3 -right-3 bg-slate-800 border border-slate-600 text-2xl p-2 rounded-lg shadow-xl"
+            id="hero-emoji"
+          >
+            🦸
+          </div>
+        </div>
+
+        <p
+          id="hero-description"
+          class="text-slate-300 leading-relaxed bg-slate-800/50 p-5 rounded-2xl mb-8 border border-slate-700"
+        >
+          Deskripsi...
+        </p>
+
+        <button
+          onclick="resetQuiz()"
+          class="text-amber-400 font-semibold border border-amber-400/30 py-2 px-8 rounded-full hover:bg-amber-400 hover:text-slate-900 transition-all"
+        >
+          Coba Lagi 🔄
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          q: "Ada masalah mendadak nih, kira-kira gaya kamu gimana? 🤔",
+          options: [
+            {
+              text: "Kalem saja, bikin rencana dulu baru bergerak. 📝",
+              val: "A",
+            },
+            { text: "Hadapi langsung dengan penuh keberanian! 💪", val: "B" },
+            {
+              text: "Cari ide kreatif atau pakai bantuan teknologi. 💻",
+              val: "C",
+            },
+            {
+              text: "Diskusi dulu, cari solusi yang adil bagi semua. ⚖️",
+              val: "D",
+            },
+            {
+              text: "Tetap tenang dan bergerak diam-diam tanpa ketahuan. 🥷",
+              val: "E",
+            },
+          ],
+        },
+        {
+          q: "OOTD andalan kamu kalau keluar rumah? 👕",
+          options: [
+            {
+              text: "Rapi dan formal supaya kelihatan berwibawa. ✨",
+              val: "A",
+            },
+            {
+              text: "Gaya sporty atau simpel yang penting nyaman bergerak. 👟",
+              val: "B",
+            },
+            {
+              text: "Trendy dan modern lengkap dengan gadget terbaru. ⌚",
+              val: "C",
+            },
+            {
+              text: "Gaya unik yang punya simbol identitas kuat. 🌟",
+              val: "D",
+            },
+            {
+              text: "Pakaian serba gelap atau simpel agar tidak mencolok. 🕵️",
+              val: "E",
+            },
+          ],
+        },
+        {
+          q: "Kalau lagi waktu luang, biasanya kamu ngapain? 🎮",
+          options: [
+            { text: "Membaca buku atau belajar hal baru. 📖", val: "A" },
+            {
+              text: "Olahraga atau kegiatan yang memicu adrenalin. 🏋️",
+              val: "B",
+            },
+            { text: "Ngutak-ngatik gadget atau bereskperimen. 🛠️", val: "C" },
+            {
+              text: "Menolong orang lain atau ikut kegiatan sosial. 🤝",
+              val: "D",
+            },
+            {
+              text: "Menikmati waktu sendiri sambil mengamati sekitar. 🧘",
+              val: "E",
+            },
+          ],
+        },
+        {
+          q: "Di dalam sebuah tim, peran apa yang paling cocok buat kamu? 👥",
+          options: [
+            {
+              text: "Menjadi pemimpin yang mendengarkan aspirasi anggota. 🗣️",
+              val: "A",
+            },
+            {
+              text: "Menjadi yang terdepan dalam aksi dan diskusi. 🔥",
+              val: "B",
+            },
+            {
+              text: "Menjadi penyedia solusi teknis yang cerdas. 🧠",
+              val: "C",
+            },
+            { text: "Menjadi penengah agar tim tetap harmonis. 🕊️", val: "D" },
+            {
+              text: "Bekerja di balik layar dan memastikan semua beres. ✅",
+              val: "E",
+            },
+          ],
+        },
+        {
+          q: "Apa sifat kamu yang paling sering dipuji teman-teman? 🌈",
+          options: [
+            {
+              text: "Sangat disiplin dan bisa sangat diandalkan. 👍",
+              val: "A",
+            },
+            { text: "Semangatnya tinggi dan pantang menyerah. ⚡", val: "B" },
+            { text: "Cerdas dan selalu punya ide-ide brilian. 😎", val: "C" },
+            { text: "Hatinya lembut dan sangat pengertian. ❤️", val: "D" },
+            { text: "Misterius namun sebenarnya sangat waspada. 🤫", val: "E" },
+          ],
+        },
+        {
+          q: "Apa motivasi terbesar kamu dalam mencapai sesuatu? 🚩",
+          options: [
+            {
+              text: "Ingin menjaga keteraturan dan standar yang benar. 📋",
+              val: "A",
+            },
+            {
+              text: "Ingin membuktikan bahwa kamu punya tekad kuat. 💥",
+              val: "B",
+            },
+            {
+              text: "Ingin menciptakan sesuatu yang maju dan inovatif. 🚀",
+              val: "C",
+            },
+            {
+              text: "Ingin menciptakan kedamaian di lingkungan sekitar. 🌍",
+              val: "D",
+            },
+            {
+              text: "Ingin menegakkan kebenaran apa pun risikonya. 🏹",
+              val: "E",
+            },
+          ],
+        },
+        {
+          q: "Pilih satu kekuatan super kalau kamu bisa bermimpi! 🧞‍♂️",
+          options: [
+            {
+              text: "Ketahanan fisik yang luar biasa, tahan banting! 🛡️",
+              val: "A",
+            },
+            { text: "Bisa terbang bebas menembus ruang angkasa. ☄️", val: "B" },
+            { text: "Memakai baju zirah robot super canggih. 🤖", val: "C" },
+            { text: "Menguasai sihir atau elemen kekuatan alam. 🪄", val: "D" },
+            {
+              text: "Menjadi detektif jenius dan ahli bela diri. 🥋",
+              val: "E",
+            },
+          ],
+        },
+        {
+          q: "Melihat ada tindakan tidak adil, apa yang kamu lakukan? 🤨",
+          options: [
+            {
+              text: "Menegur pelakunya dengan tegas dan berwibawa. 🛑",
+              val: "A",
+            },
+            { text: "Langsung bertindak untuk menghentikannya. 🥊", val: "B" },
+            {
+              text: "Mencari cara cerdik supaya masalah cepat selesai. 📱",
+              val: "C",
+            },
+            {
+              text: "Mendekati korban dan memberikan perlindungan. 🤗",
+              val: "D",
+            },
+            {
+              text: "Mempelajari situasi lalu bertindak secara taktis. 🦇",
+              val: "E",
+            },
+          ],
+        },
+        {
+          q: "Rumah impian kamu seperti apa? 🏠",
+          options: [
+            { text: "Rumah besar yang rapi dan bergaya klasik. 🏛️", val: "A" },
+            {
+              text: "Apartemen modern di tengah kota yang dinamis. 🌆",
+              val: "B",
+            },
+            { text: "Smart home futuristik penuh teknologi. 📡", val: "C" },
+            {
+              text: "Istana di alam terbuka yang asri dan tenang. 🏝️",
+              val: "D",
+            },
+            {
+              text: "Markas rahasia yang tenang dan tersembunyi. 🦇",
+              val: "E",
+            },
+          ],
+        },
+        {
+          q: "Apa filosofi hidup yang kamu pegang teguh? 🖋️",
+          options: [
+            {
+              text: "Tanggung jawab adalah hal yang paling utama. 🤜",
+              val: "A",
+            },
+            { text: "Keadilan harus selalu ditegakkan! 👊", val: "B" },
+            {
+              text: "Inovasi adalah kunci masa depan yang lebih baik. 💡",
+              val: "C",
+            },
+            {
+              text: "Kasih sayang adalah kekuatan yang luar biasa. ✨",
+              val: "D",
+            },
+            {
+              text: "Tindakan kitalah yang mendefinisikan siapa kita. 🕶️",
+              val: "E",
+            },
+          ],
+        },
+      ];
+
+      const heroes = {
+        A: {
+          name: "Captain America",
+          desc: "Kamu adalah pilar bagi orang-orang di sekitar kamu. Jujur, berwibawa, dan punya prinsip yang sangat kuat. Kamu tipe orang yang akan membela nilai kebenaran meskipun tantangannya berat. 🛡️",
+          emoji: "⭐",
+          img: "https://media.suara.com/pictures/653x366/2026/01/20/16447-captain-america.jpg",
+        },
+        B: {
+          name: "Captain Marvel",
+          desc: "Kekuatan mental dan fisik kamu tidak perlu diragukan lagi. Kamu selalu berani menghadapi rintangan paling berat sekalipun. Semangat kamu selalu membara dan menginspirasi! ⚡",
+          emoji: "☄️",
+          img: "https://media.suara.com/pictures/653x366/2026/01/20/97524-captain-marvel.jpg",
+        },
+        C: {
+          name: "Iron Man",
+          desc: "Otak kamu sangat encer! Kamu adalah seorang visioner yang selalu punya solusi kreatif untuk masalah teknis. Kamu sangat menyukai tantangan dan inovasi masa depan. 🤖",
+          emoji: "⚙️",
+          img: "https://media.suara.com/pictures/653x366/2026/01/20/94064-iron-man.jpg",
+        },
+        D: {
+          name: "Wonder Woman",
+          desc: "Kamu adalah pejuang kedamaian dengan hati yang tulus. Empati kamu sangat tinggi, dan kamu percaya bahwa kebaikan adalah kekuatan yang bisa mengubah dunia menjadi lebih baik. 👑",
+          emoji: "🕊️",
+          img: "https://media.suara.com/pictures/653x366/2026/01/20/96815-wonder-woman.jpg",
+        },
+        E: {
+          name: "Batman",
+          desc: "Kamu adalah sosok yang taktis, teliti, dan mandiri. Kamu lebih suka bekerja di balik layar, tapi hasil kerja kamu selalu luar biasa. Kamu adalah sang pengamat sejati. 🦇",
+          emoji: "🌑",
+          img: "https://media.suara.com/pictures/653x366/2026/01/20/69345-batman.jpg",
+        },
+      };
+
+      let currentQuestionIndex = 0;
+      let scores = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+
+      function startQuiz() {
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const q = questions[currentQuestionIndex];
+        document.getElementById("question-number").innerText =
+          `Tahap ${currentQuestionIndex + 1}/${questions.length}`;
+        document.getElementById("question-text").innerText = q.q;
+        document.getElementById("progress-fill").style.width =
+          `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+
+        const container = document.getElementById("options-container");
+        container.innerHTML = "";
+
+        q.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.className =
+            "option-btn w-full p-4 rounded-xl text-left text-sm font-medium";
+          btn.innerText = opt.text;
+          btn.onclick = () => selectOption(opt.val);
+          container.appendChild(btn);
+        });
+      }
+
+      function selectOption(val) {
+        scores[val]++;
+        currentQuestionIndex++;
+
+        if (currentQuestionIndex < questions.length) {
+          showQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+
+        let maxKey = "A";
+        for (let key in scores) {
+          if (scores[key] > scores[maxKey]) {
+            maxKey = key;
+          }
+        }
+
+        const hero = heroes[maxKey];
+        document.getElementById("hero-name").innerText = hero.name;
+        document.getElementById("hero-description").innerText = hero.desc;
+        document.getElementById("result-img").src = hero.img;
+        document.getElementById("hero-emoji").innerText = hero.emoji;
+      }
+
+      function resetQuiz() {
+        currentQuestionIndex = 0;
+        scores = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+        document.getElementById("result-screen").classList.add("hidden");
+        document.getElementById("start-screen").classList.remove("hidden");
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

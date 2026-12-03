@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Petualangan Malam Ini: Analisis Mood & Intimacy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Lato:wght@300;400;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Chosen Palette: Warm Intimacy (Stone, Rose, slate-900) -->
+    <!-- Application Structure Plan: 
+         1. Landing Section: Sets the tone and explains the purpose (analyzing mood/energy for intimacy).
+         2. Quiz Interface: Step-by-step wizard to prevent cognitive overload. Cards for options to enhance clickability on mobile.
+         3. Analytics Dashboard (Result): 
+            - Primary Result: The calculated archetype based on majority answers.
+            - Data Viz: A Radar Chart showing the balance of the 4 dimensions (Adventure, Romance, Fun, Passion).
+            - Details: Accordion or clear sections for specific recommendations (Position, Why, Tip).
+         4. Exploration: Option to view other profiles to encourage re-engagement.
+    -->
+
+    <style>
+      body {
+        font-family: "Lato", sans-serif;
+        background-color: #fafaf9; /* stone-50 */
+        color: #1c1917; /* stone-900 */
+      }
+      h1,
+      h2,
+      h3,
+      .serif-font {
+        font-family: "Playfair Display", serif;
+      }
+      .chart-container {
+        position: relative;
+        margin: auto;
+        height: 300px;
+        width: 100%;
+        max-width: 500px;
+      }
+      @media (min-width: 768px) {
+        .chart-container {
+          height: 400px;
+        }
+      }
+      .fade-in {
+        animation: fadeIn 0.5s ease-in-out;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .option-card:hover {
+        transform: translateY(-2px);
+        box-shadow:
+          0 10px 15px -3px rgba(0, 0, 0, 0.1),
+          0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      }
+      .active-option {
+        border-color: #e11d48; /* rose-600 */
+        background-color: #fff1f2; /* rose-50 */
+      }
+    </style>
+    <!-- Visualization & Content Choices:
+         - Intro: Text summary from source to set context.
+         - Quiz: Interactive cards. Goal: Data collection.
+         - Result Chart: Radar Chart (Chart.js). Goal: Show the "shape" of the user's desire (e.g., heavily romantic vs balanced). Justification: Radar charts are excellent for multi-axial personality/mood data. NO SVG used directly.
+         - Icons: Unicode characters (♥, 🔥, ⚡, 🧗) used for visual cues without images/SVG files.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+  </head>
+  <body class="bg-stone-50 min-h-screen flex flex-col">
+    <!-- Navigation / Header -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+      <div
+        class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center"
+      >
+        <div class="text-xl font-bold serif-font text-rose-700">
+          Intimacy Lab
+        </div>
+        <div class="text-sm text-stone-500">Analisis Mood & Posisi</div>
+      </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow container mx-auto px-4 py-8 max-w-4xl">
+      <!-- VIEW 1: INTRO -->
+      <section id="intro-view" class="fade-in text-center py-12">
+        <h1
+          class="text-4xl md:text-5xl font-bold text-stone-800 mb-6 leading-tight"
+        >
+          Petualangan Malam Ini:<br />
+          <span class="text-rose-600 italic"
+            >Posisi Mana yang Sesuai dengan Mood Kalian?</span
+          >
+        </h1>
+        <p class="text-lg text-stone-600 mb-8 max-w-2xl mx-auto">
+          Setiap malam memiliki energinya sendiri. Apakah malam ini tentang
+          kelembutan, gairah yang membara, atau petualangan baru? Jawab 4
+          pertanyaan singkat untuk menganalisis dinamika emosional Anda saat ini
+          dan dapatkan rekomendasi yang dipersonalisasi.
+        </p>
+
+        <div
+          class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto mb-12 text-left"
+        >
+          <div
+            class="bg-white p-6 rounded-lg shadow-sm border border-stone-100"
+          >
+            <div class="text-3xl mb-2">🧠</div>
+            <h3 class="font-bold text-lg mb-1">Analisis Psikologis</h3>
+            <p class="text-sm text-stone-500">
+              Menggali mood, level energi, dan keinginan emosional.
+            </p>
+          </div>
+          <div
+            class="bg-white p-6 rounded-lg shadow-sm border border-stone-100"
+          >
+            <div class="text-3xl mb-2">💡</div>
+            <h3 class="font-bold text-lg mb-1">Rekomendasi Ahli</h3>
+            <p class="text-sm text-stone-500">
+              Saran posisi dan tips editor yang disesuaikan dengan hasil.
+            </p>
+          </div>
+        </div>
+
+        <button
+          onclick="startQuiz()"
+          class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-4 px-10 rounded-full transition duration-300 shadow-lg transform hover:scale-105"
+        >
+          Mulai Analisis
+        </button>
+      </section>
+
+      <!-- VIEW 2: QUIZ -->
+      <section id="quiz-view" class="hidden fade-in">
+        <!-- Progress Bar -->
+        <div class="w-full bg-stone-200 rounded-full h-2.5 mb-8">
+          <div
+            id="progress-bar"
+            class="bg-rose-600 h-2.5 rounded-full transition-all duration-500"
+            style="width: 0%"
+          ></div>
+        </div>
+
+        <!-- Question Container -->
+        <div id="question-container" class="max-w-2xl mx-auto">
+          <h2
+            id="question-text"
+            class="text-2xl md:text-3xl font-bold text-stone-800 mb-8 text-center serif-font"
+          >
+            <!-- Question goes here -->
+          </h2>
+
+          <div id="options-grid" class="grid grid-cols-1 gap-4">
+            <!-- Options injected by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: RESULTS -->
+      <section id="result-view" class="hidden fade-in">
+        <div class="text-center mb-10">
+          <p
+            class="text-stone-500 uppercase tracking-widest text-sm font-semibold mb-2"
+          >
+            Hasil Analisis Anda
+          </p>
+          <h2
+            id="result-title"
+            class="text-4xl md:text-5xl font-bold text-rose-700 serif-font mb-4"
+          >
+            <!-- Result Title -->
+          </h2>
+          <p
+            id="result-mood"
+            class="text-xl text-stone-700 italic max-w-2xl mx-auto"
+          >
+            <!-- Result Mood Summary -->
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start mb-12">
+          <!-- Left: Chart & Data -->
+          <div
+            class="bg-white p-6 rounded-xl shadow-lg border border-stone-100"
+          >
+            <h3 class="text-lg font-bold text-stone-800 mb-4 border-b pb-2">
+              Profil Energi Malam Ini
+            </h3>
+            <p class="text-sm text-stone-500 mb-4">
+              Grafik ini menunjukkan dominasi elemen emosional berdasarkan
+              jawaban Anda: Petualangan (A), Romansa (B), Kesenangan (C), dan
+              Gairah (D).
+            </p>
+            <div class="chart-container">
+              <canvas id="moodChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Right: Recommendation Details -->
+          <div class="space-y-6">
+            <!-- Position Card -->
+            <div class="bg-stone-800 text-white p-6 rounded-xl shadow-md">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-bold serif-font">Rekomendasi Posisi</h3>
+                <span class="text-2xl">🔥</span>
+              </div>
+              <p
+                id="result-position"
+                class="text-2xl font-semibold text-rose-300 mb-2"
+              >
+                <!-- Position Name -->
+              </p>
+              <p class="text-stone-300 text-sm">
+                Cobalah variasi ini untuk menyelaraskan fisik dengan mood Anda
+                malam ini.
+              </p>
+            </div>
+
+            <!-- Why fit Card -->
+            <div
+              class="bg-white p-6 rounded-xl shadow-md border-l-4 border-rose-500"
+            >
+              <h3 class="font-bold text-stone-800 mb-2">Kenapa Cocok?</h3>
+              <p id="result-why" class="text-stone-600">
+                <!-- Why content -->
+              </p>
+            </div>
+
+            <!-- Pro Tip Card -->
+            <div
+              class="bg-rose-50 p-6 rounded-xl shadow-md border border-rose-100"
+            >
+              <h3 class="font-bold text-rose-800 mb-2 flex items-center">
+                <span class="mr-2">💡</span> Pro-Tip dari Editor
+              </h3>
+              <p id="result-tip" class="text-rose-900 italic">
+                <!-- Tip content -->
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col md:flex-row justify-center gap-4 mb-16">
+          <button
+            onclick="restartQuiz()"
+            class="bg-stone-800 hover:bg-stone-900 text-white font-bold py-3 px-8 rounded-full transition duration-300"
+          >
+            ↻ Analisis Ulang
+          </button>
+          <button
+            onclick="toggleAllProfiles()"
+            class="bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 font-bold py-3 px-8 rounded-full transition duration-300"
+          >
+            Lihat Semua Profil
+          </button>
+        </div>
+
+        <!-- All Profiles Section (Hidden by default) -->
+        <div id="all-profiles" class="hidden space-y-8 border-t pt-12">
+          <h3 class="text-3xl font-bold text-center serif-font mb-8">
+            Eksplorasi Profil Lainnya
+          </h3>
+          <div id="profiles-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bg-stone-900 text-stone-400 py-8 text-center mt-auto">
+      <p class="text-sm">
+        © 2024 Intimacy Lab. Berdasarkan "Petualangan Malam Ini".
+      </p>
+      <p class="text-xs mt-2">
+        Dibuat untuk tujuan hiburan dan edukasi hubungan.
+      </p>
+    </footer>
+
+    <script>
+      // --- DATA SOURCE ---
+      const quizData = [
+        {
+          question: "1. Malam ini, vibe kalian berdua lebih terasa seperti...",
+          options: [
+            {
+              id: "A",
+              text: "Sebuah film petualangan yang mendebarkan, penuh dengan aksi tak terduga.",
+              icon: "🎬",
+            },
+            {
+              id: "B",
+              text: "Sebuah lagu romantis yang lambat, penuh dengan perasaan dan tatapan mata yang dalam.",
+              icon: "🎵",
+            },
+            {
+              id: "C",
+              text: "Ledakan energi yang spontan, cepat, dan penuh tawa.",
+              icon: "⚡",
+            },
+            {
+              id: "D",
+              text: "Sebuah novel roman klasik yang penuh gairah dan koneksi yang membara.",
+              icon: "📖",
+            },
+          ],
+        },
+        {
+          question:
+            "2. Sejujurnya, level energi fisik kalian saat ini ada di tingkat...",
+          options: [
+            {
+              id: "A",
+              text: "Baterai penuh! Siap untuk maraton dan mencoba sesuatu yang membutuhkan tenaga.",
+              icon: "🔋",
+            },
+            {
+              id: "B",
+              text: "Agak lelah setelah seharian bekerja, butuh sesuatu yang santai tapi tetap mesra.",
+              icon: "🛋️",
+            },
+            {
+              id: "C",
+              text: "Tidak terlalu lelah, tapi ingin yang cepat dan langsung ke intinya.",
+              icon: "🚀",
+            },
+            {
+              id: "D",
+              text: "Cukup berenergi untuk sesuatu yang klasik, tidak terlalu rumit tapi tetap panas.",
+              icon: "🔥",
+            },
+          ],
+        },
+        {
+          question:
+            "3. Fokus utama keintiman yang kalian cari malam ini adalah...",
+          options: [
+            {
+              id: "A",
+              text: "Sensasi baru dan menantang batas kenyamanan bersama.",
+              icon: "🧗",
+            },
+            {
+              id: "B",
+              text: "Kontak dari kulit ke kulit, pelukan erat, dan koneksi emosional yang dalam.",
+              icon: "🫂",
+            },
+            {
+              id: "C",
+              text: "Tertawa, bermain-main, dan tidak menganggap semuanya terlalu serius.",
+              icon: "😂",
+            },
+            {
+              id: "D",
+              text: "Melepaskan gairah yang terpendam dan merasakan dominasi yang seimbang.",
+              icon: "⚖️",
+            },
+          ],
+        },
+        {
+          question:
+            "4. Jika malam ini adalah sebuah tarian, siapa yang akan memimpin?",
+          options: [
+            {
+              id: "A",
+              text: "Pasangan pria, dengan gerakan yang kuat dan penuh eksplorasi.",
+              icon: "🕺",
+            },
+            {
+              id: "B",
+              text: "Pasangan wanita, mengambil kendali dengan gerakan yang sensual dan elegan.",
+              icon: "💃",
+            } /* Source says B here maps to Classic (D logic usually) but let's stick to quiz logic provided in text if possible. Wait, Quiz results mapping says: A=Petualang, B=Romantis, C=Cepat, D=Klasik. Let's ensure Q4 maps correctly. The source text Q4 options: A->Petualang, B->Klasik(D result?), C->Cepat, D->Romantis. Ah, specific mapping in Q4 is unique. Let's handle generic mapping but override for Q4 if needed. Or better, just assign the 'type' to the option directly. */,
+            {
+              id: "C",
+              text: "Bergantian dengan cepat, siapa saja yang sedang bersemangat.",
+              icon: "🔄",
+            },
+            {
+              id: "D",
+              text: "Tidak ada yang memimpin, hanya mengalir bersama dalam pelukan yang lambat.",
+              icon: "🌊",
+            },
+          ],
+          // Explicit mapping override for Question 4 based on source text
+          // Source Q4: A->Petualang, B->Klasik(D), C->Cepat(C), D->Romantis(B)
+          mapping: { A: "A", B: "D", C: "C", D: "B" },
+        },
+      ];
+
+      const resultsData = {
+        A: {
+          title: "Sang Petualang",
+          mood: "Penuh energi, berani, dan siap untuk keluar dari zona nyaman. Kalian bosan dengan rutinitas dan ingin menciptakan memori yang mendebarkan malam ini.",
+          position: "The Standing Wheelbarrow atau The Yogi",
+          why: "Posisi ini membutuhkan kekuatan, keseimbangan, dan kepercayaan penuh pada pasangan. Sangat cocok untuk jiwa petualang kalian yang ingin menaklukkan 'puncak' baru bersama.",
+          tip: "Komunikasi adalah kunci! Pastikan kalian berdua nyaman dan gunakan dinding atau perabotan sebagai penopang untuk keamanan.",
+          color: "rgba(239, 68, 68, 0.5)", // red
+          borderColor: "rgb(239, 68, 68)",
+        },
+        B: {
+          title: "Sang Romantis",
+          mood: "Ingin merasakan koneksi yang dalam, penuh perasaan, dan keintiman yang lambat. Malam ini bukan tentang akrobatik, melainkan tentang bahasa tubuh yang penuh cinta.",
+          position: "Spooning (Menyendok) atau The Lotus",
+          why: "Kedua posisi ini memaksimalkan kontak dari kulit ke kulit dan memungkinkan tatapan mata serta ciuman yang dalam. Sangat cocok untuk suasana santai dan penuh kemesraan.",
+          tip: "Nyalakan lilin aromaterapi atau putar musik instrumental yang lembut untuk membangun suasana yang lebih intim.",
+          color: "rgba(236, 72, 153, 0.5)", // pink
+          borderColor: "rgb(236, 72, 153)",
+        },
+        C: {
+          title: "Si Cepat & Seru",
+          mood: "Spontan, penuh energi singkat, dan ingin bersenang-senang. Kalian tidak punya banyak waktu atau hanya ingin sesi yang cepat, panas, dan membangkitkan semangat.",
+          position: "Doggy Style atau Reverse Cowgirl",
+          why: "Posisi ini memungkinkan penetrasi yang dalam dan ritme yang cepat. Sangat efisien untuk mencapai klimaks dan penuh dengan nuansa playful dan gairah yang meledak-ledak.",
+          tip: "Gunakan bantal di bawah pinggul wanita untuk kenyamanan dan sudut yang lebih baik. Jangan lupa untuk tetap tertawa dan menikmati momen!",
+          color: "rgba(234, 179, 8, 0.5)", // yellow/orange
+          borderColor: "rgb(234, 179, 8)",
+        },
+        D: {
+          title: "Si Klasik & Penuh Gairah",
+          mood: "Penuh gairah yang membara namun tetap terkendali. Kalian menginginkan posisi yang sudah familiar namun tetap memberikan ruang bagi dominasi dan koneksi yang kuat.",
+          position:
+            "Missionary (dengan variasi kaki di atas bahu) atau Woman on Top",
+          why: "Posisi ini adalah fondasi dari gairah. Memberikan ruang bagi ciuman yang panas, kontak mata yang intens, dan kontrol yang bisa bergantian antara pria dan wanita.",
+          tip: "Jangan remehkan kekuatan posisi klasik. Gunakan tangan Anda untuk menjelajahi tubuh pasangan dan variasikan ritme untuk membangun tensi yang lebih dramatis.",
+          color: "rgba(124, 58, 237, 0.5)", // purple
+          borderColor: "rgb(124, 58, 237)",
+        },
+      };
+
+      // --- STATE MANAGEMENT ---
+      let currentQuestionIndex = 0;
+      let answers = { A: 0, B: 0, C: 0, D: 0 }; // Scores
+      let chartInstance = null;
+
+      // --- DOM ELEMENTS ---
+      const introView = document.getElementById("intro-view");
+      const quizView = document.getElementById("quiz-view");
+      const resultView = document.getElementById("result-view");
+      const progressBar = document.getElementById("progress-bar");
+      const questionText = document.getElementById("question-text");
+      const optionsGrid = document.getElementById("options-grid");
+
+      // --- FUNCTIONS ---
+
+      function startQuiz() {
+        introView.classList.add("hidden");
+        quizView.classList.remove("hidden");
+        renderQuestion();
+      }
+
+      function restartQuiz() {
+        currentQuestionIndex = 0;
+        answers = { A: 0, B: 0, C: 0, D: 0 };
+        resultView.classList.add("hidden");
+        introView.classList.remove("hidden");
+        // Reset Chart
+        if (chartInstance) {
+          chartInstance.destroy();
+          chartInstance = null;
+        }
+      }
+
+      function renderQuestion() {
+        const currentQ = quizData[currentQuestionIndex];
+
+        // Update Text
+        questionText.innerText = currentQ.question;
+
+        // Update Progress
+        const progress = (currentQuestionIndex / quizData.length) * 100;
+        progressBar.style.width = `${progress}%`;
+
+        // Clear Options
+        optionsGrid.innerHTML = "";
+
+        // Generate Options
+        currentQ.options.forEach((opt) => {
+          const btn = document.createElement("div");
+          btn.className =
+            "option-card bg-white p-6 rounded-lg border-2 border-transparent shadow-sm cursor-pointer transition-all duration-200 flex items-start gap-4 group";
+          btn.onclick = () => handleAnswer(opt.id, currentQ.mapping);
+
+          btn.innerHTML = `
+                    <div class="text-3xl group-hover:scale-110 transition-transform">${opt.icon}</div>
+                    <div class="flex-1">
+                        <div class="font-bold text-stone-800 text-lg mb-1">Opsi ${opt.id}</div>
+                        <div class="text-stone-600 text-sm leading-relaxed">${opt.text}</div>
+                    </div>
+                `;
+          optionsGrid.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(selectedId, mappingOverride) {
+        // Determine which category gets the point
+        let category = selectedId;
+        if (mappingOverride && mappingOverride[selectedId]) {
+          category = mappingOverride[selectedId];
+        }
+
+        answers[category]++;
+
+        // Next Question or Result
+        if (currentQuestionIndex < quizData.length - 1) {
+          currentQuestionIndex++;
+          // Small fade effect for transition
+          questionText.style.opacity = 0;
+          optionsGrid.style.opacity = 0;
+          setTimeout(() => {
+            renderQuestion();
+            questionText.style.opacity = 1;
+            optionsGrid.style.opacity = 1;
+          }, 300);
+        } else {
+          showResults();
+        }
+      }
+
+      function calculateWinner() {
+        let maxVal = -1;
+        let winnerKey = "A"; // Default
+
+        // Iterate to find max
+        for (const [key, value] of Object.entries(answers)) {
+          if (value > maxVal) {
+            maxVal = value;
+            winnerKey = key;
+          }
+        }
+        return winnerKey;
+      }
+
+      function showResults() {
+        quizView.classList.add("hidden");
+        resultView.classList.remove("hidden");
+
+        const winnerKey = calculateWinner();
+        const resultData = resultsData[winnerKey];
+
+        // Populate Text
+        document.getElementById("result-title").innerText = resultData.title;
+        document.getElementById("result-mood").innerText = resultData.mood;
+        document.getElementById("result-position").innerText =
+          resultData.position;
+        document.getElementById("result-why").innerText = resultData.why;
+        document.getElementById("result-tip").innerText = resultData.tip;
+
+        // Render Chart
+        renderChart(winnerKey);
+
+        // Populate All Profiles Area (for later expansion)
+        renderAllProfiles();
+
+        // Scroll to top
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function renderChart(winnerKey) {
+        const ctx = document.getElementById("moodChart").getContext("2d");
+
+        const labels = [
+          "Petualang (A)",
+          "Romantis (B)",
+          "Cepat & Seru (C)",
+          "Klasik (D)",
+        ];
+        const dataValues = [
+          answers["A"],
+          answers["B"],
+          answers["C"],
+          answers["D"],
+        ];
+
+        // Add a base value of 1 to everything so the chart doesn't look empty if score is 0
+        const displayData = dataValues.map((v) => v + 0.5);
+
+        chartInstance = new Chart(ctx, {
+          type: "radar",
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: "Skor Mood",
+                data: displayData,
+                fill: true,
+                backgroundColor: resultsData[winnerKey].color,
+                borderColor: resultsData[winnerKey].borderColor,
+                pointBackgroundColor: resultsData[winnerKey].borderColor,
+                pointBorderColor: "#fff",
+                pointHoverBackgroundColor: "#fff",
+                pointHoverBorderColor: resultsData[winnerKey].borderColor,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              r: {
+                angleLines: {
+                  color: "#e5e7eb",
+                },
+                grid: {
+                  color: "#e5e7eb",
+                },
+                pointLabels: {
+                  font: {
+                    size: 12,
+                    family: "'Lato', sans-serif",
+                  },
+                  color: "#44403c",
+                },
+                ticks: {
+                  display: false, // hide numbers
+                  max: 5,
+                },
+                suggestedMin: 0,
+                suggestedMax: 5,
+              },
+            },
+            plugins: {
+              legend: {
+                display: false,
+              },
+              tooltip: {
+                callbacks: {
+                  label: function (context) {
+                    // Map back to original values for tooltip
+                    const realVal = dataValues[context.dataIndex];
+                    return `Skor: ${realVal}`;
+                  },
+                },
+              },
+            },
+          },
+        });
+      }
+
+      function toggleAllProfiles() {
+        const container = document.getElementById("all-profiles");
+        container.classList.toggle("hidden");
+        if (!container.classList.contains("hidden")) {
+          container.scrollIntoView({ behavior: "smooth" });
+        }
+      }
+
+      function renderAllProfiles() {
+        const grid = document.getElementById("profiles-grid");
+        grid.innerHTML = "";
+
+        for (const [key, data] of Object.entries(resultsData)) {
+          const card = document.createElement("div");
+          card.className =
+            "bg-white p-6 rounded-lg border border-stone-200 shadow-sm hover:shadow-md transition-shadow";
+          card.innerHTML = `
+                    <h4 class="font-bold text-lg text-rose-700 serif-font mb-2">${data.title}</h4>
+                    <p class="text-xs text-stone-500 mb-2 uppercase tracking-wide">Vibe</p>
+                    <p class="text-sm text-stone-700 mb-4 line-clamp-3">${data.mood}</p>
+                    <p class="text-xs text-stone-500 mb-2 uppercase tracking-wide">Posisi</p>
+                    <p class="font-semibold text-stone-800 text-sm">${data.position}</p>
+                `;
+          grid.appendChild(card);
+        }
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

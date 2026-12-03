@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis TKA Bahasa Indonesia Kelas 12</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap");
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background-color: #f0fdf4;
+        background-image: radial-gradient(#d1fae5 1px, transparent 1px);
+        background-size: 20px 20px;
+      }
+      .glass-morphism {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(209, 250, 229, 1);
+      }
+      .custom-scroll::-webkit-scrollbar {
+        width: 6px;
+      }
+      .custom-scroll::-webkit-scrollbar-track {
+        background: #f0fdf4;
+      }
+      .custom-scroll::-webkit-scrollbar-thumb {
+        background: #4ade80;
+        border-radius: 10px;
+      }
+      .answer-btn {
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .answer-btn:active {
+        transform: scale(0.98);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex items-center justify-center p-4">
+    <div
+      id="app"
+      class="w-full max-w-[600px] h-[600px] glass-morphism rounded-3xl shadow-2xl overflow-hidden flex flex-col relative border-4 border-[#3e2723]"
+    >
+      <!-- 1. Start Screen -->
+      <div
+        id="start-screen"
+        class="flex-1 flex flex-col items-center justify-center p-8 text-center"
+      >
+        <div
+          class="w-24 h-24 bg-[#3e2723] rounded-full flex items-center justify-center mb-6 shadow-lg"
+        >
+          <span class="text-4xl">✍️</span>
+        </div>
+        <h1 class="text-2xl font-extrabold text-[#3e2723] mb-1">
+          Simulasi TKA Bahasa Indonesia
+        </h1>
+        <p class="text-lg font-bold text-[#3e2723] mb-4">Kelas 12 SMA</p>
+        <p class="text-xl text-emerald-800 font-bold mb-8 italic">
+          "Selamat Mengerjakan!"
+        </p>
+        <div class="space-y-4 w-full px-12">
+          <button
+            onclick="startQuiz()"
+            class="w-full bg-[#3e2723] hover:bg-[#5d4037] text-white font-bold py-4 rounded-2xl shadow-lg transform transition active:scale-95"
+          >
+            Mulai Ujian
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. Quiz Screen -->
+      <div
+        id="quiz-screen"
+        class="hidden flex-1 flex flex-col p-6 overflow-hidden"
+      >
+        <div class="flex justify-between items-center mb-4">
+          <span
+            class="bg-[#d1fae5] text-[#3e2723] px-4 py-1 rounded-full text-sm font-bold border border-[#3e2723]"
+            id="progress-text"
+            >Soal 1/15</span
+          >
+          <div
+            class="h-2 w-32 bg-emerald-100 rounded-full overflow-hidden border border-[#3e2723]"
+          >
+            <div
+              id="progress-bar"
+              class="h-full bg-[#3e2723] transition-all duration-300"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+        <div
+          id="question-container"
+          class="flex-1 overflow-y-auto custom-scroll mb-4 pr-2"
+        >
+          <h2
+            id="question-text"
+            class="text-lg font-bold text-[#3e2723] mb-6 leading-relaxed"
+          ></h2>
+          <div id="options-container" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- 3. Results Summary Screen -->
+      <div
+        id="summary-screen"
+        class="hidden flex-1 flex flex-col p-6 overflow-hidden"
+      >
+        <div class="text-center mb-4">
+          <h2 class="text-2xl font-black text-[#3e2723]">Hasil Ujian</h2>
+          <div
+            class="text-4xl font-black text-emerald-600 my-2"
+            id="summary-score"
+          >
+            0
+          </div>
+          <p class="text-sm text-gray-600" id="summary-correct-count"></p>
+        </div>
+        <div
+          class="flex-1 overflow-y-auto custom-scroll space-y-3 pr-2"
+          id="results-list"
+        ></div>
+        <button
+          onclick="showNameScreen()"
+          class="mt-4 w-full bg-[#3e2723] text-white font-bold py-3 rounded-xl shadow-lg"
+        >
+          Lanjut ke Simpan Skor
+        </button>
+      </div>
+
+      <!-- 4. Name Input Screen -->
+      <div
+        id="name-screen"
+        class="hidden flex-1 flex flex-col items-center justify-center p-8 text-center"
+      >
+        <h2 class="text-2xl font-black text-[#3e2723] mb-2">
+          Simpan Rekor Kamu
+        </h2>
+        <p class="text-emerald-700 mb-8 text-sm">
+          Masukkan nama untuk masuk ke papan peringkat global.
+        </p>
+        <div class="w-full space-y-4">
+          <input
+            type="text"
+            id="username-input"
+            placeholder="Nama kamu..."
+            maxlength="15"
+            class="w-full p-4 rounded-2xl border-2 border-[#3e2723] bg-white focus:outline-none focus:ring-2 focus:ring-emerald-400 text-center font-bold text-xl"
+          />
+          <button
+            onclick="saveScore()"
+            id="save-btn"
+            class="w-full bg-[#4ade80] hover:bg-[#22c55e] text-[#3e2723] font-black py-4 rounded-2xl shadow-md transition-all"
+          >
+            SIMPAN & LIHAT PERINGKAT
+          </button>
+        </div>
+      </div>
+
+      <!-- 5. Leaderboard Screen -->
+      <div
+        id="leaderboard-screen"
+        class="hidden flex-1 flex flex-col p-6 overflow-hidden"
+      >
+        <h2 class="text-2xl font-black text-[#3e2723] mb-4 text-center">
+          Papan Peringkat
+        </h2>
+        <div
+          class="flex-1 overflow-y-auto custom-scroll space-y-2 pr-2"
+          id="leaderboard-list"
+        ></div>
+        <button
+          onclick="showDiscussion()"
+          class="mt-4 w-full bg-[#3e2723] text-white font-bold py-3 rounded-xl shadow-lg"
+        >
+          Lihat Pembahasan Lengkap
+        </button>
+      </div>
+
+      <!-- 6. Discussion Screen -->
+      <div
+        id="discussion-screen"
+        class="hidden flex-1 flex flex-col p-6 overflow-hidden"
+      >
+        <div class="bg-[#3e2723] -mx-6 -mt-6 p-4 mb-4">
+          <h2 class="text-xl font-black text-white text-center">
+            Kunci & Pembahasan
+          </h2>
+        </div>
+        <div
+          class="flex-1 overflow-y-auto custom-scroll space-y-6 pr-2"
+          id="discussion-list"
+        ></div>
+        <button
+          onclick="location.reload()"
+          class="mt-4 w-full bg-[#3e2723] text-white font-bold py-3 rounded-xl"
+        >
+          Selesai & Main Lagi
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const firebaseConfig = {
+        apiKey: "AIzaSyBEgka3bdU5YtzRkAna2KCO0EfoFeXkGPA",
+        authDomain: "guide-17e15.firebaseapp.com",
+        databaseURL: "https://guide-17e15.firebaseio.com",
+        projectId: "guide-17e15",
+        storageBucket: "guide-17e15.firebasestorage.app",
+        messagingSenderId: "291571684086",
+        appId: "1:291571684086:web:a7a80e74e2c90a3c6212d7",
+      };
+
+      const gameId = "TKA_Bahasa_Indonesia_XII_Final_20260206_092500";
+      firebase.initializeApp(firebaseConfig);
+      const database = firebase.database();
+
+      const quizData = [
+        {
+          q: "Bagian surat lamaran pekerjaan yang berisi informasi tentang sumber lowongan disebut...",
+          a: "Orientasi/Pembuka",
+          b: "Argumentasi",
+          c: "Tujuan",
+          d: "Salam Penutup",
+          correct: "a",
+          p: "Orientasi atau pembuka surat lamaran berisi asal informasi lowongan (media cetak, website, dll).",
+        },
+        {
+          q: "Penulisan alamat surat yang benar adalah...",
+          a: "Yth. Bapak Direktur PT Maju Jalan Jl. Anggrek No. 10 Jakarta",
+          b: "Kepada Yth. Bapak Direktur PT Maju Jalan",
+          c: "Yth: Direktur PT Maju Jalan Jalan Anggrek 10",
+          d: "Kepada Direktur PT. Maju Jalan. Jl Anggrek 10",
+          correct: "a",
+          p: "Gunakan 'Yth.' tanpa 'Kepada', nama jabatan, nama instansi, dan alamat lengkap tanpa kata 'Nomor'.",
+        },
+        {
+          q: "Ciri khas teks cerita sejarah yang membedakannya dengan teks fiksi murni adalah...",
+          a: "Menggunakan majas hiperbola",
+          b: "Berisi fakta yang pernah terjadi di masa lalu",
+          c: "Memiliki tokoh yang sepenuhnya khayalan",
+          d: "Tidak memiliki urutan kronologis",
+          correct: "b",
+          p: "Teks cerita sejarah berlandaskan pada peristiwa nyata atau fakta sejarah yang benar-benar terjadi.",
+        },
+        {
+          q: "Struktur teks editorial yang berisi pendapat atau opini redaksi secara singkat disebut...",
+          a: "Tesis",
+          b: "Argumentasi",
+          c: "Reiterasi/Penegasan",
+          d: "Koda",
+          correct: "a",
+          p: "Tesis (Pengenalan Isu) adalah bagian awal editorial yang memperkenalkan sudut pandang redaksi.",
+        },
+        {
+          q: "Teks editorial biasanya ditulis oleh...",
+          a: "Wartawan lapangan",
+          b: "Narasumber",
+          c: "Pemimpin redaksi atau dewan redaksi",
+          d: "Pembaca setia",
+          correct: "c",
+          p: "Editorial mewakili sikap media, sehingga disusun oleh tim redaksi inti.",
+        },
+        {
+          q: "Unsur intrinsik novel yang berkaitan dengan cara pengarang memposisikan dirinya dalam cerita disebut...",
+          a: "Amanat",
+          b: "Sudut pandang",
+          c: "Latar",
+          d: "Alur",
+          correct: "b",
+          p: "Sudut pandang (Point of View) adalah posisi pengarang sebagai pengamat atau pelaku.",
+        },
+        {
+          q: "Novel sejarah yang menceritakan peristiwa di masa lalu dengan tambahan imajinasi pengarang disebut...",
+          a: "Novel fiksi sejarah",
+          b: "Buku biografi",
+          c: "Ensiklopedia",
+          d: "Jurnal ilmiah",
+          correct: "a",
+          p: "Novel fiksi sejarah memadukan fakta sejarah dengan elemen naratif fiktif.",
+        },
+        {
+          q: "Salah satu ciri artikel ilmiah populer adalah...",
+          a: "Bahasa yang kaku dan teknis",
+          b: "Bahasa yang mudah dipahami orang awam",
+          c: "Tanpa disertai data valid",
+          d: "Berisi fiksi belaka",
+          correct: "b",
+          p: "Ilmiah populer berarti isinya berbasis data ilmiah namun gaya bahasanya ringan untuk masyarakat umum.",
+        },
+        {
+          q: "Fungsi utama kritik sastra adalah...",
+          a: "Menghina karya penulis",
+          b: "Memberikan analisis dan evaluasi secara objektif terhadap karya",
+          c: "Menceritakan kembali isi buku tanpa komentar",
+          d: "Menyalin karya orang lain",
+          correct: "b",
+          p: "Kritik bertujuan membangun pemahaman mendalam terhadap karya melalui evaluasi yang adil.",
+        },
+        {
+          q: "Esai berbeda dengan kritik karena esai lebih bersifat...",
+          a: "Objektif dan ilmiah",
+          b: "Subjektif dan personal",
+          c: "Hanya berisi pujian",
+          d: "Berfokus pada teknis penulisan saja",
+          correct: "b",
+          p: "Esai cenderung merefleksikan pendapat pribadi penulis tanpa harus melakukan analisis teknis mendalam.",
+        },
+        {
+          q: "Penyajian struktur teks sejarah yang benar adalah...",
+          a: "Orientasi - Urutan Peristiwa - Reorientasi",
+          b: "Abstrak - Komplikasi - Resolusi",
+          c: "Tesis - Argumen - Penegasan",
+          d: "Pembukaan - Isi - Penutup",
+          correct: "a",
+          p: "Struktur standar: Pengenalan (Orientasi), Urutan Kejadian, dan Penutup (Reorientasi).",
+        },
+        {
+          q: "Kata ganti orang pertama jamak yang sering digunakan dalam artikel opini adalah...",
+          a: "Aku",
+          b: "Beliau",
+          c: "Kami atau Kita",
+          d: "Mereka",
+          correct: "c",
+          p: "Penggunaan 'Kita' atau 'Kami' mengajak pembaca terlibat dalam opini yang disampaikan.",
+        },
+        {
+          q: "Pernyataan yang menyatakan keunggulan dan kelemahan buku terdapat dalam...",
+          a: "Sinopsis",
+          b: "Resensi/Kritik",
+          c: "Biodata penulis",
+          d: "Daftar pustaka",
+          correct: "b",
+          p: "Resensi atau kritik mengevaluasi kualitas buku secara menyeluruh (pro dan kontra).",
+        },
+        {
+          q: "Kalimat retoris dalam teks editorial bertujuan untuk...",
+          a: "Meminta jawaban dari pembaca",
+          b: "Merangsang pembaca untuk berpikir atau merenung",
+          c: "Menambah panjang tulisan",
+          d: "Mengkritik pemerintah secara kasar",
+          correct: "b",
+          p: "Kalimat retoris adalah pertanyaan yang tidak memerlukan jawaban namun menguatkan argumen.",
+        },
+        {
+          q: "Latar belakang penulis dalam novel termasuk ke dalam unsur...",
+          a: "Intrinsik",
+          b: "Ekstrinsik",
+          c: "Simbolik",
+          d: "Mekanik",
+          correct: "b",
+          p: "Unsur ekstrinsik adalah faktor dari luar karya, termasuk biografi atau kondisi sosial penulis.",
+        },
+      ];
+
+      let currentIdx = 0;
+      let score = 0;
+      let userAnswers = [];
+      let currentUser = "";
+
+      function startQuiz() {
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        const q = quizData[currentIdx];
+        document.getElementById("progress-text").innerText =
+          `Soal ${currentIdx + 1}/${quizData.length}`;
+        document.getElementById("progress-bar").style.width =
+          `${((currentIdx + 1) / quizData.length) * 100}%`;
+        document.getElementById("question-text").innerText = q.q;
+
+        const options = ["a", "b", "c", "d"];
+        const container = document.getElementById("options-container");
+        container.innerHTML = "";
+
+        options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.className =
+            "answer-btn w-full p-4 text-left border-2 border-emerald-100 rounded-2xl hover:bg-emerald-50 hover:border-[#3e2723] flex items-center gap-4 group";
+          btn.onclick = () => handleAnswer(opt);
+
+          const label = document.createElement("span");
+          label.className =
+            "w-8 h-8 rounded-lg bg-emerald-100 group-hover:bg-[#3e2723] group-hover:text-white flex items-center justify-center font-bold uppercase shrink-0";
+          label.innerText = opt;
+
+          const text = document.createElement("span");
+          text.className = "text-[#3e2723] font-medium";
+          text.innerText = q[opt];
+
+          btn.appendChild(label);
+          btn.appendChild(text);
+          container.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(choice) {
+        userAnswers.push(choice);
+        if (choice === quizData[currentIdx].correct) {
+          score += 100 / quizData.length;
+        }
+
+        if (currentIdx < quizData.length - 1) {
+          currentIdx++;
+          renderQuestion();
+        } else {
+          showSummaryScreen();
+        }
+      }
+
+      function showSummaryScreen() {
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("summary-screen").classList.remove("hidden");
+
+        const finalScore = Math.round(score);
+        document.getElementById("summary-score").innerText = finalScore;
+
+        const correctCount = userAnswers.filter(
+          (ans, i) => ans === quizData[i].correct,
+        ).length;
+        document.getElementById("summary-correct-count").innerText =
+          `${correctCount} Benar dari ${quizData.length} Soal`;
+
+        const resultsList = document.getElementById("results-list");
+        resultsList.innerHTML = "";
+
+        quizData.forEach((q, i) => {
+          const isCorrect = userAnswers[i] === q.correct;
+          const div = document.createElement("div");
+          div.className = `p-3 rounded-xl border flex items-center gap-3 ${isCorrect ? "bg-emerald-50 border-emerald-200" : "bg-red-50 border-red-200"}`;
+          div.innerHTML = `
+                    <div class="w-6 h-6 rounded-full flex items-center justify-center font-bold text-white ${isCorrect ? "bg-emerald-500" : "bg-red-500"} shrink-0 text-[10px]">
+                        ${isCorrect ? "✓" : "✗"}
+                    </div>
+                    <div class="flex-1 text-[10px] leading-tight">
+                        <p class="font-bold text-[#3e2723] line-clamp-1">${q.q}</p>
+                        <p class="${isCorrect ? "text-emerald-700" : "text-red-700"} font-bold uppercase">Jawaban: ${q.correct}</p>
+                    </div>
+                `;
+          resultsList.appendChild(div);
+        });
+      }
+
+      function showNameScreen() {
+        document.getElementById("summary-screen").classList.add("hidden");
+        document.getElementById("name-screen").classList.remove("hidden");
+      }
+
+      async function saveScore() {
+        const input = document.getElementById("username-input");
+        const sanitizedUsername = input.value.trim() || "Siswa Cerdas";
+        currentUser = sanitizedUsername;
+        const finalScore = Math.round(score);
+
+        const scoreData = {
+          id_game: gameId,
+          username: sanitizedUsername,
+          score: finalScore,
+          timestamp: Date.now(),
+          date: new Date().toISOString().split("T")[0],
+        };
+
+        const btn = document.getElementById("save-btn");
+        btn.disabled = true;
+        btn.innerText = "MENYIMPAN...";
+
+        try {
+          const scoresRef = database.ref(`scores/${gameId}`);
+          await scoresRef.push().set(scoreData);
+          loadLeaderboard();
+        } catch (e) {
+          console.error(e);
+          btn.disabled = false;
+          btn.innerText = "GAGAL, COBA LAGI";
+        }
+      }
+
+      function getAvatar(name) {
+        const emojis = ["👨‍🎓", "👩‍🎓", "🧑‍🏫", "📝", "📖", "💡"];
+        let hash = 0;
+        for (let i = 0; i < name.length; i++) hash += name.charCodeAt(i);
+        return emojis[hash % emojis.length];
+      }
+
+      function loadLeaderboard() {
+        document.getElementById("name-screen").classList.add("hidden");
+        document
+          .getElementById("leaderboard-screen")
+          .classList.remove("hidden");
+        const list = document.getElementById("leaderboard-list");
+        list.innerHTML = '<p class="text-center py-4">Memuat data...</p>';
+
+        database.ref(`scores/${gameId}`).once("value", (snapshot) => {
+          const data = snapshot.val();
+          if (!data) {
+            list.innerHTML = '<p class="text-center py-4">Belum ada skor.</p>';
+            return;
+          }
+
+          const sortedScores = Object.values(data).sort(
+            (a, b) => b.score - a.score,
+          );
+          list.innerHTML = "";
+
+          sortedScores.forEach((entry, idx) => {
+            const isCurrent =
+              entry.username === currentUser &&
+              entry.score === Math.round(score);
+            const div = document.createElement("div");
+            div.className = `flex items-center gap-3 p-3 rounded-xl border-2 ${isCurrent ? "bg-emerald-100 border-[#3e2723]" : "bg-white border-emerald-50"}`;
+            div.innerHTML = `
+                        <span class="w-6 font-bold text-[#3e2723]">${idx + 1}</span>
+                        <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-xl border border-emerald-100 shadow-sm shrink-0">
+                            ${getAvatar(entry.username)}
+                        </div>
+                        <div class="flex-1 overflow-hidden">
+                            <p class="font-bold text-[#3e2723] text-sm truncate">${entry.username}</p>
+                            <p class="text-[9px] text-gray-500 uppercase">${entry.date}</p>
+                        </div>
+                        <div class="text-lg font-black text-[#3e2723]">${entry.score}</div>
+                    `;
+            list.appendChild(div);
+          });
+        });
+      }
+
+      function showDiscussion() {
+        document.getElementById("leaderboard-screen").classList.add("hidden");
+        document.getElementById("discussion-screen").classList.remove("hidden");
+        const list = document.getElementById("discussion-list");
+        list.innerHTML = "";
+
+        quizData.forEach((q, i) => {
+          const div = document.createElement("div");
+          div.className =
+            "bg-white p-4 rounded-2xl border-2 border-emerald-50 mb-2";
+          div.innerHTML = `
+                    <p class="text-sm font-bold text-[#3e2723] mb-3">${i + 1}. ${q.q}</p>
+                    <div class="bg-emerald-50 p-3 rounded-xl text-xs">
+                        <p class="text-[#3e2723] font-black mb-2 flex items-center gap-2">
+                            <span class="bg-[#3e2723] text-white w-5 h-5 rounded flex items-center justify-center text-[10px]">${q.correct.toUpperCase()}</span> 
+                            ${q[q.correct]}
+                        </p>
+                        <div class="border-t border-emerald-200 pt-2 text-emerald-900 leading-relaxed italic">
+                            <strong>Pembahasan:</strong> ${q.p}
+                        </div>
+                    </div>
+                `;
+          list.appendChild(div);
+        });
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>
