@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Psikologi Warna</title>
+    <style>
+      :root {
+        --primary-bg: #f0f2f5;
+        --card-bg: rgba(255, 255, 255, 0.85);
+        --text-main: #2d3436;
+        --text-muted: #636e72;
+        --accent: #6c5ce7;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+          Arial, sans-serif;
+        background-color: var(--primary-bg);
+        color: var(--text-main);
+        margin: 0;
+        padding: 0;
+        line-height: 1.6;
+        overflow-x: hidden;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        position: relative;
+      }
+
+      /* Latar Belakang Ramai (Animated Background) */
+      .bg-shapes {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+        overflow: hidden;
+      }
+
+      /* Elemen Partikel Melayang */
+      .particles {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      .particle {
+        position: absolute;
+        background: rgba(255, 255, 255, 0.6);
+        border-radius: 50%;
+        pointer-events: none;
+        animation: float-particle var(--duration) infinite linear;
+      }
+
+      @keyframes float-particle {
+        0% {
+          transform: translateY(100vh) translateX(0);
+          opacity: 0;
+        }
+        50% {
+          opacity: 0.8;
+        }
+        100% {
+          transform: translateY(-10vh) translateX(var(--drift));
+          opacity: 0;
+        }
+      }
+
+      .shape {
+        position: absolute;
+        filter: blur(60px);
+        opacity: 0.4;
+        border-radius: 50%;
+        animation: move-shapes 25s infinite alternate ease-in-out;
+      }
+
+      .shape-1 {
+        width: 350px;
+        height: 350px;
+        background: #ff7675;
+        top: -100px;
+        left: -100px;
+      }
+      .shape-2 {
+        width: 450px;
+        height: 450px;
+        background: #74b9ff;
+        bottom: -150px;
+        right: -100px;
+        animation-delay: -5s;
+      }
+      .shape-3 {
+        width: 300px;
+        height: 300px;
+        background: #55efc4;
+        top: 50%;
+        left: 20%;
+        animation-delay: -10s;
+      }
+      .shape-4 {
+        width: 380px;
+        height: 380px;
+        background: #a29bfe;
+        top: 15%;
+        right: 5%;
+        animation-delay: -15s;
+      }
+
+      @keyframes move-shapes {
+        0% {
+          transform: translate(0, 0) scale(1) rotate(0deg);
+        }
+        50% {
+          transform: translate(50px, 80px) scale(1.1) rotate(180deg);
+        }
+        100% {
+          transform: translate(-30px, 40px) scale(0.9) rotate(360deg);
+        }
+      }
+
+      /* Elemen Dekorasi Atas */
+      .top-decoration {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 120px;
+        background: linear-gradient(
+          to bottom,
+          rgba(108, 92, 231, 0.1),
+          transparent
+        );
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 500px;
+        padding: 40px 20px;
+        z-index: 1;
+        position: relative;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 40px;
+        animation: fadeInDown 1s ease-out;
+      }
+
+      h1 {
+        font-size: 1.8rem;
+        color: #2d3436;
+        margin-bottom: 12px;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+      }
+
+      .intro-text {
+        font-size: 1rem;
+        color: var(--text-muted);
+        background: rgba(255, 255, 255, 0.5);
+        padding: 18px;
+        border-radius: 16px;
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+      }
+
+      .color-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+        margin-bottom: 40px;
+      }
+
+      .color-card {
+        background: var(--card-bg);
+        border-radius: 24px;
+        padding: 25px 15px;
+        text-align: center;
+        box-shadow: var(--shadow);
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .color-card:hover {
+        transform: translateY(-8px) scale(1.02);
+        background: rgba(255, 255, 255, 0.95);
+        box-shadow: 0 15px 35px rgba(108, 92, 231, 0.15);
+      }
+
+      .color-card:active {
+        transform: scale(0.95);
+      }
+
+      .color-circle {
+        width: 75px;
+        height: 75px;
+        border-radius: 50%;
+        margin-bottom: 15px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        position: relative;
+        transition: transform 0.3s ease;
+      }
+
+      .color-card:hover .color-circle {
+        transform: scale(1.1);
+      }
+
+      .color-circle::after {
+        content: "";
+        position: absolute;
+        top: 10%;
+        left: 10%;
+        width: 30%;
+        height: 30%;
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+      }
+
+      .color-name {
+        font-weight: 700;
+        font-size: 1rem;
+        color: var(--text-main);
+      }
+
+      /* Result Section */
+      #result-container {
+        display: none;
+        background: var(--card-bg);
+        border-radius: 32px;
+        padding: 30px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+
+      .result-header {
+        text-align: center;
+        margin-bottom: 25px;
+      }
+
+      .result-dot {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        margin: 0 auto 15px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+          box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.2);
+        }
+        70% {
+          transform: scale(1.05);
+          box-shadow: 0 0 0 10px rgba(0, 0, 0, 0);
+        }
+        100% {
+          transform: scale(1);
+          box-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
+        }
+      }
+
+      .result-title {
+        font-size: 1.5rem;
+        font-weight: 800;
+        line-height: 1.2;
+      }
+
+      .result-body h4 {
+        margin: 22px 0 8px 0;
+        color: #111;
+        font-size: 1.05rem;
+        display: flex;
+        align-items: center;
+      }
+
+      .result-body h4::before {
+        content: "✨";
+        margin-right: 8px;
+        font-size: 0.9rem;
+      }
+
+      .result-body p {
+        margin: 0;
+        font-size: 0.95rem;
+        color: var(--text-muted);
+        background: rgba(255, 255, 255, 0.5);
+        padding: 12px 16px;
+        border-radius: 14px;
+        border: 1px solid rgba(0, 0, 0, 0.03);
+      }
+
+      .share-section {
+        margin-top: 35px;
+        text-align: center;
+      }
+
+      .btn-reset {
+        background: transparent;
+        color: var(--text-muted);
+        border: 1px solid #ddd;
+        padding: 14px 25px;
+        border-radius: 16px;
+        font-weight: 700;
+        margin-top: 15px;
+        width: 100%;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .btn-reset:hover {
+        background: #f8f9fa;
+        border-color: #ccc;
+      }
+
+      .btn-share {
+        background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+        color: white;
+        border: none;
+        padding: 16px 25px;
+        border-radius: 18px;
+        font-weight: 700;
+        width: 100%;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        box-shadow: 0 10px 20px rgba(37, 211, 102, 0.2);
+        transition: transform 0.2s;
+      }
+
+      .btn-share:active {
+        transform: scale(0.98);
+      }
+
+      /* Animations */
+      @keyframes fadeInDown {
+        from {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes popIn {
+        from {
+          opacity: 0;
+          transform: scale(0.9) translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+
+      /* Color Gradient Themes */
+      .bg-merah {
+        background: linear-gradient(135deg, #ff4d4d, #ee5253);
+      }
+      .bg-biru {
+        background: linear-gradient(135deg, #4d94ff, #54a0ff);
+      }
+      .bg-kuning {
+        background: linear-gradient(135deg, #ffd93d, #feca57);
+      }
+      .bg-hijau {
+        background: linear-gradient(135deg, #6bc04b, #1dd1a1);
+      }
+      .bg-ungu {
+        background: linear-gradient(135deg, #a366ff, #5f27cd);
+      }
+      .bg-hitam {
+        background: linear-gradient(135deg, #2d3436, #000000);
+      }
+      .bg-putih {
+        background: linear-gradient(135deg, #ffffff, #f1f2f6);
+        border: 1px solid #ddd;
+      }
+      .bg-pink {
+        background: linear-gradient(135deg, #ff9ff3, #f368e0);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Latar Belakang Ramai -->
+    <div class="bg-shapes">
+      <div class="particles" id="particle-container"></div>
+      <div class="shape shape-1"></div>
+      <div class="shape shape-2"></div>
+      <div class="shape shape-3"></div>
+      <div class="shape shape-4"></div>
+    </div>
+
+    <div class="top-decoration"></div>
+
+    <div class="container">
+      <header id="quiz-header">
+        <h1>Cek Kepribadianmu Lewat Warna Favorit</h1>
+        <div class="intro-text">
+          Psikologi warna membuktikan pilihanmu bukan cuma kebetulan. Pilih satu
+          warna yang paling kamu suka sekarang!
+        </div>
+      </header>
+
+      <div class="color-grid" id="color-grid">
+        <div class="color-card" onclick="showResult('merah')">
+          <div class="color-circle bg-merah"></div>
+          <span class="color-name">Merah</span>
+        </div>
+        <div class="color-card" onclick="showResult('biru')">
+          <div class="color-circle bg-biru"></div>
+          <span class="color-name">Biru</span>
+        </div>
+        <div class="color-card" onclick="showResult('kuning')">
+          <div class="color-circle bg-kuning"></div>
+          <span class="color-name">Kuning</span>
+        </div>
+        <div class="color-card" onclick="showResult('hijau')">
+          <div class="color-circle bg-hijau"></div>
+          <span class="color-name">Hijau</span>
+        </div>
+        <div class="color-card" onclick="showResult('ungu')">
+          <div class="color-circle bg-ungu"></div>
+          <span class="color-name">Ungu</span>
+        </div>
+        <div class="color-card" onclick="showResult('hitam')">
+          <div class="color-circle bg-hitam"></div>
+          <span class="color-name">Hitam</span>
+        </div>
+        <div class="color-card" onclick="showResult('putih')">
+          <div class="color-circle bg-putih"></div>
+          <span class="color-name">Putih</span>
+        </div>
+        <div class="color-card" onclick="showResult('pink')">
+          <div class="color-circle bg-pink"></div>
+          <span class="color-name">Pink</span>
+        </div>
+      </div>
+
+      <div id="result-container">
+        <div class="result-header">
+          <div id="result-color-dot" class="result-dot"></div>
+          <div id="result-title" class="result-title"></div>
+        </div>
+        <div class="result-body">
+          <p
+            id="result-desc"
+            style="
+              font-weight: 500;
+              font-style: italic;
+              color: #111;
+              border-left: 4px solid #ddd;
+              padding-left: 10px;
+            "
+          ></p>
+
+          <h4>Karakter Utama</h4>
+          <p id="result-karakter"></p>
+
+          <h4>Kekuatan Terbesarmu</h4>
+          <p id="result-kekuatan"></p>
+
+          <h4>Sisi Lain</h4>
+          <p id="result-sisi-lain"></p>
+        </div>
+
+        <div class="share-section">
+          <p style="font-size: 0.85rem; color: #777; margin-bottom: 15px">
+            Akurat banget? Share ke temenmu yuk!
+          </p>
+          <a href="#" class="btn-share" onclick="shareQuiz()">
+            <span>Bagikan ke WhatsApp</span>
+          </a>
+          <button class="btn-reset" onclick="resetQuiz()">Ulangi Kuis</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Inisialisasi Partikel Melayang
+      function createParticles() {
+        const container = document.getElementById("particle-container");
+        const particleCount = 20;
+
+        for (let i = 0; i < particleCount; i++) {
+          const particle = document.createElement("div");
+          particle.className = "particle";
+
+          const size = Math.random() * 8 + 4 + "px";
+          const duration = Math.random() * 10 + 10 + "s";
+          const left = Math.random() * 100 + "%";
+          const drift = (Math.random() - 0.5) * 200 + "px";
+
+          particle.style.width = size;
+          particle.style.height = size;
+          particle.style.left = left;
+          particle.style.setProperty("--duration", duration);
+          particle.style.setProperty("--drift", drift);
+          particle.style.animationDelay = Math.random() * 10 + "s";
+
+          container.appendChild(particle);
+        }
+      }
+
+      const data = {
+        merah: {
+          title: "Si Energetik yang Dominan",
+          desc: "Kamu adalah pribadi yang penuh gairah, berani, dan nggak takut jadi pusat perhatian.",
+          karakter: "Kamu punya dorongan kuat buat mencapai tujuan (ambisius).",
+          kekuatan:
+            "Pemimpin alami dan sangat cepat dalam mengambil keputusan.",
+          sisiLain:
+            "Kadang kamu bisa jadi sangat impulsif dan nggak sabaran kalau sesuatu nggak berjalan sesuai rencana.",
+          color: "#ff4d4d",
+        },
+        biru: {
+          title: "Si Tenang yang Logis",
+          desc: "Penyuka biru biasanya adalah orang yang paling stabil. Kamu menghargai kedamaian di atas segalanya.",
+          karakter:
+            "Kamu adalah pemikir yang mendalam dan sangat menghargai kejujuran.",
+          kekuatan:
+            "Loyalitas tanpa batas. Kamu adalah pendengar yang sangat baik.",
+          sisiLain:
+            "Karena terlalu logis, kamu terkadang terlihat sulit didekati atau terlalu kaku.",
+          color: "#4d94ff",
+        },
+        kuning: {
+          title: "Si Kreatif yang Optimis",
+          desc: "Kamu adalah sinar matahari bagi orang sekitarmu, selalu membawa keceriaan.",
+          karakter:
+            "Punya imajinasi tinggi dan selalu melihat sisi positif dari setiap masalah.",
+          kekuatan:
+            "Kreativitas yang tanpa batas dan semangat belajar yang sangat tinggi.",
+          sisiLain:
+            "Kamu cenderung mudah bosan dan sering ganti-ganti hobi atau ide.",
+          color: "#f1c40f",
+        },
+        hijau: {
+          title: "Si Pembawa Harmoni",
+          desc: "Kamu sosok yang sangat membumi dan peduli banget dengan orang-orang tersayang.",
+          karakter:
+            "Kamu butuh rasa aman dan sangat menghargai stabilitas hidup.",
+          kekuatan:
+            "Punya empati yang tinggi dan sangat murah hati kepada siapapun.",
+          sisiLain:
+            "Kadang kamu terlalu sering mengalah sampai lupa kepentingan dirimu sendiri.",
+          color: "#27ae60",
+        },
+        ungu: {
+          title: "Si Intuitif yang Artistik",
+          desc: "Individu yang unik, sedikit misterius, dan punya selera yang nggak biasa.",
+          karakter:
+            "Kamu punya intuisi yang tajam dan sering mengandalkan 'feeling' dalam bertindak.",
+          kekuatan:
+            "Berjiwa seni dan punya sudut pandang yang berbeda dari orang umum.",
+          sisiLain:
+            "Kamu sering merasa nggak dipahami orang lain, yang bikin kamu jadi penyendiri.",
+          color: "#8e44ad",
+        },
+        hitam: {
+          title: "Si Mandiri yang Berwibawa",
+          desc: "Bukan berarti suram, pilihan ini menunjukkan kontrol diri yang sangat kuat.",
+          karakter:
+            "Kamu menyukai privasi dan sangat menjaga batasan personal.",
+          kekuatan:
+            "Sangat disiplin, elegan, dan punya kemauan yang luar biasa keras.",
+          sisiLain:
+            "Kamu suka membangun tembok pertahanan supaya nggak kelihatan lemah di depan orang.",
+          color: "#2d3436",
+        },
+        putih: {
+          title: "Si Idealis yang Tulus",
+          desc: "Kamu menyukai kesederhanaan, kejelasan, dan awal yang baru.",
+          karakter:
+            "Sangat terorganisir, rapi, dan menghargai kejujuran di atas segalanya.",
+          kekuatan:
+            "Pikiran yang jernih dan kemampuan melihat solusi sederhana dalam masalah rumit.",
+          sisiLain:
+            "Kadang kamu terlalu perfeksionis dan memberi tekanan berlebih pada diri sendiri.",
+          color: "#636e72",
+        },
+        pink: {
+          title: "Si Penyayang yang Lembut",
+          desc: "Kamu memiliki hati yang hangat, penuh kasih sayang, dan naluri melindungi.",
+          karakter: "Romantis, manis, dan sangat menghargai hubungan personal.",
+          kekuatan:
+            "Empati yang tinggi dan selalu menjadi tempat curhat ternyaman bagi teman.",
+          sisiLain:
+            "Terkadang terlalu sensitif dan mudah tersinggung perasaannya.",
+          color: "#f368e0",
+        },
+      };
+
+      function showResult(colorKey) {
+        const result = data[colorKey];
+
+        document.getElementById("color-grid").style.display = "none";
+        document.getElementById("quiz-header").style.display = "none";
+
+        document.getElementById("result-container").style.display = "block";
+        document.getElementById("result-color-dot").style.backgroundColor =
+          result.color;
+        document.getElementById("result-title").innerText = result.title;
+        document.getElementById("result-title").style.color = result.color;
+        document.getElementById("result-desc").innerText = result.desc;
+        document.getElementById("result-karakter").innerText = result.karakter;
+        document.getElementById("result-kekuatan").innerText = result.kekuatan;
+        document.getElementById("result-sisi-lain").innerText = result.sisiLain;
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function resetQuiz() {
+        document.getElementById("result-container").style.display = "none";
+        document.getElementById("color-grid").style.display = "grid";
+        document.getElementById("quiz-header").style.display = "block";
+      }
+
+      function shareQuiz() {
+        const text =
+          "Kuis ini akurat banget nebak kepribadianku! Cek kepribadianmu juga lewat warna favorit di sini: ";
+        const url = window.location.href;
+        window.open(
+          `https://api.whatsapp.com/send?text=${encodeURIComponent(text + " " + url)}`,
+          "_blank",
+        );
+      }
+
+      // Jalankan partikel saat halaman dimuat
+      window.onload = createParticles;
+    </script>
+
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

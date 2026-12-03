@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Love Language - Temukan Bahasa Kasihmu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Poppins", sans-serif;
+        background-color: #fdf2f2;
+      }
+      .glass-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 24px;
+        box-shadow: 0 10px 25px rgba(244, 114, 182, 0.15);
+      }
+      .option-btn {
+        transition: all 0.2s ease;
+        border: 2px solid #f3f4f6;
+      }
+      .option-btn:active {
+        transform: scale(0.98);
+      }
+      .progress-bar {
+        transition: width 0.4s ease-in-out;
+      }
+      .fade-in {
+        animation: fadeIn 0.5s ease-out;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      /* Mobile optimization */
+      @media (max-width: 640px) {
+        .container {
+          padding: 1rem;
+        }
+        h1 {
+          font-size: 1.5rem !important;
+        }
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex items-center justify-center p-4">
+    <div id="app" class="w-full max-w-md">
+      <!-- Start Screen -->
+      <div id="start-screen" class="glass-card p-8 text-center fade-in">
+        <img
+          src="https://media.suara.com/pictures/653x366/2026/02/07/25288-ilustrasi-love-language.webp"
+          alt="Love Language Illustration"
+          class="w-full h-48 object-cover rounded-xl mb-6 shadow-md"
+          onerror="
+            this.src =
+              'https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&q=80&w=600'
+          "
+        />
+        <h1 class="text-3xl font-bold text-pink-600 mb-2">
+          Kuis Love Language 💖
+        </h1>
+        <p class="text-gray-600 mb-8 italic">
+          Cari tahu cara kamu paling suka dicintai dan mencintai biar hubunganmu
+          makin klik dan nggak omon-omon aja! ✨
+        </p>
+        <button
+          onclick="startQuiz()"
+          class="w-full bg-pink-500 hover:bg-pink-600 text-white font-bold py-4 rounded-2xl shadow-lg transition-all"
+        >
+          Mulai Kuis Sekarang ✨
+        </button>
+      </div>
+
+      <!-- Quiz Screen -->
+      <div id="quiz-screen" class="hidden glass-card p-6 fade-in">
+        <div class="flex justify-between items-center mb-4">
+          <span
+            class="text-xs font-semibold text-pink-400 uppercase tracking-wider"
+            id="question-counter"
+            >Soal 1 dari 20</span
+          >
+          <span id="timer-icon">⏳</span>
+        </div>
+        <div class="w-full bg-gray-100 h-2 rounded-full mb-6">
+          <div
+            id="progress-indicator"
+            class="progress-bar bg-pink-500 h-2 rounded-full"
+            style="width: 5%"
+          ></div>
+        </div>
+
+        <h2
+          id="question-text"
+          class="text-xl font-semibold text-gray-800 mb-6 leading-tight"
+        >
+          Pertanyaan akan muncul di sini...
+        </h2>
+
+        <div id="options-container" class="space-y-3">
+          <!-- Options will be generated here -->
+        </div>
+      </div>
+
+      <!-- Result Screen -->
+      <div id="result-screen" class="hidden glass-card p-8 fade-in">
+        <h2 class="text-2xl font-bold text-center text-pink-600 mb-2">
+          Hasil Love Language-mu 💌
+        </h2>
+        <p class="text-center text-gray-500 text-sm mb-8">
+          Urutan kecenderungan caramu memproses kasih sayang:
+        </p>
+
+        <div id="results-list" class="space-y-6 mb-8">
+          <!-- Result bars will be generated here -->
+        </div>
+
+        <div
+          id="summary-text"
+          class="bg-pink-50 p-4 rounded-xl text-sm text-pink-800 leading-relaxed mb-8"
+        >
+          <!-- Summary will appear here -->
+        </div>
+
+        <button
+          onclick="location.reload()"
+          class="w-full border-2 border-pink-500 text-pink-500 font-bold py-3 rounded-2xl hover:bg-pink-50 transition-all"
+        >
+          Ulangi Kuis 🔄
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          q: 'Apa yang paling bikin kamu merasa "diorangkan" banget sama dia?',
+          options: [
+            {
+              t: "Dia nggak absen kasih pujian atau apresiasi atas hal-hal kecil yang kamu lakuin.",
+              c: "WOA",
+            },
+            {
+              t: "Dia peka banget, langsung gercep bantu pas tahu kamu lagi banyak kerjaan.",
+              c: "AOS",
+            },
+            {
+              t: 'Dia tiba-tiba kasih kado kecil yang "kamu banget" meskipun nggak ada acara apa-apa.',
+              c: "GFT",
+            },
+            {
+              t: "Dia ngajak deep talk berkualitas tanpa sekalipun melirik HP-nya.",
+              c: "QT",
+            },
+            {
+              t: "Dia nggak ragu buat gandeng tangan atau kasih puk-puk di kepala biar kamu tenang.",
+              c: "PT",
+            },
+          ],
+        },
+        {
+          q: "Mood kamu lagi berantakan banget (bad mood). Apa yang paling bisa fix hari kamu?",
+          options: [
+            {
+              t: 'Dapet chat manis yang bilang: "Kamu udah keren banget hari ini, istirahat ya."',
+              c: "WOA",
+            },
+            {
+              t: "Dia langsung pesenin makanan favorit kamu lewat ojol biar kamu nggak kelaparan.",
+              c: "AOS",
+            },
+            {
+              t: "Dibawain barang lucu atau jajan kesukaan pas dia mampir ke rumah.",
+              c: "GFT",
+            },
+            {
+              t: "Dia nemenin kamu duduk santai sambil dengerin curhatan kamu sampai tuntas.",
+              c: "QT",
+            },
+            {
+              t: "Pelukan hangat yang bikin kamu ngerasa semua bakal baik-baik aja.",
+              c: "PT",
+            },
+          ],
+        },
+        {
+          q: 'Momen liburan bareng kayak gimana yang menurutmu paling "healing"?',
+          options: [
+            {
+              t: "Saling tukar ucapan terima kasih atau caption romantis di sosmed masing-masing.",
+              c: "WOA",
+            },
+            {
+              t: "Dia yang urus semua tiket, rute perjalanan, sampai urusan packing buat kamu.",
+              c: "AOS",
+            },
+            {
+              t: "Kalian beli barang kembaran atau barang unik buat kenang-kenangan trip itu.",
+              c: "GFT",
+            },
+            {
+              t: "Jalan-jalan santai sambil eksplor tempat baru dan ngobrolin banyak hal berdua.",
+              c: "QT",
+            },
+            {
+              t: "Duduk mepet atau senderan bahu pas lagi nikmatin sunset bareng.",
+              c: "PT",
+            },
+          ],
+        },
+        {
+          q: "Kalau lagi berantem, cara minta maaf dia yang paling bikin hati kamu luluh adalah...",
+          options: [
+            {
+              t: "Dia bilang maaf dengan tulus dan jelasin betapa berharganya kamu buat dia.",
+              c: "WOA",
+            },
+            {
+              t: "Dia nunjukin perubahan sikap dan langsung bantu beresin masalah yang ada.",
+              c: "AOS",
+            },
+            {
+              t: "Dia datang bawa bunga atau makanan kesukaanmu sebagai tanda damai.",
+              c: "GFT",
+            },
+            {
+              t: "Dia ngajak ketemuan khusus buat nyelesain masalahnya baik-baik tanpa distraksi.",
+              c: "QT",
+            },
+            {
+              t: "Dia pegang tangan kamu lembut sambil natap mata pas lagi jelasin rasa sesalnya.",
+              c: "PT",
+            },
+          ],
+        },
+        {
+          q: "Hari ulang tahun kamu tiba! Apa yang paling kamu harapkan dari dia?",
+          options: [
+            {
+              t: "Dia bikin video atau tulisan panjang yang ceritain alasan kenapa dia sayang kamu.",
+              c: "WOA",
+            },
+            {
+              t: "Dia yang effort banget nyiapin surprise atau reservasi tempat makan favoritmu.",
+              c: "AOS",
+            },
+            {
+              t: "Dapet kado yang bener-bener kamu wishlist dari lama.",
+              c: "GFT",
+            },
+            {
+              t: "Dia ngosongin jadwal seharian cuma buat jalan atau quality time sama kamu.",
+              c: "QT",
+            },
+            {
+              t: "Banyak dapet afeksi fisik kayak pelukan atau selalu deket sama kamu seharian.",
+              c: "PT",
+            },
+          ],
+        },
+        {
+          q: "Apa bentuk dukungan dia yang paling bikin kamu semangat ngejar mimpi?",
+          options: [
+            {
+              t: 'Dia selalu jadi orang pertama yang bilang: "Aku percaya kamu pasti bisa!"',
+              c: "WOA",
+            },
+            {
+              t: "Dia mau bantu riset atau ngerjain tugas-tugas teknis biar bebanmu berkurang.",
+              c: "AOS",
+            },
+            {
+              t: "Dia kasih alat atau barang yang bisa dukung hobi/progres karir kamu.",
+              c: "GFT",
+            },
+            {
+              t: "Dia dengerin ide-ide kamu dengan serius dan kasih masukan yang membangun.",
+              c: "QT",
+            },
+            {
+              t: "Kasih tepukan bangga di pundak atau pelukan pas kamu lagi capek berjuang.",
+              c: "PT",
+            },
+          ],
+        },
+        {
+          q: "Hal random mana yang paling membekas di ingatan kamu?",
+          options: [
+            {
+              t: 'Tiba-tiba dapet chat "I love you" atau "Semangat ya" di jam sibuk.',
+              c: "WOA",
+            },
+            {
+              t: "Dia berinisiatif ambilin minum atau beresin meja kamu pas kamu lagi fokus.",
+              c: "AOS",
+            },
+            {
+              t: 'Dia kasih barang kecil karena katanya barang itu "ngingetin dia sama kamu".',
+              c: "GFT",
+            },
+            {
+              t: "Diajak jalan sore muter-muter komplek cuma buat ngobrol santai.",
+              c: "QT",
+            },
+            {
+              t: "Dia ngelus rambut atau megang tangan kamu pas lagi jalan bareng.",
+              c: "PT",
+            },
+          ],
+        },
+        {
+          q: 'Kamu ngerasa paling "klik" sama dia pas momen apa?',
+          options: [
+            {
+              t: "Pas kita lagi saling puji dan jujur soal apa yang kita suka dari satu sama lain.",
+              c: "WOA",
+            },
+            {
+              t: "Pas kita kompak banget kerja sama ngerjain sesuatu (kayak masak atau beresin barang).",
+              c: "AOS",
+            },
+            {
+              t: "Pas kita saling tukar kado yang maknanya dalem banget.",
+              c: "GFT",
+            },
+            {
+              t: 'Pas kita bener-bener ngerasa "hadir" dan fokus satu sama lain tanpa gangguan.',
+              c: "QT",
+            },
+            {
+              t: "Pas ada physical touch yang natural dan bikin nyaman di mana pun kita berada.",
+              c: "PT",
+            },
+          ],
+        },
+        {
+          q: "Apa perilaku dia yang paling bikin kamu ngerasa nggak dihargai?",
+          options: [
+            {
+              t: "Dia ngomong kasar atau ngeremehin pencapaian yang udah kamu raih.",
+              c: "WOA",
+            },
+            {
+              t: "Dia cuek dan males-malesan pas tahu kamu lagi keteteran banget.",
+              c: "AOS",
+            },
+            {
+              t: "Dia nggak ada inisiatif kasih sesuatu di momen penting, bahkan lupa bawa apa-apa.",
+              c: "GFT",
+            },
+            {
+              t: "Dia sibuk main HP atau scrolling medsos pas kamu lagi pengen ngobrol serius.",
+              c: "QT",
+            },
+            {
+              t: "Dia kelihatan risih atau malah ngejauh pas kamu pengen deket secara fisik.",
+              c: "PT",
+            },
+          ],
+        },
+        {
+          q: "Lagi WFH atau nugas bareng, apa yang bikin kamu seneng?",
+          options: [
+            {
+              t: "Dia nyemangatin lewat kata-kata manis dari meja sebelah atau via chat.",
+              c: "WOA",
+            },
+            {
+              t: "Dia bawain kopi atau cemilan ke meja kamu biar kamu tetep fokus.",
+              c: "AOS",
+            },
+            {
+              t: "Dia beliin barang kecil buat nambah estetika meja kerja kamu.",
+              c: "GFT",
+            },
+            {
+              t: "Walaupun masing-masing sibuk, keberadaan dia di ruangan yang sama udah cukup.",
+              c: "QT",
+            },
+            {
+              t: "Dia sempetin pijit bahu kamu sebentar pas dia lagi lewat di belakangmu.",
+              c: "PT",
+            },
+          ],
+        },
+        {
+          q: "Pas lagi sedih, cara dia nemenin kamu yang paling ampuh adalah...",
+          options: [
+            {
+              t: "Dia kasih kata-kata penguat dan yakinin kalau semua bakal baik-baik aja.",
+              c: "WOA",
+            },
+            {
+              t: "Dia langsung gercep bantuin hal yang bikin kamu pusing atau sedih.",
+              c: "AOS",
+            },
+            {
+              t: "Dia kasih comfort food atau barang yang bisa bikin kamu senyum lagi.",
+              c: "GFT",
+            },
+            {
+              t: "Dia nemenin kamu duduk diem tanpa maksa kamu buat cerita kalau belum siap.",
+              c: "QT",
+            },
+            {
+              t: "Dia meluk kamu erat banget sampai kamu ngerasa tenang dan aman.",
+              c: "PT",
+            },
+          ],
+        },
+        {
+          q: "Kamu menilai rasa sayang dia ke kamu paling gede pas dia...",
+          options: [
+            {
+              t: "Berani ungkapin perasaannya secara terbuka lewat kata-kata.",
+              c: "WOA",
+            },
+            {
+              t: "Rela luangin tenaga buat bantu kamu meskipun dia sendiri lagi sibuk.",
+              c: "AOS",
+            },
+            {
+              t: "Inget hal-hal kecil yang kamu suka dan wujudin itu lewat sebuah benda.",
+              c: "GFT",
+            },
+            {
+              t: "Selalu jadiin waktu bareng kamu sebagai prioritas utamanya.",
+              c: "QT",
+            },
+            {
+              t: "Selalu nunjukin kasih sayang lewat sentuhan yang sopan dan hangat.",
+              c: "PT",
+            },
+          ],
+        },
+        {
+          q: "Pas kamu lagi insecure, apa yang paling kamu butuhin?",
+          options: [
+            {
+              t: "Dikasih tahu list hal-hal keren yang ada di dalam diri kamu.",
+              c: "WOA",
+            },
+            {
+              t: "Dia ngelakuin sesuatu yang nyata buat buktiin kalau kamu berharga.",
+              c: "AOS",
+            },
+            {
+              t: 'Dikasih sesuatu yang bisa jadi "jimat" pengingat kalau kamu hebat.',
+              c: "GFT",
+            },
+            {
+              t: "Diajak ke tempat tenang buat recharge energi bareng-bareng.",
+              c: "QT",
+            },
+            {
+              t: "Digenggam tangannya biar kamu ngerasa nggak sendirian ngadepin itu.",
+              c: "PT",
+            },
+          ],
+        },
+        {
+          q: 'Hadiah yang menurutmu paling "vibes"-nya romantis itu yang mana?',
+          options: [
+            {
+              t: "Love letter atau kumpulan pesan singkat yang dia simpen buat kamu.",
+              c: "WOA",
+            },
+            {
+              t: 'Voucher "Bantuan Mandiri" (misal: bebas minta anter jemput seharian).',
+              c: "AOS",
+            },
+            {
+              t: "Barang unik yang cuma kamu doang yang ngerti maksudnya.",
+              c: "GFT",
+            },
+            {
+              t: "Tiket nonton konser atau workshop bareng buat bikin memori baru.",
+              c: "QT",
+            },
+            {
+              t: "Sesuatu yang nyaman dipakai bareng, kayak hoodie atau selimut lucu.",
+              c: "PT",
+            },
+          ],
+        },
+        {
+          q: "Habis long weekend nggak ketemu, apa yang paling kamu kangenin?",
+          options: [
+            {
+              t: "Suaranya pas lagi panggil nama kamu atau bilang kangen.",
+              c: "WOA",
+            },
+            {
+              t: "Perhatian kecilnya pas dia nyiapin segala hal buat kamu.",
+              c: "AOS",
+            },
+            {
+              t: "Kejutan kecil yang biasa dia kasih pas ketemu lagi.",
+              c: "GFT",
+            },
+            {
+              t: "Waktu buat bisa ngobrol non-stop berjam-jam sama dia.",
+              c: "QT",
+            },
+            { t: "Langsung pengen peluk dia buat lepas kangen.", c: "PT" },
+          ],
+        },
+        {
+          q: 'Tindakan dia yang paling nunjukin kalau dia "ngerti" kamu banget adalah...',
+          options: [
+            {
+              t: "Dia tahu kalimat apa yang bisa bikin kamu semangat lagi tanpa menggurui.",
+              c: "WOA",
+            },
+            {
+              t: "Dia tahu kapan harus ambil alih tugas kamu tanpa perlu kamu minta tolong.",
+              c: "AOS",
+            },
+            {
+              t: "Dia kasih barang yang emang lagi kamu butuhin tapi kamu lupa beli.",
+              c: "GFT",
+            },
+            {
+              t: "Dia tahu kapan kamu lagi pengen me-time atau kapan pengen berdua aja.",
+              c: "QT",
+            },
+            {
+              t: "Dia tahu kapan kamu cuma butuh pelukan tanpa harus ditanya-tanya.",
+              c: "PT",
+            },
+          ],
+        },
+        {
+          q: 'Komunikasi harian yang paling bikin hubungan kalian "sehat" itu kalau...',
+          options: [
+            {
+              t: "Sering kasih compliment atau pujian tulus ke satu sama lain.",
+              c: "WOA",
+            },
+            {
+              t: "Saling nawarin bantuan kalau salah satu kelihatan lagi repot.",
+              c: "AOS",
+            },
+            {
+              t: "Saling kirim kejutan kecil, meskipun cuma makanan receh.",
+              c: "GFT",
+            },
+            {
+              t: "Punya ritual ngobrol sebelum tidur tanpa ada gangguan gadget.",
+              c: "QT",
+            },
+            {
+              t: "Selalu ada kontak fisik ringan, kayak rangkulan santai pas lagi jalan.",
+              c: "PT",
+            },
+          ],
+        },
+        {
+          q: "Kamu baru aja menang lomba atau dapet promosi. Reaksi dia yang paling kamu tunggu?",
+          options: [
+            {
+              t: 'Dia bilang "I\'m so proud of you!" ke semua orang atau ke kamu langsung.',
+              c: "WOA",
+            },
+            {
+              t: "Dia rayain dengan cara beresin semua urusan kamu biar kamu bisa istirahat total.",
+              c: "AOS",
+            },
+            {
+              t: "Dia kasih kado sebagai bentuk reward atas kerja keras kamu.",
+              c: "GFT",
+            },
+            {
+              t: "Dia ngajak dinner cantik berdua buat ngerayain kemenangan kamu.",
+              c: "QT",
+            },
+            {
+              t: "Kasih high-five atau pelukan bangga yang kenceng banget.",
+              c: "PT",
+            },
+          ],
+        },
+        {
+          q: 'Bagi kamu, arti "perhatian" yang sebenernya itu pas dia...',
+          options: [
+            {
+              t: "Inget detail kecil omongan kamu dan dibahas lagi pas kalian ngobrol.",
+              c: "WOA",
+            },
+            {
+              t: "Selalu siap siaga bantuin kamu kalau ada kendala teknis.",
+              c: "AOS",
+            },
+            {
+              t: 'Tiba-tiba beliin sesuatu karena "tadi pas jalan inget kamu".',
+              c: "GFT",
+            },
+            {
+              t: "Ngasih perhatian penuh (mata ke mata) pas kamu lagi cerita panjang lebar.",
+              c: "QT",
+            },
+            {
+              t: "Nggak malu buat nunjukin afeksi fisik di depan umum secara sopan.",
+              c: "PT",
+            },
+          ],
+        },
+        {
+          q: 'Apa yang paling bikin kamu ngerasa "safe and sound" di deket dia?',
+          options: [
+            {
+              t: "Janji-janji dia yang selalu ditepati dan diucapkan dengan yakin.",
+              c: "WOA",
+            },
+            {
+              t: "Konsistensi dia dalam bantuin kamu ngadepin masalah sehari-hari.",
+              c: "AOS",
+            },
+            {
+              t: "Barang-barang dari dia yang selalu kamu simpen dan bikin kamu inget dia.",
+              c: "GFT",
+            },
+            {
+              t: "Kepastian kalau dia bakal selalu punya waktu buat kamu, sesibuk apa pun dia.",
+              c: "QT",
+            },
+            {
+              t: "Rasanya pas lagi nyender di bahunya atau pas tangan kalian bertautan.",
+              c: "PT",
+            },
+          ],
+        },
+      ];
+
+      let currentQuestion = 0;
+      let scores = { WOA: 0, AOS: 0, GFT: 0, QT: 0, PT: 0 };
+
+      const categoryNames = {
+        WOA: "Words of Affirmation 💬",
+        AOS: "Acts of Service 🛠️",
+        GFT: "Receiving Gifts 🎁",
+        QT: "Quality Time ⏳",
+        PT: "Physical Touch 🤝",
+      };
+
+      const descriptions = {
+        WOA: "Kamu sangat menghargai apresiasi verbal. Kata-kata penyemangat, pujian, dan ungkapan sayang lewat kata adalah 'bensin' buat perasaanmu.",
+        AOS: "Bagi kamu, tindakan jauh lebih berarti dari sekadar janji. Kamu merasa dicintai saat seseorang mau repot-repot membantumu tanpa diminta.",
+        GFT: "Hadiah bagimu adalah simbol perhatian. Bukan soal harganya, tapi soal fakta bahwa seseorang memikirkanmu saat melihat benda tersebut.",
+        QT: "Kehadiran penuh adalah segalanya. Kamu butuh waktu di mana HP disimpan dan perhatian benar-benar tertuju padamu.",
+        PT: "Sentuhan fisik adalah caramu merasa aman. Genggaman tangan atau pelukan adalah komunikasi emosional paling kuat bagimu.",
+      };
+
+      function startQuiz() {
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const question = questions[currentQuestion];
+        document.getElementById("question-text").innerText = question.q;
+        document.getElementById("question-counter").innerText =
+          `Soal ${currentQuestion + 1} dari 20`;
+        document.getElementById("progress-indicator").style.width =
+          `${((currentQuestion + 1) / 20) * 100}%`;
+
+        const optionsContainer = document.getElementById("options-container");
+        optionsContainer.innerHTML = "";
+
+        // Randomize options
+        const shuffledOptions = [...question.options].sort(
+          () => Math.random() - 0.5,
+        );
+
+        shuffledOptions.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.className =
+            "option-btn w-full text-left p-4 rounded-xl text-gray-700 hover:bg-pink-50 hover:border-pink-200 transition-all text-sm sm:text-base";
+          btn.innerText = opt.t;
+          btn.onclick = () => handleAnswer(opt.c);
+          optionsContainer.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(category) {
+        scores[category]++;
+        currentQuestion++;
+
+        if (currentQuestion < questions.length) {
+          const quizScreen = document.getElementById("quiz-screen");
+          quizScreen.classList.remove("fade-in");
+          void quizScreen.offsetWidth; // Trigger reflow
+          quizScreen.classList.add("fade-in");
+          showQuestion();
+        } else {
+          showResults();
+        }
+      }
+
+      function showResults() {
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+
+        const resultsList = document.getElementById("results-list");
+        resultsList.innerHTML = "";
+
+        // Sort scores
+        const sortedKeys = Object.keys(scores).sort(
+          (a, b) => scores[b] - scores[a],
+        );
+        const topCategory = sortedKeys[0];
+
+        sortedKeys.forEach((key) => {
+          const percentage = (scores[key] / 20) * 100;
+          const bar = `
+                    <div>
+                        <div class="flex justify-between text-sm mb-1">
+                            <span class="font-semibold text-gray-700">${categoryNames[key]}</span>
+                            <span class="text-pink-500 font-bold">${percentage}%</span>
+                        </div>
+                        <div class="w-full bg-gray-100 h-3 rounded-full overflow-hidden">
+                            <div class="bg-pink-500 h-full rounded-full" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                `;
+          resultsList.innerHTML += bar;
+        });
+
+        document.getElementById("summary-text").innerHTML = `
+                <strong>Bahasa Utamamu: ${categoryNames[topCategory]}</strong><br><br>
+                ${descriptions[topCategory]}
+            `;
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis: Seberapa Orang Jogja Kamu?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=MedievalSharp&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --jogja-gold: #d4a017;
+        --jogja-red: #8b0000;
+        --jogja-brown: #4a2c2a;
+        --jogja-sogan: #f4e4bc;
+      }
+      body {
+        font-family: "Poppins", sans-serif;
+        background:
+          linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+          url("https://media.suara.com/pictures/300x300/2025/07/10/98172-tugu-jogja.jpg?1769518325885");
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        min-height: 100vh;
+        color: #333;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .quiz-container {
+        width: 100%;
+        max-width: 600px;
+        background: var(--jogja-sogan);
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        overflow: hidden;
+        border: 8px solid var(--jogja-brown);
+        position: relative;
+      }
+      .quiz-container::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-image: url("https://www.transparenttextures.com/patterns/batik-extra.png");
+        opacity: 0.15;
+        pointer-events: none;
+      }
+      .etnik-header {
+        background: var(--jogja-brown);
+        padding: 20px;
+        text-align: center;
+        border-bottom: 4px solid var(--jogja-gold);
+      }
+      .etnik-title {
+        font-family: "MedievalSharp", cursive;
+        color: var(--jogja-gold);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+      }
+      .option-btn {
+        transition: all 0.2s;
+        border: 2px solid #d1b894;
+        background: rgba(255, 255, 255, 0.7);
+        font-weight: 500;
+      }
+      .option-btn:hover {
+        border-color: var(--jogja-red);
+        background-color: #fff;
+        transform: translateX(5px);
+      }
+      .correct {
+        background-color: #d1fae5 !important;
+        border-color: #10b981 !important;
+        color: #065f46;
+      }
+      .wrong {
+        background-color: #fee2e2 !important;
+        border-color: #ef4444 !important;
+        color: #991b1b;
+      }
+      .progress-bar {
+        height: 10px;
+        background-color: #e5d3b3;
+        width: 100%;
+      }
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(
+          to right,
+          var(--jogja-gold),
+          var(--jogja-red)
+        );
+        transition: width 0.3s ease;
+      }
+      .hidden {
+        display: none;
+      }
+      .explanation {
+        font-size: 0.9rem;
+        margin-top: 10px;
+        padding: 15px;
+        border-radius: 8px;
+        background: #fff;
+        border: 1px dashed var(--jogja-brown);
+        color: var(--jogja-brown);
+      }
+      .floral-ornamen {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 15px 0;
+        opacity: 0.8;
+      }
+      .floral-svg {
+        width: 120px;
+        height: 30px;
+        fill: var(--jogja-gold);
+      }
+      @keyframes bounce-in {
+        0% {
+          transform: scale(0.3);
+          opacity: 0;
+        }
+        50% {
+          transform: scale(1.05);
+          opacity: 1;
+        }
+        70% {
+          transform: scale(0.9);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      .animate-result {
+        animation: bounce-in 0.8s ease-out forwards;
+      }
+    </style>
+  </head>
+  <body class="p-4">
+    <div class="quiz-container relative">
+      <div class="etnik-header">
+        <h1 class="etnik-title text-2xl font-bold">Kuis Jogja Banget</h1>
+      </div>
+
+      <!-- Start Screen -->
+      <div id="start-screen" class="p-8 text-center relative z-10">
+        <h2 class="text-3xl font-bold text-red-900 mb-2">
+          Seberapa Orang Jogja Dirimu?
+        </h2>
+        <div class="floral-ornamen">
+          <svg class="floral-svg" viewBox="0 0 100 20">
+            <path
+              d="M0,10 Q25,0 50,10 Q75,20 100,10 M10,10 Q25,5 40,10 M60,10 Q75,15 90,10"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1"
+            />
+            <circle cx="50" cy="10" r="2" fill="currentColor" />
+            <path d="M45,10 Q50,5 55,10 Q50,15 45,10" fill="currentColor" />
+          </svg>
+        </div>
+        <p class="mb-10 text-amber-900 font-medium italic">
+          "Buktikan pengetahuanmu tentang kota pelajar dan budaya."
+        </p>
+        <button
+          onclick="startQuiz()"
+          class="bg-red-900 text-white px-10 py-4 rounded-lg font-bold hover:bg-red-800 transition shadow-xl border-b-4 border-black"
+        >
+          Mulai Sekarang
+        </button>
+      </div>
+
+      <!-- Quiz Screen -->
+      <div id="quiz-screen" class="hidden relative z-10">
+        <div class="progress-bar">
+          <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <div class="p-6">
+          <div class="flex justify-between items-center mb-6">
+            <span
+              id="question-number"
+              class="text-xs font-bold uppercase tracking-widest text-amber-900"
+              >PERTANYAAN 1/20</span
+            >
+            <span
+              id="score-display"
+              class="bg-red-900 text-white px-3 py-1 rounded text-xs font-bold"
+              >SKOR: 0</span
+            >
+          </div>
+          <h2
+            id="question-text"
+            class="text-xl font-bold mb-6 text-stone-800 leading-snug"
+          >
+            Memuat pertanyaan...
+          </h2>
+          <div id="options-container" class="space-y-3"></div>
+          <div id="feedback-container" class="mt-6 hidden">
+            <div id="explanation-text" class="explanation mb-4 italic"></div>
+            <button
+              id="next-btn"
+              onclick="nextQuestion()"
+              class="w-full bg-stone-800 text-white py-3 rounded-lg font-bold hover:bg-black transition border-b-4 border-stone-600"
+            >
+              Lanjutkan
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result Screen -->
+      <div
+        id="result-screen"
+        class="hidden p-8 text-center relative z-10 animate-result"
+      >
+        <div id="result-emoji" class="text-6xl mb-4">👑</div>
+        <h2 class="text-xl font-bold text-stone-600 uppercase tracking-widest">
+          Skor Akhir Kamu
+        </h2>
+        <div
+          id="final-score"
+          class="text-8xl font-black text-red-900 my-4 drop-shadow-lg"
+        >
+          0%
+        </div>
+
+        <div class="floral-ornamen opacity-40">
+          <svg class="floral-svg" viewBox="0 0 100 20">
+            <path
+              d="M0,10 Q25,0 50,10 Q75,20 100,10 M10,10 Q25,5 40,10 M60,10 Q75,15 90,10"
+              fill="none"
+              stroke="#4a2c2a"
+              stroke-width="1"
+            />
+          </svg>
+        </div>
+
+        <div
+          class="bg-white/50 p-6 rounded-2xl border-2 border-dashed border-amber-800 mb-8"
+        >
+          <h3
+            id="rank-title"
+            class="text-2xl font-black text-red-900 mb-2 uppercase"
+          >
+            Gelar Kamu
+          </h3>
+          <p
+            id="rank-desc"
+            class="text-stone-700 font-medium italic leading-relaxed"
+          ></p>
+          <div
+            class="mt-4 pt-4 border-t border-amber-200 text-sm font-bold text-amber-900"
+          >
+            Jawaban Benar: <span id="correct-count">0</span> / 20
+          </div>
+        </div>
+
+        <button
+          onclick="location.reload()"
+          class="bg-red-900 text-white px-10 py-4 rounded-xl font-bold hover:bg-red-800 shadow-xl border-b-4 border-black transition active:translate-y-1"
+        >
+          Coba Lagi Lur!
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          q: "Garis imajiner Yogyakarta menghubungkan Gunung Merapi, Keraton, dan Laut Selatan. Apa bangunan yang menjadi titik tengah atau poros tersebut?",
+          a: [
+            "Benteng Vredeburg",
+            "Tugu Pal Putih",
+            "Titik Nol Jogja",
+            "Kraton",
+          ],
+          correct: 3,
+          exp: "Kraton Ngayogyakarta Hadiningrat merupakan titik pusat dari garis imajiner tersebut.",
+        },
+        {
+          q: "Jika kamu sedang berjalan di Stasiun Tugu dan ingin ke arah Taman Pintar, ke arah manakah kamu harus berjalan?",
+          a: [
+            "Ngidul - Ngulon",
+            "Ngidul - Ngetan",
+            "Ngetan - Ngidul",
+            "Ngetan - Ngalor",
+          ],
+          correct: 1,
+          exp: "Stasiun Tugu berada di barat laut Taman Pintar, jadi kamu harus ke selatan (ngidul) lalu ke timur (ngetan).",
+        },
+        {
+          q: "Selain Sayidan, daerah mana di Jogja yang jadi judul lagu?",
+          a: ["Kotagede", "Malioboro", "Kaliurang", "Lempuyangan"],
+          correct: 2,
+          exp: "Lagu berjudul 'Kaliurang Ahh Mantap' bergenre dangdut koplo yang juga dipopulerkan Happy Asmara.",
+        },
+        {
+          q: "Kuliner khas Jogja adalah Gudeg. Gudeg tertua di Jogja adalah...",
+          a: [
+            "Gudeg Bu Tjitro",
+            "Gudeg Bu Djuminten",
+            "Gudeg Yu Djum",
+            "Gudeg Mbok Lindu",
+          ],
+          correct: 0,
+          exp: "Gudeg Bu Tjitro 1925 sudah dirintis sejak tahun 1925 dari resep keluarga.",
+        },
+        {
+          q: "Di manakah lokasi 'Pasar Sore' yang sangat legendaris untuk berburu takjil saat bulan Ramadhan?",
+          a: ["Kauman", "Kotagede", "Prawirotaman", "Condongcatur"],
+          correct: 0,
+          exp: "Kampung Kauman terkenal dengan pasar sore Ramadhan-nya yang legendaris.",
+        },
+        {
+          q: "Apa nama ritual mencuci benda pusaka Keraton yang dilakukan setiap bulan Suro?",
+          a: ["Sekaten", "Siraman pusaka/Jamasan", "Grebeg Mulud", "Labuhan"],
+          correct: 1,
+          exp: "Jamasan atau siraman pusaka adalah upacara pembersihan benda-benda bersejarah keraton.",
+        },
+        {
+          q: "Jika seorang warga Jogja berkata 'Mlipir sithik', apa maksudnya?",
+          a: [
+            "Jalan lurus terus",
+            "Berhenti sebentar",
+            "Melipir atau lewat pinggir sedikit",
+            "Makan siang",
+          ],
+          correct: 2,
+          exp: "Mlipir berarti bergerak di pinggir atau menyamping sedikit.",
+        },
+        {
+          q: "Berikut ini adalah singkatan nama tempat di Jogja, kecuali...",
+          a: ["Paris", "SGM", "Amplaz", "Monjali"],
+          correct: 1,
+          exp: "SGM adalah singkatan dari Solo Grand Mall yang berada di Surakarta.",
+        },
+        {
+          q: "Selain pantai yang indah, Gunung Kidul sangat terkenal dengan mitos...",
+          a: [
+            "Tidak gatal makan belalang",
+            "Pengantin baru dilarang melintas jembatan",
+            "Dilarang pakai baju merah",
+            "Larangan nikah sama orang Bantul",
+          ],
+          correct: 1,
+          exp: "Mitos larangan bagi pengantin baru melintasi Jembatan Jirak sebelum 35 hari pernikahan.",
+        },
+        {
+          q: "Apa nama asli dari Tugu Jogja yang baru dibangun kembali setelah gempa 1867?",
+          a: [
+            "Tugu Golong Gilig",
+            "Tugu Monas",
+            "Tugu Proklamasi",
+            "Tugu Pal Putih",
+          ],
+          correct: 3,
+          exp: "Tugu yang kita lihat sekarang secara resmi bernama Tugu Pal Putih.",
+        },
+        {
+          q: "Kemantren adalah sebutan wilayah administratif di DIY yang setara dengan...",
+          a: ["Kelurahan", "Kecamatan", "Kota", "Kabupaten"],
+          correct: 1,
+          exp: "Khusus di wilayah Kota Yogyakarta, Kecamatan disebut sebagai Kemantren.",
+        },
+        {
+          q: "Arang Kopi Joss berasal dari kayu apa...",
+          a: ["Kayu Durian", "Kayu Sambi", "Kayu Sonokeling", "Kayu Kopi"],
+          correct: 1,
+          exp: "Arang untuk Kopi Joss biasanya menggunakan kayu Sambi karena memberikan bara yang stabil.",
+        },
+        {
+          q: "Upacara adat untuk memperingati hari lahir Nabi Muhammad SAW di Jogja disebut...",
+          a: ["Nyadran", "Sekaten", "Saparan", "Rebo Pungkasan"],
+          correct: 1,
+          exp: "Sekaten diadakan selama seminggu penuh di Alun-Alun Utara dan Keraton.",
+        },
+        {
+          q: "Mana di bawah ini yang merupakan sapaan akrab (slang) khas anak muda Jogja?",
+          a: ["Dab", "Bray", "Cuk", "Lur"],
+          correct: 0,
+          exp: "Dab berasal dari bahasa terbalik Hanacaraka yang berarti 'Mas' atau 'Mas-ku'.",
+        },
+        {
+          q: "Apa klub sepak bola di Yogyakarta yang memiliki julukan Laskar Mataram?",
+          a: [
+            "PSS Sleman",
+            "PSIM Yogyakarta",
+            "Persiba Bantul",
+            "Persikup Kulon Progo",
+          ],
+          correct: 1,
+          exp: "PSIM Yogyakarta adalah tim yang dijuluki Laskar Mataram.",
+        },
+        {
+          q: "Dimana tempat kelahiran Presiden Soeharto di Bantul?",
+          a: ["Sedayu", "Pajangan", "Sewon", "Kasihan"],
+          correct: 0,
+          exp: "Presiden Soeharto lahir di Dusun Kemusuk, Desa Argomulyo, Sedayu, Bantul.",
+        },
+        {
+          q: "Tradisi berjalan melewati dua pohon beringin kembar dengan mata tertutup disebut...",
+          a: ["Mubeng Beteng", "Masangin", "Tapa Bisu", "Geplakan"],
+          correct: 1,
+          exp: "Masangin adalah singkatan dari masuk dua beringin.",
+        },
+        {
+          q: "Apa sebutan untuk gerobak sapi yang dulu menjadi alat transportasi logistik utama di Jogja?",
+          a: ["Cikar", "Gerandong", "Pedati", "Dokar"],
+          correct: 0,
+          exp: "Cikar sapi sering terlihat membawa pasir atau batu di jalanan Jogja zaman dulu.",
+        },
+        {
+          q: "Makanan khas Kulonprogo adalah...",
+          a: ["Dawet Sambel", "Onde-onde", "Peyek Lombok", "Sate Klathak"],
+          correct: 0,
+          exp: "Dawet Sambel adalah kuliner unik khas Girimulyo, Kulon Progo.",
+        },
+        {
+          q: "Ada berapa lampu merah di sepanjang ring road Yogyakarta?",
+          a: ["20", "21", "19", "18"],
+          correct: 0,
+          exp: "Ada sekitar 20 persimpangan berlampu merah di sepanjang jalur lingkar Yogyakarta.",
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+      let canAnswer = true;
+
+      function startQuiz() {
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        showQuestion();
+      }
+
+      function showQuestion() {
+        canAnswer = true;
+        const qData = questions[currentQuestion];
+        document.getElementById("question-number").innerText =
+          `PERTANYAAN ${currentQuestion + 1}/${questions.length}`;
+        document.getElementById("question-text").innerText = qData.q;
+        document.getElementById("feedback-container").classList.add("hidden");
+        const optionsContainer = document.getElementById("options-container");
+        optionsContainer.innerHTML = "";
+        qData.a.forEach((option, index) => {
+          const btn = document.createElement("button");
+          btn.className =
+            "option-btn w-full text-left p-4 rounded-xl shadow-sm";
+          btn.innerText = `${String.fromCharCode(65 + index)}. ${option}`;
+          btn.onclick = () => checkAnswer(index, btn);
+          optionsContainer.appendChild(btn);
+        });
+        const progress = (currentQuestion / questions.length) * 100;
+        document.getElementById("progress-fill").style.width = `${progress}%`;
+      }
+
+      function checkAnswer(selectedIndex, btn) {
+        if (!canAnswer) return;
+        canAnswer = false;
+        const correctIndex = questions[currentQuestion].correct;
+        const allButtons = document.querySelectorAll(".option-btn");
+        if (selectedIndex === correctIndex) {
+          btn.classList.add("correct");
+          score++;
+        } else {
+          btn.classList.add("wrong");
+          allButtons[correctIndex].classList.add("correct");
+        }
+        document.getElementById("score-display").innerText = `SKOR: ${score}`;
+        document.getElementById("explanation-text").innerText =
+          questions[currentQuestion].exp;
+        document
+          .getElementById("feedback-container")
+          .classList.remove("hidden");
+      }
+
+      function nextQuestion() {
+        currentQuestion++;
+        if (currentQuestion < questions.length) {
+          showQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+        const percent = Math.round((score / questions.length) * 100);
+        document.getElementById("final-score").innerText = `${percent}%`;
+        document.getElementById("correct-count").innerText = score;
+
+        let rank = "";
+        let desc = "";
+        let emoji = "";
+
+        if (percent <= 30) {
+          emoji = "🚌";
+          rank = "Turis Nyasar";
+          desc =
+            "Waduh Lur, sepertinya kamu baru pertama kali mendarat di Bandara YIA ya? Yuk jalan-jalan lagi ke Malioboro!";
+        } else if (percent <= 60) {
+          emoji = "🚲";
+          rank = "Warga Pendatang";
+          desc =
+            "Lumayan lah, sudah tahu jalan ke Tugu. Tapi perlu lebih sering mlipir ke pelosok DIY biar makin mantap!";
+        } else if (percent <= 90) {
+          emoji = "🛵";
+          rank = "Cah Jogja Tenan";
+          desc =
+            "Jos Banget! Kamu fix anak Jogja. Tahu sapaan Dab dan hafal rute Ring Road luar kepala!";
+        } else {
+          emoji = "👑";
+          rank = "Lurah Jogja";
+          desc =
+            "Sembah nuwun! Kamu adalah kasepuhan Jogja. Pengetahuanmu tentang budaya kita luar biasa istimewa!";
+        }
+
+        document.getElementById("result-emoji").innerText = emoji;
+        document.getElementById("rank-title").innerText = rank;
+        document.getElementById("rank-desc").innerText = desc;
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

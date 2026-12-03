@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Kepribadian Bikini Bottom</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Quicksand", sans-serif;
+        background: #00d2ff;
+        background: linear-gradient(to bottom, #00d2ff, #3a7bd5);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .font-bubble {
+        font-family: "Fredoka One", cursive;
+      }
+      .card-spongebob {
+        background-color: #fff200;
+        border: 8px solid #f6a820;
+        box-shadow: 0 10px 0 #d48c17;
+      }
+      /* Mengatur ukuran kotak hasil agar mendekati 600x600 */
+      .result-box {
+        width: 100%;
+        max-width: 600px;
+        min-height: 600px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+      .btn-answer {
+        transition: all 0.2s;
+        border: 3px solid transparent;
+      }
+      .btn-answer:hover {
+        transform: scale(1.02);
+        background-color: #fef08a;
+        border-color: #f6a820;
+      }
+      .progress-bar {
+        transition: width 0.5s ease-in-out;
+      }
+      .character-card {
+        animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+      @keyframes popIn {
+        0% {
+          transform: scale(0.8);
+          opacity: 0;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+      .bubble {
+        position: absolute;
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        pointer-events: none;
+        animation: rise 10s infinite ease-in;
+      }
+      @keyframes rise {
+        0% {
+          bottom: -10%;
+          transform: translateX(0);
+        }
+        50% {
+          transform: translateX(50px);
+        }
+        100% {
+          bottom: 110%;
+          transform: translateX(-50px);
+        }
+      }
+      .result-image {
+        border: 6px solid #f6a820;
+        border-radius: 1.5rem;
+        width: 100%;
+        max-width: 450px; /* Ukuran gambar yang pas di dalam kotak 600px */
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        margin-bottom: 1rem;
+      }
+    </style>
+  </head>
+  <body class="p-4 overflow-x-hidden">
+    <!-- Bubble Background Elements -->
+    <div id="bubbles-container"></div>
+
+    <div class="max-w-2xl w-full relative z-10 flex justify-center">
+      <!-- Start Screen -->
+      <div
+        id="start-screen"
+        class="card-spongebob rounded-3xl p-8 text-center w-full max-w-[600px]"
+      >
+        <h1 class="font-bubble text-4xl text-blue-800 mb-4 tracking-wider">
+          SIAPA KAMU DI BIKINI BOTTOM? 🧽⭐
+        </h1>
+        <p class="text-xl text-blue-900 mb-8 font-bold">
+          Temukan jati dirimu melalui 8 pertanyaan harian!
+        </p>
+        <button
+          onclick="startQuiz()"
+          class="bg-blue-600 hover:bg-blue-700 text-white font-bubble text-2xl py-4 px-10 rounded-full shadow-lg transition-transform hover:scale-110 active:scale-95"
+        >
+          MULAI KUIS! 🚀
+        </button>
+      </div>
+
+      <!-- Quiz Screen -->
+      <div
+        id="quiz-screen"
+        class="hidden card-spongebob rounded-3xl p-6 md:p-8 w-full max-w-[600px]"
+      >
+        <div class="flex justify-between items-center mb-6">
+          <span id="question-number" class="font-bubble text-blue-800 text-xl"
+            >Pertanyaan 1/8</span
+          >
+          <div class="w-32 bg-blue-200 rounded-full h-4">
+            <div
+              id="progress-bar"
+              class="progress-bar bg-blue-600 h-4 rounded-full"
+              style="width: 12.5%"
+            ></div>
+          </div>
+        </div>
+
+        <h2
+          id="question-text"
+          class="text-2xl font-bold text-blue-900 mb-8 leading-tight h-20 flex items-center"
+        >
+          Bagaimana reaksi pertamamu saat alarm berbunyi di pagi hari?
+        </h2>
+
+        <div id="answers-container" class="space-y-3">
+          <!-- Answers -->
+        </div>
+      </div>
+
+      <!-- Result Screen (Optimized 600x600 feel) -->
+      <div
+        id="result-screen"
+        class="hidden character-card card-spongebob rounded-3xl p-6 text-center result-box"
+      >
+        <h2 class="font-bubble text-2xl text-blue-800 mb-3">
+          HASIL KAMU ADALAH...
+        </h2>
+
+        <!-- Area Gambar Karakter -->
+        <img
+          id="character-img"
+          src=""
+          alt="Hasil Karakter"
+          class="result-image shadow-xl"
+        />
+
+        <h3 id="character-name" class="font-bubble text-4xl text-blue-900 mb-1">
+          SpongeBob
+        </h3>
+        <p
+          id="character-desc"
+          class="text-lg text-blue-700 mb-4 font-bold italic"
+        >
+          Si Optimis Sejati
+        </p>
+
+        <div class="bg-white/60 rounded-xl p-4 mb-6 text-sm md:text-base">
+          <p
+            id="detailed-desc"
+            class="text-blue-900 leading-tight font-medium"
+          ></p>
+        </div>
+
+        <button
+          onclick="restartQuiz()"
+          class="bg-blue-600 hover:bg-blue-700 text-white font-bubble text-lg py-3 px-8 rounded-full shadow-lg transition-transform hover:scale-105"
+        >
+          COBA LAGI 🔄
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          q: "Bagaimana reaksi pertamamu saat alarm berbunyi di pagi hari?",
+          a: [
+            { t: "Mematikannya dan lanjut tidur lagi. 😴", p: 1 },
+            { t: "Menghela napas dan merasa kesal. 😤", p: 2 },
+            { t: "Bangun untuk cek jadwal atau uang. 💰", p: 3 },
+            { t: "Memikirkan strategi hari ini. 🧠", p: 4 },
+            { t: "Melompat! 'Aku siap!' 🏃‍♂️", p: 5 },
+          ],
+        },
+        {
+          q: "Apa yang paling penting dalam pekerjaan?",
+          a: [
+            { t: "Yang penting santai saja. 🍦", p: 1 },
+            { t: "Ketenangan tanpa gangguan. 🎷", p: 2 },
+            { t: "Gaji besar dan bonus melimpah. 💵", p: 3 },
+            { t: "Tantangan dan pengakuan. 🔬", p: 4 },
+            { t: "Membuat orang lain ceria. 🍔", p: 5 },
+          ],
+        },
+        {
+          q: "Kegiatan favorit di waktu luang?",
+          a: [
+            { t: "Rebahan menatap langit-langit. ☁️", p: 1 },
+            { t: "Berlatih hobi seni sendirian. 🎨", p: 2 },
+            { t: "Merencanakan bisnis baru. 💹", p: 3 },
+            { t: "Eksperimen atau utak-atik gadget. ⚙️", p: 4 },
+            { t: "Berpetualang bersama teman! 🗺️", p: 5 },
+          ],
+        },
+        {
+          q: "Jika ada tetangga baru di sebelahmu...",
+          a: [
+            { t: "Mungkin aku tidak akan sadar. 🐚", p: 1 },
+            { t: "Berharap mereka tidak berisik. 🤫", p: 2 },
+            { t: "Menilai potensi bisnis mereka. 🦀", p: 3 },
+            { t: "Mengamati siapa mereka. 👁️", p: 4 },
+            { t: "Menyambut dengan heboh! 🎊", p: 5 },
+          ],
+        },
+        {
+          q: "Apa pandanganmu tentang kegagalan?",
+          a: [
+            { t: "Ya sudah, waktunya tidur lagi. 🛌", p: 1 },
+            { t: "Membuktikan dunia tidak adil. ⛈️", p: 2 },
+            { t: "Kerugian yang harus diganti. 📉", p: 3 },
+            { t: "Evaluasi untuk rencana baru. 🧪", p: 4 },
+            { t: "Coba lagi dengan semangat! 🌈", p: 5 },
+          ],
+        },
+        {
+          q: "Apa 'senjata' utamamu hadapi masalah?",
+          a: [
+            { t: "Ketidakpedulian yang hakiki. 🧊", p: 1 },
+            { t: "Sarkasme dan realistis. 🤨", p: 2 },
+            { t: "Negosiasi dan perhitungan. 🤝", p: 3 },
+            { t: "Kecerdasan dan strategi. 🤠", p: 4 },
+            { t: "Ketulusan dan optimisme. ✨", p: 5 },
+          ],
+        },
+        {
+          q: "Posisi favoritmu dalam kompetisi?",
+          a: [
+            { t: "Penonton yang ketiduran. 💤", p: 1 },
+            { t: "Juri yang pelit nilai. ⚖️", p: 2 },
+            { t: "Sponsor yang cari untung. 💳", p: 3 },
+            { t: "Peserta dengan taktik matang. 📊", p: 4 },
+            { t: "Peserta yang paling heboh! 📣", p: 5 },
+          ],
+        },
+        {
+          q: "Apa yang membuatmu bangga?",
+          a: [
+            { t: "Berhasil santai seharian. 🌵", p: 1 },
+            { t: "Karya seniku terlihat sempurna. 🎭", p: 2 },
+            { t: "Melihat saldo rekening naik. 🏦", p: 3 },
+            { t: "Rencana rumitku berhasil. 🛸", p: 4 },
+            { t: "Berhasil bikin orang tertawa. ❤️", p: 5 },
+          ],
+        },
+      ];
+
+      const characterData = [
+        {
+          range: [8, 13],
+          name: "Patrick Star",
+          img: "https://media.suara.com/pictures/653x366/2026/01/29/60981-kuis-spongebob-instagramanwarmusaddadd.jpg",
+          desc: "Ahli Tidur & Filsuf Batu",
+          long: "Selamat! Kamu adalah duta rebahan Bikini Bottom. Bagimu, berpikir itu melelahkan dan 'pemujaan pada batu' adalah jalan hidup ninja. Meskipun sering dianggap polos, kesetiaanmu pada sahabat adalah harta karun yang tak ternilai!",
+        },
+        {
+          range: [14, 19],
+          name: "Squidward Tentacles",
+          img: "https://media.suara.com/pictures/653x366/2026/01/29/55941-kuis-spongebob-instagramturnretro.jpg",
+          desc: "Seniman yang Terjebak di Dunia Berisik",
+          long: "Kamu memiliki selera seni yang tinggi dan alergi pada keramaian. Bagimu, satu jam tanpa gangguan suara tawa bodoh adalah surga. Di balik sikap sinismu, kamu hanya ingin diakui sebagai seniman berbakat di antara para udang amatir!",
+        },
+        {
+          range: [20, 25],
+          name: "Tuan Krabs",
+          img: "https://media.suara.com/pictures/653x366/2026/01/29/21528-kuis-spongebob-instagrammrkrabs.jpg",
+          desc: "Sang Maestro Mata Uang",
+          long: "Bagimu, suara yang paling merdu di dunia adalah bunyi 'Kaching!' dari mesin kasir. Kamu punya insting bisnis yang tajam dan hidung yang bisa mencium bau koin dari jarak 5 kilometer. Hidup adalah tentang akumulasi kekayaan!",
+        },
+        {
+          range: [26, 31],
+          name: "Plankton",
+          img: "https://media.suara.com/pictures/653x366/2026/01/29/64518-kuis-spongebob-instagramspongebob.jpg",
+          desc: "Si Jenius Kecil dengan Rencana Besar",
+          long: "Ukuran badanmu mungkin kecil, tapi ambisimu bisa menelan seluruh lautan! Kamu adalah ahli strategi yang gigih. Meskipun rencanamu sering gagal karena hal-hal konyol, kecerdasanmu tetap di atas rata-rata. Dunia milikmu!",
+        },
+        {
+          range: [32, 36],
+          name: "Sandy Cheeks",
+          img: "https://media.suara.com/pictures/653x366/2026/01/29/20042-kuis-spongebob-instagramspongebob.jpg",
+          desc: "Ratu Karate & Profesor Texan",
+          long: "Kamu adalah perpaduan sempurna antara otak ilmuwan dan kekuatan atlet. Bagimu, tidak ada tantangan yang terlalu besar untuk dihadapi. Kamu selalu logis, berani, dan siap menghajar masalah dengan jurus karate andalanmu. Yee-haw!",
+        },
+        {
+          range: [37, 40],
+          name: "SpongeBob SquarePants",
+          img: "https://media.suara.com/pictures/653x366/2026/01/29/54375-kuis-spongebob-instagramspongebob.jpg",
+          desc: "Karyawan Teladan & Si Mesin Bahagia",
+          long: "Kamu adalah definisi dari 'Aku Siap!'. Energi positifmu meluap-luap sampai bisa mengisi baterai satu kota. Bagimu, hidup adalah petualangan ajaib dan setiap orang adalah sahabat. Tetaplah ceria, dunia butuh gelembungmu!",
+        },
+      ];
+
+      let currentQuestion = 0;
+      let totalScore = 0;
+
+      function startQuiz() {
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        showQuestion();
+        createBubbles();
+      }
+
+      function showQuestion() {
+        const q = questions[currentQuestion];
+        document.getElementById("question-number").innerText =
+          `Pertanyaan ${currentQuestion + 1}/${questions.length}`;
+        document.getElementById("question-text").innerText = q.q;
+        document.getElementById("progress-bar").style.width =
+          `${((currentQuestion + 1) / questions.length) * 100}%`;
+
+        const container = document.getElementById("answers-container");
+        container.innerHTML = "";
+
+        q.a.forEach((answer) => {
+          const btn = document.createElement("button");
+          btn.className =
+            "btn-answer w-full p-3 text-left bg-white rounded-xl text-base font-bold text-blue-900 shadow-md";
+          btn.innerText = answer.t;
+          btn.onclick = () => handleAnswer(answer.p);
+          container.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(points) {
+        totalScore += points;
+        currentQuestion++;
+
+        if (currentQuestion < questions.length) {
+          showQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+
+        const character = characterData.find(
+          (c) => totalScore >= c.range[0] && totalScore <= c.range[1],
+        );
+
+        document.getElementById("character-img").src = character.img;
+        document.getElementById("character-name").innerText = character.name;
+        document.getElementById("character-desc").innerText = character.desc;
+        document.getElementById("detailed-desc").innerText = character.long;
+      }
+
+      function restartQuiz() {
+        currentQuestion = 0;
+        totalScore = 0;
+        document.getElementById("result-screen").classList.add("hidden");
+        document.getElementById("start-screen").classList.remove("hidden");
+      }
+
+      function createBubbles() {
+        const container = document.getElementById("bubbles-container");
+        if (container.children.length > 0) return;
+        for (let i = 0; i < 15; i++) {
+          const bubble = document.createElement("div");
+          bubble.className = "bubble";
+          const size = Math.random() * 50 + 20 + "px";
+          bubble.style.width = size;
+          bubble.style.height = size;
+          bubble.style.left = Math.random() * 100 + "%";
+          bubble.style.animationDelay = Math.random() * 5 + "s";
+          bubble.style.animationDuration = Math.random() * 5 + 7 + "s";
+          container.appendChild(bubble);
+        }
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

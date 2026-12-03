@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Kuis Tokoh: Gibran Rakabuming</title>
+    <style>
+      :root {
+        --indonesia-red: #ff0000;
+        --pure-white: #ffffff;
+        --soft-gray: #f8f9fa;
+        --text-dark: #2d3436;
+        --text-muted: #636e72;
+        --border-radius: 20px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family:
+          "Inter",
+          -apple-system,
+          system-ui,
+          sans-serif;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        background-color: var(--soft-gray);
+        /* Background desktop tetap gradien */
+        background-image: linear-gradient(
+          180deg,
+          var(--indonesia-red) 40%,
+          var(--soft-gray) 40%
+        );
+        background-attachment: fixed;
+        color: var(--text-dark);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      /* Container Card - Default (Desktop/Tablet) */
+      .quiz-container {
+        width: 100%;
+        max-width: 480px;
+        background: var(--pure-white);
+        border-radius: var(--border-radius);
+        padding: 30px 25px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-height: 600px;
+        overflow: hidden;
+      }
+
+      /* --- MOBILE SPECIFIC STYLES (Full Screen App Feel) --- */
+      @media (max-width: 600px) {
+        body {
+          padding: 0;
+          background: var(--pure-white); /* Reset background body */
+          align-items: flex-start;
+        }
+
+        .quiz-container {
+          max-width: 100%;
+          min-height: 100vh; /* Full height */
+          border-radius: 0; /* Hilangkan sudut bulat kartu */
+          box-shadow: none; /* Hilangkan bayangan */
+          padding: 20px;
+          padding-top: max(
+            20px,
+            env(safe-area-inset-top)
+          ); /* Safe area notch */
+          padding-bottom: max(20px, env(safe-area-inset-bottom));
+        }
+      }
+
+      /* Start Screen */
+      #start-screen {
+        text-align: center;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .hero-img {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        border-radius: 15px;
+        margin-bottom: 25px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      }
+
+      .welcome-title {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--indonesia-red);
+        margin-bottom: 12px;
+        line-height: 1.3;
+      }
+
+      .welcome-desc {
+        font-size: 1rem;
+        color: var(--text-muted);
+        margin-bottom: 30px;
+        line-height: 1.5;
+      }
+
+      /* Quiz Header */
+      header {
+        display: none;
+        margin-bottom: 20px;
+        text-align: center;
+        padding-top: 10px;
+      }
+
+      .quiz-title-small {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--indonesia-red);
+        margin-bottom: 12px;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+      }
+
+      .progress-bar {
+        width: 100%;
+        height: 6px;
+        background: #eef2f3;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: var(--indonesia-red);
+        width: 0%;
+        transition: width 0.4s ease-out;
+        border-radius: 10px;
+      }
+
+      /* Question & Options */
+      #quiz-content {
+        display: none;
+        flex-direction: column;
+        flex: 1;
+      }
+
+      .question-text {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 25px;
+        line-height: 1.4;
+        color: #1a1a1a;
+      }
+
+      .options-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding-bottom: 20px;
+      }
+
+      .option {
+        background: #fdfdfd;
+        border: 2px solid #edeff0;
+        padding: 16px;
+        border-radius: 16px;
+        cursor: pointer;
+        transition:
+          transform 0.1s,
+          background-color 0.2s;
+        display: flex;
+        align-items: center;
+        font-weight: 600;
+        font-size: 1rem;
+        user-select: none; /* Mencegah teks terblok saat tap cepat */
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* Touch State Feedback */
+      .option:active {
+        background: #f1f3f5;
+        transform: scale(0.98);
+        border-color: #dcdedf;
+      }
+
+      .option.correct {
+        background: #e6f9f0;
+        border-color: #2ecc71;
+        color: #1b5e20;
+      }
+
+      .option.wrong {
+        background: #fff5f5;
+        border-color: #ff5252;
+        color: #b71c1c;
+      }
+
+      .option-label {
+        width: 32px;
+        height: 32px;
+        background: #edeff0;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-right: 15px;
+        font-size: 0.9rem;
+        color: var(--indonesia-red);
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .option.correct .option-label {
+        background: #2ecc71;
+        color: white;
+      }
+      .option.wrong .option-label {
+        background: #ff5252;
+        color: white;
+      }
+
+      /* Action Buttons - Sticky Bottom on Mobile */
+      .btn-action {
+        background: var(--indonesia-red);
+        color: white;
+        border: none;
+        width: 100%;
+        padding: 18px;
+        border-radius: 50px; /* Pill shape lebih modern */
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(255, 0, 0, 0.3);
+        transition:
+          transform 0.2s,
+          background 0.2s,
+          box-shadow 0.2s;
+        margin-top: auto; /* Push to bottom if container is flex column */
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      .btn-action:active {
+        transform: scale(0.96);
+        background: #cc0000;
+        box-shadow: 0 2px 8px rgba(255, 0, 0, 0.2);
+      }
+
+      /* Result Screen */
+      .result-screen {
+        display: none;
+        text-align: center;
+        flex: 1;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 20px 0;
+      }
+
+      .julukan-badge {
+        display: inline-block;
+        background: #fff1f1;
+        color: var(--indonesia-red);
+        padding: 8px 16px;
+        border-radius: 30px;
+        font-size: 0.8rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        margin-bottom: 15px;
+        letter-spacing: 0.5px;
+      }
+
+      .julukan-text {
+        font-size: 1.8rem;
+        font-weight: 900;
+        line-height: 1.2;
+        margin-bottom: 20px;
+        color: #1a1a1a;
+      }
+
+      .score-box {
+        background: #f8f9fa;
+        padding: 20px 40px;
+        border-radius: 25px;
+        margin-bottom: 25px;
+        display: inline-block;
+      }
+
+      .score-number {
+        font-size: 4.5rem;
+        font-weight: 900;
+        color: var(--indonesia-red);
+        line-height: 1;
+        display: block;
+      }
+
+      .feedback-text {
+        font-size: 1.05rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        margin-bottom: 30px;
+        line-height: 1.6;
+        max-width: 90%;
+      }
+
+      /* Animations */
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .animate-in {
+        animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      /* Delay helper for staggered animation */
+      .delay-1 {
+        animation-delay: 0.1s;
+        opacity: 0;
+      }
+      .delay-2 {
+        animation-delay: 0.2s;
+        opacity: 0;
+      }
+      .delay-3 {
+        animation-delay: 0.3s;
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="quiz-container">
+      <!-- Start Screen -->
+      <div id="start-screen" class="animate-in">
+        <img
+          src="https://media.suara.com/pictures/653x366/2025/12/11/28656-gibran-rakabuming-raka-apresiasi-ferry-irwandy-dan-praz-teguh-instagram.jpg"
+          alt="[Gambar Gibran Rakabuming Raka]"
+          class="hero-img"
+        />
+        <h1 class="welcome-title">
+          Seberapa Kenal Kamu dengan Gibran Rakabuming?
+        </h1>
+        <p class="welcome-desc">
+          Uji pengetahuanmu tentang profil dan perjalanan karir Wakil Presiden
+          RI 2024-2029.
+        </p>
+        <button class="btn-action" onclick="startQuiz()">Mulai Kuis</button>
+      </div>
+
+      <!-- Header (Progress) -->
+      <header id="quiz-header">
+        <div class="quiz-title-small">
+          Pertanyaan <span id="q-number">1</span> / 15
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress"></div>
+        </div>
+      </header>
+
+      <!-- Quiz Content -->
+      <div id="quiz-content">
+        <p class="question-text" id="question"></p>
+        <div class="options-list" id="options"></div>
+      </div>
+
+      <!-- Result Screen -->
+      <div class="result-screen" id="result">
+        <div class="julukan-badge animate-in">Hasil Akhir</div>
+        <div id="julukan-title" class="julukan-text animate-in delay-1">
+          Julukan
+        </div>
+
+        <div class="score-box animate-in delay-2">
+          <span class="score-number" id="final-score">0</span>
+          <span
+            style="
+              font-weight: 700;
+              color: #aaa;
+              font-size: 0.8rem;
+              text-transform: uppercase;
+              letter-spacing: 1px;
+            "
+            >Jawaban Benar</span
+          >
+        </div>
+
+        <p id="feedback-text" class="feedback-text animate-in delay-3"></p>
+        <button
+          class="btn-action animate-in delay-3"
+          onclick="location.reload()"
+        >
+          Main Lagi
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          q: "Siapakah Gibran Rakabuming Raka?",
+          o: [
+            "Pengusaha kuliner saja",
+            "Wali Kota Jakarta",
+            "Menteri Pendidikan",
+            "Wakil Presiden RI 2024–2029",
+          ],
+          a: 3,
+        },
+        {
+          q: "Gibran Rakabuming Raka lahir pada tanggal berapa?",
+          o: [
+            "17 Agustus 1990",
+            "1 Oktober 1987",
+            "5 Mei 1986",
+            "1 Januari 1985",
+          ],
+          a: 1,
+        },
+        {
+          q: "Di kota mana Gibran dilahirkan?",
+          o: ["Surakarta (Solo)", "Jakarta", "Bandung", "Yogyakarta"],
+          a: 0,
+        },
+        {
+          q: "Sebelum terjun ke politik, Gibran dikenal sebagai…",
+          o: ["Guru", "Dokter", "Pengusaha kuliner", "Atlet"],
+          a: 2,
+        },
+        {
+          q: "Apa jabatan politik pertama yang diemban Gibran?",
+          o: [
+            "Gubernur Jawa Tengah",
+            "Menteri Pariwisata",
+            "Wakil Presiden",
+            "Wali Kota Surakarta",
+          ],
+          a: 3,
+        },
+        {
+          q: "Pada tahun berapa Gibran mulai menjabat sebagai Wali Kota Surakarta?",
+          o: ["2020", "2022", "2021", "2019"],
+          a: 2,
+        },
+        {
+          q: "Siapa pasangan Gibran dalam Pemilihan Presiden 2024?",
+          o: [
+            "Ganjar Pranowo",
+            "Anies Baswedan",
+            "Prabowo Subianto",
+            "Agus Harimurti Yudhoyono",
+          ],
+          a: 2,
+        },
+        {
+          q: "Gibran dikenal sebagai Wakil Presiden termuda dalam sejarah Indonesia. Benar atau salah?",
+          o: ["Salah", "Benar"],
+          a: 1,
+        },
+        {
+          q: "Siapakah ayah dari Gibran Rakabuming Raka?",
+          o: [
+            "Joko Widodo",
+            "Susilo Bambang Yudhoyono",
+            "Prabowo Subianto",
+            "Mahfud MD",
+          ],
+          a: 0,
+        },
+        {
+          q: "Selain politik dan bisnis, Gibran aktif menggunakan media apa untuk berkomunikasi?",
+          o: [
+            "Televisi saja",
+            "Media sosial dan platform digital",
+            "Surat kabar",
+            "Radio",
+          ],
+          a: 1,
+        },
+        {
+          q: "Gibran menikah dengan siapa?",
+          o: [
+            "Selvi Ananda",
+            "Kahiyang Ayu",
+            "Iriana Joko Widodo",
+            "Airin Rachmi Diany",
+          ],
+          a: 0,
+        },
+        {
+          q: "Berapa anak yang dimiliki Gibran Rakabuming Raka?",
+          o: ["3", "1", "2", "4"],
+          a: 2,
+        },
+        {
+          q: "Gibran menempuh pendidikan di luar negeri, salah satunya di…",
+          o: [
+            "Univ. Technology Insearch, Australia",
+            "Oxford, Inggris",
+            "Harvard, AS",
+            "National Univ. of Singapore",
+          ],
+          a: 0,
+        },
+        {
+          q: "Salah satu usaha kuliner Gibran yang terkenal adalah…",
+          o: ["Sang Pisang", "Bakmi GM", "Es Teler 77", "Markobar"],
+          a: 3,
+        },
+        {
+          q: "Gibran dikenal aktif di media sosial. Platform mana yang sering digunakan?",
+          o: ["Instagram", "TikTok", "YouTube", "Semua jawaban benar"],
+          a: 3,
+        },
+      ];
+
+      let currentIdx = 0;
+      let score = 0;
+      let canAnswer = true;
+
+      const startScreen = document.getElementById("start-screen");
+      const quizHeader = document.getElementById("quiz-header");
+      const quizContent = document.getElementById("quiz-content");
+      const resultScreen = document.getElementById("result");
+      const progressFill = document.getElementById("progress");
+      const qNumberText = document.getElementById("q-number");
+      const questionText = document.getElementById("question");
+      const optionsDiv = document.getElementById("options");
+
+      function startQuiz() {
+        startScreen.style.display = "none";
+        quizHeader.style.display = "block";
+        quizContent.style.display = "flex";
+        loadQuestion();
+      }
+
+      function loadQuestion() {
+        canAnswer = true;
+        const q = questions[currentIdx];
+
+        qNumberText.innerText = currentIdx + 1;
+        progressFill.style.width = `${((currentIdx + 1) / questions.length) * 100}%`;
+
+        questionText.innerText = q.q;
+        questionText.classList.remove("animate-in");
+        void questionText.offsetWidth; // trigger reflow
+        questionText.classList.add("animate-in");
+
+        optionsDiv.innerHTML = "";
+        q.o.forEach((opt, i) => {
+          const btn = document.createElement("div");
+          btn.className = "option animate-in";
+          btn.style.animationDelay = i * 0.05 + "s";
+          btn.innerHTML = `<span class="option-label">${String.fromCharCode(65 + i)}</span> ${opt}`;
+          btn.onclick = () => handleChoice(i, btn);
+          optionsDiv.appendChild(btn);
+        });
+      }
+
+      function handleChoice(idx, el) {
+        if (!canAnswer) return;
+        canAnswer = false;
+
+        const correct = questions[currentIdx].a;
+        if (idx === correct) {
+          score++;
+          el.classList.add("correct");
+        } else {
+          el.classList.add("wrong");
+          optionsDiv.children[correct].classList.add("correct");
+        }
+
+        // Delay untuk melihat jawaban
+        setTimeout(() => {
+          currentIdx++;
+          if (currentIdx < questions.length) {
+            loadQuestion();
+          } else {
+            showResult();
+          }
+        }, 1000);
+      }
+
+      function showResult() {
+        quizHeader.style.display = "none";
+        quizContent.style.display = "none";
+        resultScreen.style.display = "flex"; // Flex untuk centering
+
+        document.getElementById("final-score").innerText = score;
+
+        let julukan = "";
+        let feedback = "";
+
+        if (score === 15) {
+          julukan = "Sobat Ambyar Garis Keras 🏆";
+          feedback =
+            "Gila! Kamu tahu segalanya tentang Mas Gibran. Kamu fiks tim sukses tersembunyi!";
+        } else if (score >= 12) {
+          julukan = "Warga Solo Teladan 👏";
+          feedback =
+            "Keren banget! Pengetahuanmu hampir sempurna. Sepertinya kamu rajin baca berita!";
+        } else if (score >= 8) {
+          julukan = "Penggemar Martabak 🥘";
+          feedback =
+            "Lumayan lah! Kamu kenal Mas Gibran, tapi kayaknya lebih fokus ke bisnis kulinernya ya?";
+        } else if (score >= 4) {
+          julukan = "Netizen Iseng 📱";
+          feedback =
+            "Wah, kamu cuma tahu permukaannya aja nih. Butuh lebih banyak scroll berita!";
+        } else {
+          julukan = "Wisatawan Nyasar 🗺️";
+          feedback =
+            "Aduh parah! Kamu kayaknya harus mulai cari tahu lebih banyak soal Wapres kita.";
+        }
+
+        document.getElementById("julukan-title").innerText = julukan;
+        document.getElementById("feedback-text").innerText = feedback;
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

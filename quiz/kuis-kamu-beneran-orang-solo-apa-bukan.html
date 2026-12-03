@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Trivia Solo - Seberapa Solo Kamu?</title>
+    <style>
+      :root {
+        --primary: #8d6e63;
+        --secondary: #5d4037;
+        --bg: #fdfaf6;
+        --text: #333;
+        --white: #ffffff;
+        --accent: #d4a373;
+      }
+
+      * {
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background-color: var(--bg);
+        color: var(--text);
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      #quiz-container {
+        background: var(--white);
+        max-width: 600px;
+        width: 100%;
+        padding: 40px;
+        border-radius: 15px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+        text-align: center;
+      }
+
+      h1 {
+        color: var(--secondary);
+        margin-bottom: 10px;
+        font-size: 24px;
+      }
+
+      p.subtitle {
+        color: #777;
+        margin-bottom: 30px;
+      }
+
+      .progress-bar {
+        height: 6px;
+        background: #eee;
+        border-radius: 3px;
+        margin-bottom: 30px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: var(--accent);
+        width: 0%;
+        transition: width 0.3s ease;
+      }
+
+      .question {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 25px;
+        line-height: 1.5;
+        text-align: left;
+      }
+
+      .options {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .option-btn {
+        padding: 15px 20px;
+        border: 2px solid #eee;
+        border-radius: 10px;
+        background: none;
+        cursor: pointer;
+        text-align: left;
+        font-size: 16px;
+        transition: all 0.2s ease;
+      }
+
+      .option-btn:hover {
+        border-color: var(--accent);
+        background-color: #fffaf4;
+      }
+
+      .option-btn.selected {
+        border-color: var(--primary);
+        background-color: var(--primary);
+        color: white;
+      }
+
+      #result-container {
+        display: none;
+      }
+
+      .score-circle {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        border: 8px solid var(--accent);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0 auto 20px;
+        font-size: 32px;
+        font-weight: bold;
+        color: var(--secondary);
+      }
+
+      .category-title {
+        font-size: 22px;
+        font-weight: bold;
+        color: var(--primary);
+        margin-bottom: 10px;
+      }
+
+      .category-desc {
+        line-height: 1.6;
+        color: #555;
+        margin-bottom: 30px;
+      }
+
+      button.main-btn {
+        background-color: var(--secondary);
+        color: white;
+        border: none;
+        padding: 15px 30px;
+        border-radius: 8px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: opacity 0.2s;
+      }
+
+      button.main-btn:hover {
+        opacity: 0.9;
+      }
+
+      .fade-in {
+        animation: fadeIn 0.5s ease-in;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="quiz-container">
+      <!-- Start Screen -->
+      <div id="start-screen">
+        <h1>KUIS: Kamu Beneran Orang Solo Apa Bukan?</h1>
+        <p class="subtitle">
+          Seberapa "Solo" kamu sebenarnya? Buktikan pengetahuanmu tentang Kota
+          Bengawan!
+        </p>
+        <button class="main-btn" onclick="startQuiz()">Mulai Kuis</button>
+      </div>
+
+      <!-- Quiz Screen -->
+      <div id="quiz-screen" style="display: none">
+        <div class="progress-bar">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <div id="question-box" class="fade-in">
+          <div class="question" id="question-text"></div>
+          <div class="options" id="options-container"></div>
+        </div>
+      </div>
+
+      <!-- Result Screen -->
+      <div id="result-container" class="fade-in">
+        <h1>Hasil Akhir</h1>
+        <div class="score-circle" id="final-score">0</div>
+        <div class="category-title" id="category-title">Kategori</div>
+        <p class="category-desc" id="category-desc"></p>
+        <button class="main-btn" onclick="resetQuiz()">Ulangi Kuis</button>
+      </div>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          q: "Apa singkatan dari UNS, kampus kebanggaan wong Solo?",
+          options: [
+            "Universitas Negeri Surakarta",
+            "Universitas Nasional Surakarta",
+            "Universitas Sebelas Maret",
+            "Universitas Sembilan Surakarta",
+            "Universitas Solo Nusantara",
+          ],
+          correct: 2,
+        },
+        {
+          q: "Apa makanan khas Solo yang terinspirasi dari kuliner Belanda (steak Jawa)?",
+          options: [
+            "Timlo Solo",
+            "Selat Solo",
+            "Tengkleng",
+            "Nasi Liwet",
+            "Brambang Asem",
+          ],
+          correct: 1,
+        },
+        {
+          q: "Di mana kamu bisa melihat kereta api uap kuno (Jaladara) melintas di tengah jalan protokol?",
+          options: [
+            "Jalan Adi Sucipto",
+            "Jalan Slamet Riyadi",
+            "Jalan Solo-Jogja",
+            "Depan Stasiun Balapan",
+            "Di dalam Keraton",
+          ],
+          correct: 1,
+        },
+        {
+          q: "Kamu dianggap belum 'sah' main ke Pasar Gede kalau belum antre beli...",
+          options: [
+            "Es Dawet Telasih Bu Dermi",
+            "Sepatu kulit",
+            "Batik tulis motif parang",
+            "Bakso bakar",
+            "Jamu gendong",
+          ],
+          correct: 0,
+        },
+        {
+          q: "Sesuai dengan peta politik terakhir, siapa Wali Kota Solo yang menjabat di tahun 2026?",
+          options: [
+            "Gibran Rakabuming Raka",
+            "Teguh Prakosa",
+            "Respati Ardi",
+            "FX Hadi Rudyatmo",
+            "Astrid Widayani",
+          ],
+          correct: 2,
+        },
+        {
+          q: "Apa sebutan untuk sate tempe gembus yang dulunya makanan rakyat jelata?",
+          options: [
+            "Sate Buntel",
+            "Sate Kere",
+            "Sate Ayam Ponorogo",
+            "Sate Kalong",
+            "Sate Gule",
+          ],
+          correct: 1,
+        },
+        {
+          q: "Apa sebutan akrab untuk transportasi bus biru andalan warga Solo?",
+          options: [
+            "Trans Jakarta",
+            "BST (Batik Solo Trans)",
+            "Kopaja",
+            "Ethes",
+            "Solo Sky",
+          ],
+          correct: 1,
+        },
+        {
+          q: "Karakter Es Teh di wedangan Solo biasanya dikenal dengan istilah...",
+          options: [
+            "Tawar Encer",
+            "Nasgitel (Panas, Wangi, Sepat, Kenthel)",
+            "Teh Susu",
+            "Dingin Tanpa Gula",
+            "Teh Hijau",
+          ],
+          correct: 1,
+        },
+        {
+          q: "Setiap hari Minggu pagi, warga Solo berkumpul di Jalan Slamet Riyadi untuk...",
+          options: [
+            "Demo masak",
+            "Car Free Day (CFD)",
+            "Balap lari",
+            "Kirab budaya",
+            "Pasar kaget",
+          ],
+          correct: 1,
+        },
+        {
+          q: "Tokoh legendaris pencipta lagu 'Bengawan Solo' adalah...",
+          options: [
+            "Didi Kempot",
+            "Gesang",
+            "Waljinah",
+            "Rhoma Irama",
+            "Ki Anom Suroto",
+          ],
+          correct: 1,
+        },
+        {
+          q: "Pasar mana yang paling pas dikunjungi jika kamu mencari barang antik dan lawasan?",
+          options: [
+            "Pasar Klewer",
+            "Pasar Triwindu",
+            "Pasar Legi",
+            "Pasar Gading",
+            "Pasar Nusukan",
+          ],
+          correct: 1,
+        },
+        {
+          q: "Monumen Pers yang bersejarah terletak di dekat...",
+          options: [
+            "Stasiun Purwosari",
+            "Terminal Tirtonadi",
+            "Kawasan Gajah Ngambung",
+            "Hotel Novotel / RS PKU",
+            "Bandara",
+          ],
+          correct: 3,
+        },
+        {
+          q: "Kuliner dessert berisi bola tepung beras dan serabi kecil dengan santan adalah...",
+          options: [
+            "Jenang Lemu",
+            "Gempol Pleret",
+            "Es Dawet",
+            "Serabi Notosuman",
+            "Lenjongan",
+          ],
+          correct: 1,
+        },
+        {
+          q: "Malam 1 Suro di Solo sangat identik dengan...",
+          options: [
+            "Pesta kembang api",
+            "Kirab Kebo Bule (Kyai Slamet)",
+            "Lomba makan",
+            "Konser musik",
+            "Pawai obor",
+          ],
+          correct: 1,
+        },
+        {
+          q: "Apa slogan pariwisata resmi Kota Solo?",
+          options: [
+            "Solo The Spirit of Java",
+            "Solo Never Dies",
+            "Solo Kota Berhati Nyaman",
+            "Solo Istimewa",
+            "Solo Authentic City",
+          ],
+          correct: 0,
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+
+      function startQuiz() {
+        document.getElementById("start-screen").style.display = "none";
+        document.getElementById("quiz-screen").style.display = "block";
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const q = questions[currentQuestion];
+        const qText = document.getElementById("question-text");
+        const optionsContainer = document.getElementById("options-container");
+        const progressFill = document.getElementById("progress-fill");
+
+        progressFill.style.width = `${(currentQuestion / questions.length) * 100}%`;
+
+        qText.innerText = `${currentQuestion + 1}. ${q.q}`;
+        optionsContainer.innerHTML = "";
+
+        q.options.forEach((opt, index) => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn";
+          btn.innerText = opt;
+          btn.onclick = () => selectOption(index);
+          optionsContainer.appendChild(btn);
+        });
+      }
+
+      function selectOption(index) {
+        if (index === questions[currentQuestion].correct) {
+          score++;
+        }
+
+        currentQuestion++;
+
+        if (currentQuestion < questions.length) {
+          const box = document.getElementById("question-box");
+          box.classList.remove("fade-in");
+          void box.offsetWidth; // Trigger reflow
+          box.classList.add("fade-in");
+          showQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("quiz-screen").style.display = "none";
+        document.getElementById("result-container").style.display = "block";
+        document.getElementById("final-score").innerText = score;
+
+        let title = "";
+        let desc = "";
+
+        if (score <= 5) {
+          title = "Turis Nyasar";
+          desc =
+            "Kamu mungkin cuma lewat Solo pas naik bus malam. Kamu tahu Solo itu ada, tapi jiwamu belum 'nyambung'. Yuk, agendakan liburan ke sini lagi!";
+        } else if (score <= 10) {
+          title = "Cah Simpang Lima (Pendatang)";
+          desc =
+            "Kamu sudah mulai akrab sama suasana Solo. Mungkin kamu perantauan atau sering dinas ke sini. Kamu sudah tahu enaknya teh Solo, tapi masih sering Google Maps.";
+        } else if (score <= 14) {
+          title = "Wong Solo Tenan";
+          desc =
+            "Mantap! Kamu asli atau sudah lama menetap di Solo. Kamu tahu rincian kuliner, hafal jalanan, dan tahu siapa pemimpin kotamu. Kamu punya 'vibe' Solo yang kental.";
+        } else {
+          title = "Sesepuh Solo / Legenda Hidup";
+          desc =
+            "Darahmu isinya mungkin teh Nasgitel. Kamu bukan cuma tahu Solo, kamu adalah kamus berjalan. Kamu bisa membedakan mana Selat Solo yang asli hanya dari aromanya!";
+        }
+
+        document.getElementById("category-title").innerText = title;
+        document.getElementById("category-desc").innerText = desc;
+      }
+
+      function resetQuiz() {
+        currentQuestion = 0;
+        score = 0;
+        document.getElementById("result-container").style.display = "none";
+        document.getElementById("start-screen").style.display = "block";
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

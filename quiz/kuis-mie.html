@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Mie Karakter: Mie Apa yang Kamu Banget</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Quicksand", sans-serif;
+        background-color: #f5f5dc; /* Cream Background */
+        background-image: radial-gradient(#e5e7eb 0.5px, transparent 0.5px);
+        background-size: 20px 20px;
+      }
+      .heading-font {
+        font-family: "Fredoka One", cursive;
+      }
+      .quiz-card {
+        background-color: #ffffff;
+        border: 4px solid #facc15;
+        position: relative;
+      }
+      /* Hiasan Mie Gelombang */
+      .noodle-decoration {
+        position: absolute;
+        width: 100%;
+        height: 10px;
+        background: repeating-linear-gradient(
+          90deg,
+          #facc15,
+          #facc15 10px,
+          #eab308 10px,
+          #eab308 20px
+        );
+        bottom: 0;
+        left: 0;
+      }
+      .option-btn {
+        transition: all 0.2s ease;
+        border: 2px solid #e5e7eb;
+      }
+      .option-btn:hover {
+        transform: scale(1.02);
+        background-color: #fef9c3;
+        border-color: #facc15;
+        color: #b91c1c;
+      }
+      .option-btn.selected {
+        background-color: #ef4444;
+        color: white;
+        border-color: #b91c1c;
+      }
+      .progress-bar {
+        transition: width 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+      .floating {
+        animation: floating 3s ease-in-out infinite;
+      }
+      @keyframes floating {
+        0% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+        100% {
+          transform: translateY(0px);
+        }
+      }
+      .bowl-icon {
+        filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.1));
+      }
+      .img-container {
+        width: 100%;
+        height: 200px;
+        overflow: hidden;
+        border-bottom: 4px solid #facc15;
+      }
+      .cover-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .result-img-container {
+        width: 100%;
+        height: 220px;
+        border-radius: 1.5rem;
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+        border: 4px solid #facc15;
+        position: relative;
+      }
+      .result-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex items-center justify-center p-4">
+    <div
+      id="quiz-container"
+      class="max-w-md w-full quiz-card rounded-[2rem] shadow-2xl overflow-hidden"
+    >
+      <!-- Welcome Screen -->
+      <div id="welcome-screen" class="relative">
+        <div class="img-container">
+          <img
+            src="https://media.suara.com/pictures/653x366/2025/10/11/37122-mie-setan.jpg"
+            alt="Cover Mie"
+            class="cover-img"
+          />
+        </div>
+        <div class="p-8 text-center">
+          <div class="bowl-icon text-5xl mb-4 floating">🍜</div>
+          <h1 class="heading-font text-3xl text-red-600 mb-3 leading-tight">
+            Mie Apa yang<br />Kamu Banget?
+          </h1>
+          <p class="text-gray-700 mb-8 font-medium italic text-sm">
+            "Kepribadianmu sedalam kuah ramen atau seinstan Indomie?" 🥢✨
+          </p>
+
+          <button
+            onclick="startQuiz()"
+            class="heading-font bg-red-600 hover:bg-red-700 text-white py-4 px-12 rounded-2xl text-xl transition-all shadow-[0_6px_0_rgb(153,27,27)] active:shadow-none active:translate-y-[6px]"
+          >
+            MULAI KUIS 🚀
+          </button>
+
+          <div class="mt-8 flex justify-center gap-6 text-2xl opacity-70">
+            <span>🥚</span><span>🥬</span><span>🌶️</span><span>🥢</span>
+          </div>
+        </div>
+        <div class="noodle-decoration"></div>
+      </div>
+
+      <!-- Quiz Screen -->
+      <div id="quiz-screen" class="hidden">
+        <div class="bg-yellow-400 p-6">
+          <div class="flex justify-between items-center mb-3">
+            <span class="heading-font text-red-800 text-sm tracking-widest"
+              >SOAL <span id="current-index">1</span>/10</span
+            >
+            <span class="text-2xl">🍥</span>
+          </div>
+          <div class="w-full bg-white/50 rounded-full h-3">
+            <div
+              id="progress"
+              class="bg-red-600 h-3 rounded-full progress-bar"
+              style="width: 10%"
+            ></div>
+          </div>
+        </div>
+
+        <div class="p-8">
+          <h2
+            id="question-text"
+            class="text-xl font-bold text-gray-800 mb-8 leading-snug"
+          >
+            Pertanyaan...
+          </h2>
+          <div id="options-container" class="space-y-4">
+            <!-- Options injected here -->
+          </div>
+        </div>
+        <div class="noodle-decoration"></div>
+      </div>
+
+      <!-- Result Screen -->
+      <div id="result-screen" class="hidden p-10 text-center relative">
+        <div class="result-img-container shadow-lg">
+          <img
+            id="result-photo"
+            src=""
+            alt="Foto Mie"
+            class="result-img"
+            onerror="
+              this.src = 'https://via.placeholder.com/500x300?text=Foto+Mie'
+            "
+          />
+          <span
+            id="result-emoji"
+            class="absolute bottom-2 right-2 text-4xl bg-white rounded-full p-2 shadow-md border border-yellow-400"
+            >🍜</span
+          >
+        </div>
+
+        <p
+          class="text-red-500 font-bold uppercase tracking-[0.2em] text-xs mb-1"
+        >
+          FIX, KAMU ADALAH...
+        </p>
+        <h2
+          id="result-title"
+          class="heading-font text-3xl text-gray-800 mb-4 underline decoration-yellow-400 decoration-4"
+        >
+          Nama Mie
+        </h2>
+
+        <div
+          class="bg-orange-50 rounded-2xl p-5 mb-6 border-2 border-dashed border-red-200"
+        >
+          <p
+            id="result-desc"
+            class="text-gray-700 leading-relaxed font-medium text-sm"
+          >
+            Deskripsi hasil...
+          </p>
+        </div>
+
+        <button
+          onclick="resetQuiz()"
+          class="heading-font text-red-600 border-2 border-red-600 py-3 px-8 rounded-xl hover:bg-red-50 transition-all"
+        >
+          Main Lagi 🔄
+        </button>
+        <div class="noodle-decoration"></div>
+      </div>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          q: "Apa reaksi pertamamu kalau lihat saldo ATM tinggal Rp 10.000? 💸",
+          options: [
+            {
+              text: "Tetap tenang, cari warung mie ayam gerobakan yang porsinya kuli.",
+              type: "A",
+            },
+            {
+              text: "Bikin status estetik 'Financial Detox' padahal emang bokek.",
+              type: "B",
+            },
+            {
+              text: "Langsung lari ke minimarket, stok Indomie adalah kunci bertahan hidup!",
+              type: "C",
+            },
+            {
+              text: "Pinjam kartu kredit teman, gengsi dong kalau makan murah.",
+              type: "D",
+            },
+            {
+              text: "Cari nasi goreng tapi mienya dibanyakin biar kenyang pol.",
+              type: "E",
+            },
+          ],
+        },
+        {
+          q: "Lagi PDKT nih, tempat kencan pertama idealmu di mana? 💌",
+          options: [
+            {
+              text: "Warung tenda pinggir jalan, biar tahu dia mau diajak susah atau nggak.",
+              type: "A",
+            },
+            {
+              text: "Resto Jepang yang lampunya remang-remang biar kelihatan cakep.",
+              type: "B",
+            },
+            {
+              text: "Masak mie bareng di rumah, lebih intim dan hemat.",
+              type: "C",
+            },
+            {
+              text: "Cafe Italian Rooftop dengan pemandangan kota.",
+              type: "D",
+            },
+            {
+              text: "Pasar malam, nyobain semua jajanan unik yang ada.",
+              type: "E",
+            },
+          ],
+        },
+        {
+          q: "Gimana caramu menghadapi hater yang julid di sosmed? 🐍",
+          options: [
+            {
+              text: "Nggak dibaca, mending lanjut tidur atau makan.",
+              type: "A",
+            },
+            {
+              text: "Post foto keren tanpa caption, biar dia makin iri.",
+              type: "B",
+            },
+            {
+              text: "Langsung 'goreng' balik dengan kata-kata pedas!",
+              type: "C",
+            },
+            {
+              text: "Balas pakai bahasa Inggris biar kelihatan intelek.",
+              type: "D",
+            },
+            {
+              text: "Blokir aja, hidup udah ribet nggak usah ditambah drama.",
+              type: "E",
+            },
+          ],
+        },
+        {
+          q: "Pilih superpower yang paling berguna buatmu saat ini: ⚡",
+          options: [
+            { text: "Bisa kenyang cuma dengan minum air putih.", type: "A" },
+            {
+              text: "Wajah selalu terlihat glowing tanpa skincare.",
+              type: "B",
+            },
+            { text: "Bisa masak apapun dalam waktu 3 menit!", type: "C" },
+            { text: "Bisa terbang gratis ke Eropa kapan saja.", type: "D" },
+            {
+              text: "Badan lentur kayak karet biar nggak gampang pegel.",
+              type: "E",
+            },
+          ],
+        },
+        {
+          q: "Kalau kamu jadi bumbu dapur, kamu bakal jadi apa? 🧂",
+          options: [
+            {
+              text: "Kecap manis, karena hidup harus selalu berakhir manis.",
+              type: "A",
+            },
+            { text: "Minyak wijen, wanginya mahal dan berkelas.", type: "B" },
+            {
+              text: "Micin, karena kehadiranku bikin semuanya jadi enak!",
+              type: "C",
+            },
+            {
+              text: "Bubuk oregano, biar ada aroma-aroma luar negeri.",
+              type: "D",
+            },
+            {
+              text: "Saus tiram, gurih dan bikin masakan jadi spesial.",
+              type: "E",
+            },
+          ],
+        },
+        {
+          q: "Apa yang kamu lakukan kalau terjebak hujan deras di kantor? ⛈️",
+          options: [
+            {
+              text: "Nunggu reda sambil ngobrol sama OB atau satpam.",
+              type: "A",
+            },
+            {
+              text: "Bikin video cinematic hujan lewat jendela kantor.",
+              type: "B",
+            },
+            { text: "Buka laci darurat, seduh mie instan cup.", type: "C" },
+            {
+              text: "Pesan taksi online mewah biar nggak kena becek.",
+              type: "D",
+            },
+            {
+              text: "Terobos aja pakai jas hujan, yang penting cepat pulang.",
+              type: "E",
+            },
+          ],
+        },
+        {
+          q: "Gimana gaya fotomu kalau lagi liburan? 📸",
+          options: [
+            { text: "Foto candid makan di pinggir jalan.", type: "A" },
+            {
+              text: "Pose ala model majalah, diedit pakai filter premium.",
+              type: "B",
+            },
+            {
+              text: "Foto rame-rame bareng teman, yang penting seru.",
+              type: "C",
+            },
+            {
+              text: "Foto pemandangan atau arsitektur tanpa muka sendiri.",
+              type: "D",
+            },
+            { text: "Foto makanan unik dari berbagai sudut.", type: "E" },
+          ],
+        },
+        {
+          q: "Kamu lebih suka bekerja dalam kondisi yang gimana? 💻",
+          options: [
+            {
+              text: "Santai, bisa sambil dengerin radio atau podcast.",
+              type: "A",
+            },
+            { text: "Rapih, meja bersih, dan ada aromaterapi.", type: "B" },
+            {
+              text: "Sistem kebut semalam, makin mepet makin kreatif.",
+              type: "C",
+            },
+            {
+              text: "High pressure, biar jiwa kompetitifku keluar.",
+              type: "D",
+            },
+            {
+              text: "Fleksibel, bisa dikerjain di mana aja asal ada wifi.",
+              type: "E",
+            },
+          ],
+        },
+        {
+          q: "Pilih satu kata yang paling mendeskripsikan dirimu: 🔤",
+          options: [
+            { text: "Legenda", type: "A" },
+            { text: "Estetik", type: "B" },
+            { text: "Andalan", type: "C" },
+            { text: "Elegan", type: "D" },
+            { text: "Eksentrik", type: "E" },
+          ],
+        },
+        {
+          q: "Apa pesan terakhirmu buat yang lagi ngerjain kuis ini? 😂",
+          options: [
+            {
+              text: "Hidup itu kayak mie, jangan dibawa lurus terus.",
+              type: "A",
+            },
+            {
+              text: "Penampilan itu penting, isi otak lebih penting.",
+              type: "B",
+            },
+            {
+              text: "Mie instan itu nikmat, tapi jangan lupa makan sayur.",
+              type: "C",
+            },
+            { text: "Kualitas selalu menang atas kuantitas.", type: "D" },
+            {
+              text: "Jadilah dirimu sendiri, meski agak lebar dikit.",
+              type: "E",
+            },
+          ],
+        },
+      ];
+
+      const results = {
+        A: {
+          title: "Si Mie Ayam",
+          emoji: "🥢",
+          img: "https://media.suara.com/pictures/653x366/2025/04/07/14333-mie-ayam.jpg",
+          desc: "Kamu adalah tipe yang setia, rendah hati, dan gampang banget bergaul sama siapa aja. Nggak perlu mewah, yang penting tulus. Kamu itu 'comfort food' versi manusia—selalu bikin tenang dan nggak pernah ngebosenin!",
+        },
+        B: {
+          title: "Si Ramen",
+          emoji: "🍜",
+          img: "https://media.suara.com/pictures/653x366/2025/03/22/35169-chicken-chashu-gulai-ramen.jpg",
+          desc: "Kamu itu perfeksionis dan estetik parah! Kamu menghargai setiap detail dan proses yang mendalam. Buat kamu, penampilan dan kualitas itu paket lengkap yang nggak bisa ditawar. Hidupmu adalah sebuah mahakarya!",
+        },
+        C: {
+          title: "Si Indomie",
+          emoji: "🍳",
+          img: "https://media.suara.com/pictures/653x366/2024/01/23/40016-mie-instan-menggiurkan-xatindomielovers.jpg",
+          desc: "Fix, kamu penyelamat di saat kritis! Praktis, cerdik, dan gercep banget. Kamu punya bakat 'sulap' hal biasa jadi istimewa. Pokoknya, dunia butuh lebih banyak orang yang 'sat-set' kayak kamu!",
+        },
+        D: {
+          title: "Si Spaghetti",
+          emoji: "🍝",
+          img: "https://media.suara.com/pictures/653x366/2021/02/24/13842-resep-spageti-carbonara.jpg",
+          desc: "Elegan, modern, dan punya wawasan luas. Kamu punya ambisi tinggi buat ngejar mimpi-mimpi besar. Gaya hidupmu tertata rapi dan kamu selalu tahu cara buat tampil berkelas dalam situasi apapun.",
+        },
+        E: {
+          title: "Si Kwetiau",
+          emoji: "🔥",
+          img: "https://media.suara.com/pictures/653x366/2020/07/31/91087-sajian-kwetiau-goreng-shutterstock.jpg",
+          desc: "Kamu punya karakter yang unik, berani, dan fleksibel banget menghadapi tantangan. Kamu nggak takut tampil beda dan selalu kasih kesan kuat buat orang di sekitarmu. Kamu itu 'anti-mainstream' yang mengenyangkan!",
+        },
+      };
+
+      let currentQuestion = 0;
+      let scores = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+
+      function startQuiz() {
+        document.getElementById("welcome-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const qData = questions[currentQuestion];
+        document.getElementById("question-text").innerText = qData.q;
+        document.getElementById("current-index").innerText =
+          currentQuestion + 1;
+        document.getElementById("progress").style.width =
+          ((currentQuestion + 1) / questions.length) * 100 + "%";
+
+        const container = document.getElementById("options-container");
+        container.innerHTML = "";
+
+        qData.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.className =
+            "option-btn w-full text-left p-5 rounded-2xl font-semibold text-gray-700 bg-white shadow-sm";
+          btn.innerText = opt.text;
+          btn.onclick = () => selectOption(opt.type);
+          container.appendChild(btn);
+        });
+      }
+
+      function selectOption(type) {
+        scores[type]++;
+        currentQuestion++;
+
+        if (currentQuestion < questions.length) {
+          showQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+
+        let maxType = "A";
+        let maxScore = -1;
+        for (let type in scores) {
+          if (scores[type] > maxScore) {
+            maxScore = scores[type];
+            maxType = type;
+          }
+        }
+
+        const resultData = results[maxType];
+        document.getElementById("result-title").innerText = resultData.title;
+        document.getElementById("result-emoji").innerText = resultData.emoji;
+        document.getElementById("result-desc").innerText = resultData.desc;
+        document.getElementById("result-photo").src = resultData.img;
+      }
+
+      function resetQuiz() {
+        currentQuestion = 0;
+        scores = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+        document.getElementById("result-screen").classList.add("hidden");
+        document.getElementById("welcome-screen").classList.remove("hidden");
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

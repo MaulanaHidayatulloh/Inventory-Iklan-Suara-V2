@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quiz: Siapa Tokoh Sejarah Dalam Dirimu?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Fauna+One&display=swap");
+
+      :root {
+        --ancient-gold: #d4af37;
+        --royal-red: #8b0000;
+      }
+
+      body {
+        font-family: "Fauna One", serif;
+        background-color: #1a1a1a;
+        background-image: url("https://www.transparenttextures.com/patterns/dark-matter.png");
+        color: #e0e0e0;
+      }
+
+      h1,
+      h2,
+      h3,
+      .title-font {
+        font-family: "Cinzel", serif;
+      }
+
+      .parchment-card {
+        background: #f4e4bc;
+        color: #2c2c2c;
+        border: 8px double #8b4513;
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+      }
+
+      .option-btn {
+        background: #ffffff;
+        border: 2px solid #d4af37;
+        transition: all 0.3s ease;
+      }
+
+      .option-btn:hover {
+        background: #d4af37;
+        color: white;
+        transform: scale(1.02);
+      }
+
+      .option-btn.selected {
+        background: #8b0000;
+        color: white;
+        border-color: #4a0000;
+      }
+
+      .progress-bar-fill {
+        background: linear-gradient(90deg, #d4af37, #8b0000);
+        transition: width 0.5s ease-in-out;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex items-center justify-center p-6">
+    <div
+      id="main-container"
+      class="w-full max-w-3xl parchment-card rounded-sm p-8 md:p-12 relative overflow-hidden"
+    >
+      <!-- Decoration -->
+      <div
+        class="absolute top-0 left-0 w-16 h-16 border-t-4 border-l-4 border-red-900 opacity-20"
+      ></div>
+      <div
+        class="absolute bottom-0 right-0 w-16 h-16 border-b-4 border-r-4 border-red-900 opacity-20"
+      ></div>
+
+      <!-- Start Screen -->
+      <div id="start-screen" class="text-center py-10">
+        <h1 class="text-4xl md:text-5xl font-bold mb-6 text-red-900">
+          Kepribadianmu Mirip Tokoh Sejarah yang Mana?
+        </h1>
+        <p class="text-lg mb-10 text-gray-800">
+          Sejarah ditulis oleh para pemenang. Di dalam dirimu, tersimpan gema
+          dari para penakluk, pemikir, dan pemimpin besar masa lalu. Mari
+          temukan siapa mereka.
+        </p>
+        <button
+          onclick="startQuiz()"
+          class="bg-red-900 hover:bg-red-800 text-white font-bold py-4 px-12 rounded shadow-2xl transition duration-300 tracking-widest uppercase"
+        >
+          Mulai Penelusuran
+        </button>
+      </div>
+
+      <!-- Quiz Screen -->
+      <div id="quiz-screen" class="hidden">
+        <div class="mb-8">
+          <div class="flex justify-between items-end mb-2">
+            <span
+              id="q-num"
+              class="text-red-900 font-bold tracking-tighter uppercase"
+              >Tahap I / VIII</span
+            >
+          </div>
+          <div class="w-full h-1 bg-gray-300 rounded-full">
+            <div
+              id="progress"
+              class="progress-bar-fill h-1 rounded-full"
+              style="width: 12.5%"
+            ></div>
+          </div>
+        </div>
+
+        <h2
+          id="question-text"
+          class="text-2xl md:text-3xl font-bold mb-8 text-gray-900 leading-tight"
+        ></h2>
+
+        <div id="options" class="grid grid-cols-1 gap-4">
+          <!-- Options injected here -->
+        </div>
+
+        <div class="mt-10 flex justify-between items-center">
+          <p class="text-xs text-gray-600 italic">
+            Pilihlah dengan naluri, bukan logika semata.
+          </p>
+          <button
+            id="next-btn"
+            onclick="nextQuestion()"
+            disabled
+            class="opacity-30 bg-red-900 text-white py-2 px-8 rounded cursor-not-allowed transition"
+          >
+            Lanjut
+          </button>
+        </div>
+      </div>
+
+      <!-- Result Screen -->
+      <div id="result-screen" class="hidden text-center py-6">
+        <h2 class="text-xl text-gray-700 uppercase tracking-widest mb-2">
+          Jiwa Anda Beresonansi Dengan:
+        </h2>
+        <h3
+          id="result-name"
+          class="text-5xl font-bold text-red-900 mb-6 uppercase"
+        ></h3>
+
+        <div class="w-full h-1 bg-red-900 opacity-20 mb-8"></div>
+
+        <p
+          id="result-desc"
+          class="text-lg text-gray-800 leading-relaxed mb-10 italic"
+        ></p>
+
+        <button
+          onclick="location.reload()"
+          class="border-2 border-red-900 text-red-900 font-bold py-2 px-8 rounded hover:bg-red-900 hover:text-white transition"
+        >
+          Ulangi Sejarah
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const quizData = [
+        {
+          q: "Apa tujuan utama hidupmu di dunia ini?",
+          options: [
+            {
+              t: "Mencapai puncak kesuksesan yang belum pernah diraih orang lain.",
+              v: "alexander",
+            },
+            {
+              t: "Membangun sistem yang kuat dan disiplin demi masa depan.",
+              v: "genghis",
+            },
+            {
+              t: "Mempengaruhi orang banyak melalui strategi dan karisma.",
+              v: "caesar",
+            },
+            {
+              t: "Menjadi yang terbaik dalam bidangku melalui kompetisi ketat.",
+              v: "napoleon",
+            },
+            { t: "Menegakkan keadilan dan membantu sesama.", v: "shalahuddin" },
+            {
+              t: "Menciptakan harmoni di antara perbedaan yang ada.",
+              v: "cyrus",
+            },
+          ],
+        },
+        {
+          q: "Bagaimana cara kamu menghadapi persaingan?",
+          options: [
+            {
+              t: "Terjang terus dengan keberanian tanpa henti.",
+              v: "alexander",
+            },
+            {
+              t: "Hancurkan hambatan dengan kedisiplinan dan ketangguhan.",
+              v: "genghis",
+            },
+            {
+              t: "Gunakan kecerdikan politik dan taktik untuk menang.",
+              v: "caesar",
+            },
+            {
+              t: "Pelajari kelemahan lawan dan serang dengan presisi.",
+              v: "napoleon",
+            },
+            {
+              t: "Bersaing secara terhormat dan tetap menghargai lawan.",
+              v: "shalahuddin",
+            },
+            {
+              t: "Cari solusi di mana semua pihak bisa merasa dihargai.",
+              v: "cyrus",
+            },
+          ],
+        },
+        {
+          q: "Apa kualitas yang paling menonjol dalam dirimu?",
+          options: [
+            { t: "Ambisi yang tak terbatas.", v: "alexander" },
+            { t: "Ketangguhan mental dan fisik.", v: "genghis" },
+            { t: "Kemampuan bicara dan memikat orang.", v: "caesar" },
+            { t: "Kecerdasan strategis yang obsesif.", v: "napoleon" },
+            { t: "Integritas moral dan kedermawanan.", v: "shalahuddin" },
+            { t: "Kebijaksanaan dalam mengambil keputusan.", v: "cyrus" },
+          ],
+        },
+        {
+          q: "Bagaimana sikapmu jika memiliki kekuasaan besar?",
+          options: [
+            {
+              t: "Saya akan terus berekspansi ke hal-hal baru.",
+              v: "alexander",
+            },
+            {
+              t: "Saya akan memastikan semua aturan ditaati dengan ketat.",
+              v: "genghis",
+            },
+            {
+              t: "Saya akan melakukan reformasi besar demi kemajuan.",
+              v: "caesar",
+            },
+            {
+              t: "Saya akan memastikan saya adalah pusat dari segala keputusan.",
+              v: "napoleon",
+            },
+            {
+              t: "Saya akan menggunakannya untuk melayani Tuhan dan rakyat.",
+              v: "shalahuddin",
+            },
+            {
+              t: "Saya akan memberikan kebebasan dan hak bagi semua orang.",
+              v: "cyrus",
+            },
+          ],
+        },
+        {
+          q: "Apa ketakutan terbesarmu?",
+          options: [
+            { t: "Menjadi orang yang biasa-biasa saja.", v: "alexander" },
+            { t: "Kekacauan dan hilangnya kendali diri.", v: "genghis" },
+            { t: "Dikhianati oleh orang-orang terdekat.", v: "caesar" },
+            { t: "Kekalahan yang memalukan di mata dunia.", v: "napoleon" },
+            {
+              t: "Melakukan kezaliman yang tidak disengaja.",
+              v: "shalahuddin",
+            },
+            { t: "Terjadinya konflik yang merusak kedamaian.", v: "cyrus" },
+          ],
+        },
+        {
+          q: "Bagaimana caramu mengambil keputusan sulit?",
+          options: [
+            {
+              t: "Percaya sepenuhnya pada insting dan keberuntungan.",
+              v: "alexander",
+            },
+            {
+              t: "Berdasarkan efisiensi dan hasil yang paling nyata.",
+              v: "genghis",
+            },
+            {
+              t: "Mempertimbangkan risiko politik dan keuntungan jangka panjang.",
+              v: "caesar",
+            },
+            {
+              t: "Melalui analisis data dan perhitungan matematis.",
+              v: "napoleon",
+            },
+            {
+              t: "Berdoa dan merujuk pada prinsip kebenaran.",
+              v: "shalahuddin",
+            },
+            {
+              t: "Mendengarkan aspirasi dari berbagai sudut pandang.",
+              v: "cyrus",
+            },
+          ],
+        },
+        {
+          q: "Orang lain melihatmu sebagai sosok yang...",
+          options: [
+            {
+              t: "Visioner dan berani mengambil risiko besar.",
+              v: "alexander",
+            },
+            {
+              t: "Dingin, disiplin, namun sangat bisa diandalkan.",
+              v: "genghis",
+            },
+            { t: "Menarik, cerdik, dan sulit ditebak.", v: "caesar" },
+            { t: "Perfeksionis dan haus akan kemenangan.", v: "napoleon" },
+            { t: "Tenang, religius, dan berjiwa ksatria.", v: "shalahuddin" },
+            { t: "Adil, terbuka, dan membawa kedamaian.", v: "cyrus" },
+          ],
+        },
+        {
+          q: "Jika namamu ditulis di buku sejarah, kamu ingin dikenal sebagai apa?",
+          options: [
+            { t: "Penakluk dunia yang tak terkalahkan.", v: "alexander" },
+            { t: "Pembangun kekaisaran yang paling solid.", v: "genghis" },
+            { t: "Pemimpin legendaris yang mengubah peradaban.", v: "caesar" },
+            { t: "Jenius militer yang mengubah wajah Eropa.", v: "napoleon" },
+            {
+              t: "Pahlawan yang penuh belas kasih pada musuh.",
+              v: "shalahuddin",
+            },
+            {
+              t: "Bapak bangsa yang menjunjung hak asasi manusia.",
+              v: "cyrus",
+            },
+          ],
+        },
+      ];
+
+      const results = {
+        alexander: {
+          name: "Alexander Agung",
+          desc: "Anda adalah sosok yang ambisius, visioner, dan pemberani. Seperti Alexander yang menaklukkan dunia dalam waktu singkat, Anda memiliki kepercayaan diri yang tinggi dan selalu haus akan ekspansi serta pengalaman baru. Anda tidak takut pada ketidaktahuan dan selalu ingin menjadi yang pertama.",
+        },
+        genghis: {
+          name: "Genghis Khan",
+          desc: "Anda adalah pribadi yang tangguh, disiplin, dan memiliki daya tahan luar biasa. Anda menghargai loyalitas dan efisiensi di atas segalanya. Seperti pendiri Kekaisaran Mongol ini, Anda mampu membangun sesuatu yang besar dari nol melalui kemauan keras dan sistem yang tak tergoyahkan.",
+        },
+        caesar: {
+          name: "Julius Caesar",
+          desc: "Karisma dan strategi adalah kekuatan utama Anda. Anda pandai membaca situasi dan memikat hati orang lain untuk mengikuti visi Anda. Anda adalah seorang reformis yang cerdas, meskipun terkadang ambisi Anda membuat orang lain merasa terancam.",
+        },
+        napoleon: {
+          name: "Napoleon Bonaparte",
+          desc: "Cerdas, obsesif, dan jenius dalam taktik. Anda adalah tipe orang yang menghitung setiap langkah dengan cermat demi kemenangan. Anda memiliki ego yang besar yang didorong oleh bakat yang nyata, menjadikannya kombinasi yang dominan di bidang apa pun yang Anda geluti.",
+        },
+        shalahuddin: {
+          name: "Shalahuddin Al-Ayyubi",
+          desc: "Jiwa ksatria mengalir dalam darah Anda. Anda adalah pribadi yang religius, adil, dan menjunjung tinggi kehormatan. Kelebihan terbesar Anda adalah kemampuan untuk tetap berbuat baik dan dermawan bahkan kepada mereka yang memusuhi Anda. Integritas adalah segalanya bagi Anda.",
+        },
+        cyrus: {
+          name: "Cyrus Agung",
+          desc: "Anda adalah sosok pemimpin yang bijaksana dan toleran. Anda lebih memilih membangun jembatan daripada tembok. Sebagai pelopor gagasan hak asasi manusia, Anda menghargai perbedaan dan selalu berusaha menciptakan keadilan bagi semua golongan tanpa memandang latar belakang.",
+        },
+      };
+
+      let currentQ = 0;
+      let userScores = {
+        alexander: 0,
+        genghis: 0,
+        caesar: 0,
+        napoleon: 0,
+        shalahuddin: 0,
+        cyrus: 0,
+      };
+      let tempSelection = null;
+
+      function startQuiz() {
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        loadQuestion();
+      }
+
+      function loadQuestion() {
+        const data = quizData[currentQ];
+        document.getElementById("question-text").innerText = data.q;
+        document.getElementById("q-num").innerText =
+          `Tahap ${currentQ + 1} / ${quizData.length}`;
+        document.getElementById("progress").style.width =
+          `${((currentQ + 1) / quizData.length) * 100}%`;
+
+        const optionsDiv = document.getElementById("options");
+        optionsDiv.innerHTML = "";
+
+        data.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.className =
+            "option-btn w-full text-left p-4 rounded shadow-sm font-medium text-gray-800";
+          btn.innerText = opt.t;
+          btn.onclick = () => selectOption(btn, opt.v);
+          optionsDiv.appendChild(btn);
+        });
+
+        const nextBtn = document.getElementById("next-btn");
+        nextBtn.disabled = true;
+        nextBtn.classList.add("opacity-30", "cursor-not-allowed");
+        tempSelection = null;
+      }
+
+      function selectOption(btn, value) {
+        const allBtns = document.querySelectorAll(".option-btn");
+        allBtns.forEach((b) => b.classList.remove("selected"));
+
+        btn.classList.add("selected");
+        tempSelection = value;
+
+        const nextBtn = document.getElementById("next-btn");
+        nextBtn.disabled = false;
+        nextBtn.classList.remove("opacity-30", "cursor-not-allowed");
+      }
+
+      function nextQuestion() {
+        userScores[tempSelection]++;
+
+        if (currentQ < quizData.length - 1) {
+          currentQ++;
+          loadQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+
+        let winner = "alexander";
+        let maxScore = -1;
+
+        for (const person in userScores) {
+          if (userScores[person] > maxScore) {
+            maxScore = userScores[person];
+            winner = person;
+          }
+        }
+
+        const res = results[winner];
+        document.getElementById("result-name").innerText = res.name;
+        document.getElementById("result-desc").innerText = res.desc;
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

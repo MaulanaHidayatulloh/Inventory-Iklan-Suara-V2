@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KUIS: Seberapa Satu Frekuensi Selera Musikmu dengan Pasangan?</title>
+    <style>
+      :root {
+        --primary-color: #e91e63;
+        --secondary-color: #2d3436;
+        /* Latar belakang dengan gradasi warna pastel yang lebih hidup */
+        --bg-gradient: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+        /* Kontainer menggunakan warna peach sangat muda agar tidak putih polos */
+        --card-bg: #fff5f7;
+        --text-color: #333;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+
+      body {
+        background: var(--bg-gradient);
+        background-attachment: fixed;
+        color: var(--text-color);
+        line-height: 1.6;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 100vh;
+        padding: 15px;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 500px;
+        background: var(--card-bg);
+        border-radius: 24px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+        margin-top: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.4);
+      }
+
+      /* Halaman Pembuka */
+      #welcome-screen {
+        text-align: center;
+        padding: 35px 20px;
+        animation: fadeIn 0.8s ease;
+      }
+
+      .welcome-image {
+        width: 100%;
+        height: auto;
+        border-radius: 16px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        display: block;
+      }
+
+      .welcome-title {
+        font-size: 1.5rem;
+        color: var(--primary-color);
+        font-weight: 800;
+        margin-bottom: 15px;
+        line-height: 1.3;
+      }
+
+      .welcome-text {
+        color: #555;
+        margin-bottom: 30px;
+        font-size: 1rem;
+      }
+
+      .header {
+        background: var(--primary-color);
+        color: white;
+        padding: 25px 20px;
+        text-align: center;
+      }
+
+      .header h1 {
+        font-size: 1.3rem;
+        margin-bottom: 5px;
+        line-height: 1.2;
+      }
+
+      .quiz-body {
+        padding: 20px;
+      }
+
+      #quiz-container {
+        display: none;
+      }
+
+      .question-card {
+        display: none;
+        animation: fadeIn 0.5s ease;
+      }
+
+      .question-card.active {
+        display: block;
+      }
+
+      .question-text {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: var(--secondary-color);
+      }
+
+      .options {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .option-btn {
+        background: #ffffff;
+        border: 2px solid #ffeef1;
+        border-radius: 14px;
+        padding: 15px;
+        text-align: left;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        color: #444;
+      }
+
+      .option-btn:hover {
+        border-color: var(--primary-color);
+        background-color: #fff0f3;
+      }
+
+      .option-btn:active {
+        transform: scale(0.98);
+      }
+
+      .progress-bar {
+        height: 10px;
+        background: #ffe0e6;
+        width: 100%;
+        margin-bottom: 20px;
+        border-radius: 5px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: var(--primary-color);
+        width: 0%;
+        transition: width 0.3s;
+      }
+
+      #result-area {
+        display: none;
+        text-align: center;
+        padding: 35px 20px;
+        animation: slideUp 0.6s ease;
+      }
+
+      .result-title {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        margin-bottom: 15px;
+      }
+
+      .result-desc {
+        font-size: 1rem;
+        color: #555;
+        margin-bottom: 25px;
+      }
+
+      .score-badge {
+        display: inline-block;
+        background: var(--primary-color);
+        color: white;
+        padding: 8px 22px;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        margin-bottom: 20px;
+      }
+
+      .btn-main {
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        padding: 16px 45px;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        box-shadow: 0 6px 20px rgba(233, 30, 99, 0.4);
+        transition: all 0.2s;
+      }
+
+      .btn-main:active {
+        transform: scale(0.95);
+      }
+
+      .btn-restart {
+        background: var(--secondary-color);
+        color: white;
+        border: none;
+        padding: 12px 35px;
+        border-radius: 50px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 400px) {
+        .welcome-title {
+          font-size: 1.3rem;
+        }
+        .header h1 {
+          font-size: 1.1rem;
+        }
+        .option-btn {
+          padding: 12px;
+          font-size: 0.85rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Halaman Pembuka -->
+      <div id="welcome-screen">
+        <!-- Emotikon dihapus sesuai permintaan -->
+        <img
+          src="https://media.suara.com/pictures/653x366/2026/02/06/35755-ilustrasi-playlist-musik.jpg"
+          alt="Ilustrasi Playlist Musik"
+          class="welcome-image"
+        />
+        <h1 class="welcome-title">
+          Seberapa Satu Frekuensi Selera Musikmu dengan Pasangan?
+        </h1>
+        <p class="welcome-text">
+          Apakah kalian harmoni yang indah atau justru genre yang tabrakan? Yuk,
+          cari tahu lewat kuis 8 pertanyaan ini!
+        </p>
+        <button class="btn-main" onclick="startQuiz()">
+          Mulai Kuis Sekarang
+        </button>
+        <p style="margin-top: 25px; font-size: 0.75rem; color: #888">
+          Est. 2 Menit • Suara.com
+        </p>
+      </div>
+
+      <!-- Kontainer Kuis -->
+      <div id="quiz-container">
+        <div class="header">
+          <h1>Kuis Kecocokan Musik</h1>
+        </div>
+
+        <div class="quiz-body">
+          <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+
+          <div id="questions-container">
+            <!-- Pertanyaan muncul via JavaScript -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Halaman Hasil -->
+      <div id="result-area">
+        <div class="score-badge" id="total-score-display">SKOR ANDA: 0</div>
+        <div class="result-title" id="result-title"></div>
+        <p class="result-desc" id="result-desc"></p>
+        <button class="btn-restart" onclick="restartQuiz()">Main Lagi</button>
+        <p
+          style="
+            margin-top: 25px;
+            font-size: 0.8rem;
+            color: #888;
+            font-weight: 600;
+          "
+        >
+          Suara.com - Lifestyle
+        </p>
+      </div>
+    </div>
+
+    <script>
+      const quizData = [
+        {
+          q: "Bagaimana kebiasaan kalian dalam urusan membuat 'Playlist' di Spotify/aplikasi musik?",
+          options: [
+            {
+              text: "Punya Collaborative Playlist yang diisi bareng-bareng.",
+              score: 4,
+            },
+            {
+              text: "Aku sering buatkan playlist khusus sebagai perhatian buat dia.",
+              score: 3,
+            },
+            {
+              text: "Punya playlist masing-masing, tapi sesekali saling 'curi' lagu.",
+              score: 2,
+            },
+            {
+              text: "Nggak pernah buat, kita cuma dengerin lagu acak atau radio.",
+              score: 1,
+            },
+          ],
+        },
+        {
+          q: "Saat sedang 'road trip' atau perjalanan jauh, siapa pemegang kendali musik di mobil?",
+          options: [
+            {
+              text: "Kita pakai daftar lagu yang sudah disepakati berdua.",
+              score: 4,
+            },
+            {
+              text: "Gantian setiap beberapa lagu agar semua senang.",
+              score: 3,
+            },
+            {
+              text: "Siapa yang menyetir, dia yang jadi DJ tunggal.",
+              score: 2,
+            },
+            {
+              text: "Selalu rebutan sampai akhirnya berakhir dengan suasana hening.",
+              score: 1,
+            },
+          ],
+        },
+        {
+          q: "Pasanganmu memutar lagu yang menurutmu 'nggak banget', apa reaksimu?",
+          options: [
+            {
+              text: "Tetap menikmati dan mencoba paham kenapa dia suka lagu itu.",
+              score: 4,
+            },
+            {
+              text: "Diam saja menghargai, meski sebenarnya ingin cepat ganti lagu.",
+              score: 3,
+            },
+            {
+              text: "Langsung skip atau protes kalau lagunya terlalu aneh.",
+              score: 2,
+            },
+            {
+              text: "Langsung pasang earphone sendiri karena malas dengar.",
+              score: 1,
+            },
+          ],
+        },
+        {
+          q: "Apa pendapatmu tentang datang ke konser atau festival musik bareng pasangan?",
+          options: [
+            {
+              text: "Agenda wajib! Kami selalu semangat nabung buat tiket konser.",
+              score: 4,
+            },
+            {
+              text: "Pernah sesekali, meski salah satu cuma menemani demi pasangan.",
+              score: 3,
+            },
+            {
+              text: "Jarang banget, karena selera genre konser kita beda jauh.",
+              score: 2,
+            },
+            {
+              text: "Lebih pilih nonton film atau makan daripada capek-capek ke konser.",
+              score: 1,
+            },
+          ],
+        },
+        {
+          q: "Lagu apa yang paling menggambarkan momen kencan kalian?",
+          options: [
+            {
+              text: "Lagu dengan lirik mendalam yang punya sejarah buat kami.",
+              score: 4,
+            },
+            {
+              text: "Lagu pop populer yang kebetulan sering lewat di TikTok.",
+              score: 3,
+            },
+            {
+              text: "Lagu lama (nostalgia) yang kebetulan kami berdua tahu.",
+              score: 2,
+            },
+            { text: "Kami nggak punya 'lagu kenangan' sama sekali.", score: 1 },
+          ],
+        },
+        {
+          q: "Seberapa sering kalian saling mengirimkan link lagu ke satu sama lain?",
+          options: [
+            {
+              text: "Hampir tiap hari, musik adalah cara kami berkomunikasi.",
+              score: 4,
+            },
+            {
+              text: "Sesekali kalau ada lagu yang liriknya 'relate' dengan hubungan.",
+              score: 3,
+            },
+            {
+              text: "Jarang, biasanya cuma kalau ada lagu yang lagi viral saja.",
+              score: 2,
+            },
+            { text: "Tidak pernah sama sekali.", score: 1 },
+          ],
+        },
+        {
+          q: "Pasanganmu menyanyi dengan suara sumbang tapi penuh penghayatan, kamu...",
+          options: [
+            { text: "Langsung ikut nyanyi bareng biar makin seru!", score: 4 },
+            {
+              text: "Ketawa sambil merekam dia buat jadi bahan lucu-lucuan.",
+              score: 3,
+            },
+            { text: "Senyum tipis saja sambil tetap fokus main HP.", score: 2 },
+            {
+              text: "Minta dia diam karena suaranya mengganggu konsentrasi.",
+              score: 1,
+            },
+          ],
+        },
+        {
+          q: "Apa kesan pertamamu saat tahu selera musik pasangan untuk pertama kali?",
+          options: [
+            {
+              text: "Wah, keren banget! Dia tahu lagu-lagu yang jarang orang tahu.",
+              score: 4,
+            },
+            {
+              text: "Oke juga, ternyata selera kita nggak beda jauh.",
+              score: 3,
+            },
+            {
+              text: "Agak aneh sih, tapi ya sudahlah setiap orang beda-beda.",
+              score: 2,
+            },
+            {
+              text: "Aduh, sepertinya kita bakal sulit dengerin lagu bareng.",
+              score: 1,
+            },
+          ],
+        },
+      ];
+
+      let currentQuestion = 0;
+      let totalScore = 0;
+
+      const welcomeScreen = document.getElementById("welcome-screen");
+      const quizContainer = document.getElementById("quiz-container");
+      const questionsContainer = document.getElementById("questions-container");
+      const progressFill = document.getElementById("progress-fill");
+      const resultArea = document.getElementById("result-area");
+      const resultTitle = document.getElementById("result-title");
+      const resultDesc = document.getElementById("result-desc");
+      const scoreDisplay = document.getElementById("total-score-display");
+
+      window.startQuiz = function () {
+        welcomeScreen.style.display = "none";
+        quizContainer.style.display = "block";
+        loadQuestion();
+      };
+
+      function loadQuestion() {
+        const question = quizData[currentQuestion];
+        questionsContainer.innerHTML = `
+            <div class="question-card active">
+                <div class="question-text">${currentQuestion + 1}. ${question.q}</div>
+                <div class="options">
+                    ${question.options
+                      .map(
+                        (opt, index) => `
+                        <button class="option-btn" onclick="handleOptionClick(${opt.score})">
+                            ${String.fromCharCode(65 + index)}. ${opt.text}
+                        </button>
+                    `,
+                      )
+                      .join("")}
+                </div>
+            </div>
+        `;
+
+        const progress = (currentQuestion / quizData.length) * 100;
+        progressFill.style.width = `${progress}%`;
+      }
+
+      window.handleOptionClick = function (score) {
+        totalScore += score;
+        currentQuestion++;
+
+        if (currentQuestion < quizData.length) {
+          loadQuestion();
+        } else {
+          showResult();
+        }
+      };
+
+      function showResult() {
+        progressFill.style.width = `100%`;
+        quizContainer.style.display = "none";
+        resultArea.style.display = "block";
+        scoreDisplay.innerText = `SKOR ANDA: ${totalScore}`;
+
+        if (totalScore >= 25) {
+          resultTitle.innerText = '"The Soulmate Records"';
+          resultDesc.innerText =
+            "Kalian adalah definisi satu frekuensi! Musik adalah bahasa cinta kalian. Hubungan kalian punya soundtrack yang sempurna.";
+        } else if (totalScore >= 17) {
+          resultTitle.innerText = '"Remix yang Unik"';
+          resultDesc.innerText =
+            "Banyak perbedaan, tapi kalian pintar berkompromi. Perbedaan selera justru bikin hubungan makin berwarna dan nggak ngebosenin.";
+        } else if (totalScore >= 9) {
+          resultTitle.innerText = '"Genre yang Tabrakan"';
+          resultDesc.innerText =
+            "Jujur saja, kalian sering 'perang dingin' soal musik. Mungkin saatnya investasi di noise-cancelling headphone masing-masing demi kedamaian!";
+        } else {
+          resultTitle.innerText = '"Silent Mode"';
+          resultDesc.innerText =
+            "Musik bukan prioritas kalian dalam hubungan. Kalian mungkin lebih cocok berkomunikasi lewat hobi lain seperti kuliner atau olahraga.";
+        }
+      }
+
+      window.restartQuiz = function () {
+        currentQuestion = 0;
+        totalScore = 0;
+        resultArea.style.display = "none";
+        welcomeScreen.style.display = "block";
+      };
+    </script>
+
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

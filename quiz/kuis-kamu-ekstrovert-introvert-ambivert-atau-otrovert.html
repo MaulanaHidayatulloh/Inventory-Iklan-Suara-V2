@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KUIS: Kepribadian 15 Soal Mendalam</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary: #ff6b6b;
+        --secondary: #4ecdc4;
+        --accent: #ffe66d;
+        --dark: #292f36;
+        --light: #f7fff7;
+        --card-bg: rgba(255, 255, 255, 0.95);
+        --text-main: #2d3436;
+        --text-muted: #636e72;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Poppins", "Segoe UI", sans-serif;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        background: linear-gradient(
+          to bottom right,
+          #ff9a9e,
+          #fad0c4,
+          #a18cd1,
+          #fbc2eb
+        );
+        background-size: 400% 400%;
+        animation: gradientBG 15s ease infinite;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 15px;
+        color: var(--text-main);
+      }
+
+      @keyframes gradientBG {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+
+      #quiz-container {
+        background: var(--card-bg);
+        width: 100%;
+        max-width: 550px;
+        border-radius: 24px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        padding: 30px;
+        position: relative;
+        backdrop-filter: blur(10px);
+        border: 2px solid rgba(255, 255, 255, 0.5);
+        overflow: hidden;
+        transition: all 0.3s ease;
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 25px;
+      }
+
+      .start-image {
+        width: 100%;
+        height: auto;
+        border-radius: 20px;
+        margin-bottom: 25px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        object-fit: cover;
+        border: 2px solid #fff;
+      }
+
+      h1 {
+        font-size: 1.5rem;
+        background: -webkit-linear-gradient(45deg, #ff6b6b, #4ecdc4);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 10px;
+        line-height: 1.3;
+        font-weight: 800;
+      }
+
+      .progress-bar {
+        width: 100%;
+        height: 10px;
+        background: #dfe6e9;
+        border-radius: 20px;
+        margin-top: 15px;
+        overflow: hidden;
+      }
+
+      #progress-fill {
+        height: 100%;
+        background: linear-gradient(to right, #ff6b6b, #4ecdc4);
+        border-radius: 20px;
+        width: 0%;
+        transition: width 0.4s ease;
+      }
+
+      .question-box h2 {
+        font-size: 1.15rem;
+        margin-bottom: 20px;
+        line-height: 1.6;
+        color: var(--dark);
+        font-weight: 600;
+      }
+
+      .options {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .option-btn {
+        background: #fff;
+        border: 2px solid #f1f2f6;
+        padding: 14px 18px;
+        border-radius: 16px;
+        cursor: pointer;
+        text-align: left;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        color: var(--text-main);
+      }
+
+      .option-btn:hover {
+        border-color: var(--secondary);
+        background: #f0fbfb;
+        transform: translateY(-2px);
+      }
+
+      .option-btn span.emoji {
+        margin-right: 12px;
+        font-size: 1.3rem;
+      }
+
+      .result-screen {
+        display: none;
+        text-align: center;
+      }
+
+      .single-result-card {
+        padding: 25px;
+        border-radius: 24px;
+        background: #fff;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        margin-top: 10px;
+      }
+
+      .big-emoji {
+        font-size: 5rem;
+        margin-bottom: 10px;
+        animation: bounce 2s infinite;
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-15px);
+        }
+      }
+
+      .result-title-main {
+        font-size: 1.6rem;
+        font-weight: 800;
+        margin-bottom: 5px;
+      }
+      .vibe-tag {
+        display: inline-block;
+        background: #f1f2f6;
+        padding: 5px 12px;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        margin-bottom: 15px;
+      }
+      .result-desc {
+        font-size: 0.95rem;
+        text-align: left;
+        line-height: 1.6;
+        margin-bottom: 15px;
+      }
+
+      button.restart-btn {
+        margin-top: 15px;
+        padding: 16px;
+        background: var(--dark);
+        color: white;
+        border: none;
+        border-radius: 16px;
+        font-weight: 600;
+        width: 100%;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+
+      button.restart-btn:hover {
+        background: #000;
+      }
+
+      .fade-in {
+        animation: fadeIn 0.4s ease forwards;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 480px) {
+        #quiz-container {
+          padding: 20px;
+        }
+        h1 {
+          font-size: 1.2rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="quiz-container">
+      <!-- HALAMAN AWAL -->
+      <div id="start-screen" class="header fade-in">
+        <img
+          src="https://media.suara.com/pictures/653x366/2026/02/03/54259-ilustrasi-tipe-kepribadian.jpg"
+          alt="Ilustrasi Kepribadian"
+          class="start-image"
+        />
+        <h1>KUIS: Kamu Ekstrovert, Introvert, Ambivert, atau Otrovert?</h1>
+        <div style="margin-bottom: 25px"></div>
+        <!-- Spacer pengganti subtitle -->
+        <button class="restart-btn" onclick="startQuiz()">
+          Temukan super power kamu! 🚀
+        </button>
+      </div>
+
+      <!-- LAYAR KUIS -->
+      <div id="quiz-screen" style="display: none">
+        <div class="header">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              margin-bottom: 5px;
+            "
+          >
+            <span
+              id="question-number"
+              style="
+                font-weight: 800;
+                color: var(--secondary);
+                font-size: 0.75rem;
+              "
+              >SOAL 1</span
+            >
+            <span
+              id="progress-text"
+              style="font-size: 0.75rem; color: var(--text-muted)"
+              >0%</span
+            >
+          </div>
+          <div class="progress-bar"><div id="progress-fill"></div></div>
+        </div>
+        <div id="question-container" class="question-box"></div>
+      </div>
+
+      <!-- LAYAR HASIL -->
+      <div id="result-screen" class="result-screen">
+        <h1 style="color: var(--dark); font-size: 1.1rem">
+          Hasil Analisis Deep:
+        </h1>
+        <div id="single-result-container"></div>
+        <button class="restart-btn" onclick="location.reload()">
+          Coba Lagi 🔄
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          q: "1. Saat berada di acara pernikahan yang sangat ramai, hal pertama yang kamu cari adalah...",
+          options: [
+            {
+              text: "Teman yang paling asik diajak keliling cari makanan",
+              type: "A",
+              emoji: "🍱",
+            },
+            {
+              text: "Sudut yang agak sepi atau kursi paling pojok",
+              type: "B",
+              emoji: "🛋️",
+            },
+            {
+              text: "Siapa saja yang kukenal, lalu bergabung dengan grup yang paling nyaman",
+              type: "C",
+              emoji: "👋",
+            },
+            {
+              text: "Gak tentu, kadang pengen heboh di pelaminan, kadang pengen pulang saat itu juga",
+              type: "D",
+              emoji: "🏃",
+            },
+          ],
+        },
+        {
+          q: "2. Bagaimana caramu memproses emosi saat sedang sangat kecewa?",
+          options: [
+            {
+              text: "Langsung telepon atau ajak ketemuan orang kepercayaan untuk tumpah darah",
+              type: "A",
+              emoji: "📞",
+            },
+            {
+              text: "Mengurung diri, butuh waktu sendiri untuk 'healing' tanpa gangguan",
+              type: "B",
+              emoji: "🔒",
+            },
+            {
+              text: "Tarik napas, tenangin diri dulu, baru nanti cerita kalau sudah stabil",
+              type: "C",
+              emoji: "🧘",
+            },
+            {
+              text: "Bisa marah-marah di medsos atau malah hilang total dari radar",
+              type: "D",
+              emoji: "🎭",
+            },
+          ],
+        },
+        {
+          q: "3. Dalam sebuah diskusi kelompok, kamu cenderung...",
+          options: [
+            {
+              text: "Menjadi orang yang pertama kali melempar ide dan memimpin arah",
+              type: "A",
+              emoji: "🎤",
+            },
+            {
+              text: "Lebih banyak mendengarkan, baru bicara jika idenya benar-benar matang",
+              type: "B",
+              emoji: "📝",
+            },
+            {
+              text: "Menjadi penengah dan memastikan semua orang didengar",
+              type: "C",
+              emoji: "🤝",
+            },
+            {
+              text: "Kadang sangat vokal, tapi kalau lagi malas ya cuma manggut-manggut",
+              type: "D",
+              emoji: "🙄",
+            },
+          ],
+        },
+        {
+          q: "4. Bagaimana perasaanmu tentang 'Deep Talk' tengah malam?",
+          options: [
+            {
+              text: "Seru banget! Bisa bahas apa aja sampai pagi tanpa rasa ngantuk",
+              type: "A",
+              emoji: "✨",
+            },
+            {
+              text: "Suka, tapi cuma dengan orang yang benar-benar spesial dan intim",
+              type: "B",
+              emoji: "🕯️",
+            },
+            {
+              text: "Menikmatinya asal topiknya gak terlalu berat atau menjatuhkan mental",
+              type: "C",
+              emoji: "💬",
+            },
+            {
+              text: "Tergantung siapa lawannya, bisa jadi momen berharga atau malah jadi beban pikiran",
+              type: "D",
+              emoji: "🌊",
+            },
+          ],
+        },
+        {
+          q: "5. Apa yang paling membuatmu merasa 'terisi ulang' (recharged)?",
+          options: [
+            {
+              text: "Ketawa-ketawa bareng circle pertemanan yang positif",
+              type: "A",
+              emoji: "⚡",
+            },
+            {
+              text: "Tidur seharian, baca buku, atau nonton film sendirian",
+              type: "B",
+              emoji: "🛌",
+            },
+            {
+              text: "Jalan-jalan sore atau ngopi santai sambil liat suasana sekitar",
+              type: "C",
+              emoji: "☕",
+            },
+            {
+              text: "Rencana yang mendadak tapi ternyata asik banget",
+              type: "D",
+              emoji: "🧨",
+            },
+          ],
+        },
+        {
+          q: "6. Jika ada perubahan rencana liburan secara mendadak, sikapmu adalah...",
+          options: [
+            {
+              text: "Santai, malah makin seru kalau ada improvisasi!",
+              type: "A",
+              emoji: "🗺️",
+            },
+            {
+              text: "Gelisah, karena aku sudah menyiapkan mental untuk rencana awal",
+              type: "B",
+              emoji: "📉",
+            },
+            {
+              text: "Mencoba menyesuaikan diri secepat mungkin agar tetap nyaman",
+              type: "C",
+              emoji: "🔄",
+            },
+            {
+              text: "Bisa marah besar atau malah cuek banget masa bodoh",
+              type: "D",
+              emoji: "🌋",
+            },
+          ],
+        },
+        {
+          q: "7. Bagaimana caramu berteman di media sosial?",
+          options: [
+            {
+              text: "Follow banyak orang, rajin balas story, dan sering posting",
+              type: "A",
+              emoji: "🤳",
+            },
+            {
+              text: "Akun private, followers sedikit, lebih banyak jadi penonton",
+              type: "B",
+              emoji: "🕵️",
+            },
+            {
+              text: "Posting sesekali, membalas komen yang memang dekat saja",
+              type: "C",
+              emoji: "📱",
+            },
+            {
+              text: "Kadang aktif banget bikin konten, kadang deactive akun berbulan-bulan",
+              type: "D",
+              emoji: "🔌",
+            },
+          ],
+        },
+        {
+          q: "8. Apa ketakutan terbesarmu dalam bersosialisasi?",
+          options: [
+            {
+              text: "Ditinggalkan sendirian atau tidak dianggap dalam pergaulan",
+              type: "A",
+              emoji: "💔",
+            },
+            {
+              text: "Dipaksa bicara di depan umum atau jadi pusat perhatian",
+              type: "B",
+              emoji: "😰",
+            },
+            {
+              text: "Terjebak dalam konflik yang merusak kedamaian",
+              type: "C",
+              emoji: "🚫",
+            },
+            {
+              text: "Disalahpahami karena perubahanku yang suka tiba-tiba",
+              type: "D",
+              emoji: "🧩",
+            },
+          ],
+        },
+        {
+          q: "9. Saat makan di restoran dan pelayan salah mengantar pesanan, kamu akan...",
+          options: [
+            {
+              text: "Langsung protes dengan tegas tapi tetap ramah",
+              type: "A",
+              emoji: "☝️",
+            },
+            {
+              text: "Diem aja, dimakan aja daripada harus ngomong",
+              type: "B",
+              emoji: "🤫",
+            },
+            {
+              text: "Tanya pelan-pelan apakah bisa ditukar atau tidak",
+              type: "C",
+              emoji: "🥣",
+            },
+            {
+              text: "Lihat situasi, kalau lagi lapar banget ya marah, kalau lagi santai ya biarin",
+              type: "D",
+              emoji: "💥",
+            },
+          ],
+        },
+        {
+          q: "10. Manakah deskripsi 'Rumah Ideal' bagimu?",
+          options: [
+            {
+              text: "Rumah yang selalu terbuka buat teman-teman ngumpul dan pesta",
+              type: "A",
+              emoji: "🏡",
+            },
+            {
+              text: "Tempat persembunyian yang tenang dengan fasilitas hobi lengkap",
+              type: "B",
+              emoji: "🏰",
+            },
+            {
+              text: "Rumah yang nyaman dengan ruang tamu hangat tapi kamar pribadi yang privat",
+              type: "C",
+              emoji: "🍵",
+            },
+            {
+              text: "Bisa pindah-pindah tempat, bosan kalau di satu tempat terus",
+              type: "D",
+              emoji: "🚐",
+            },
+          ],
+        },
+        {
+          q: "11. Bagaimana pandanganmu tentang masa depan?",
+          options: [
+            {
+              text: "Harus penuh dengan pencapaian sosial dan jaringan luas",
+              type: "A",
+              emoji: "📈",
+            },
+            {
+              text: "Asal hidup tenang, punya sedikit teman sejati, sudah cukup",
+              type: "B",
+              emoji: "🌳",
+            },
+            {
+              text: "Keseimbangan antara karir yang sukses dan waktu istirahat yang cukup",
+              type: "C",
+              emoji: "⚖️",
+            },
+            {
+              text: "Gak tahu, let it flow aja, hidup ini penuh kejutan",
+              type: "D",
+              emoji: "🎲",
+            },
+          ],
+        },
+        {
+          q: "12. Saat melihat orang yang kesusahan di jalan, reaksimu biasanya...",
+          options: [
+            {
+              text: "Langsung samperin dan tawarkan bantuan secara aktif",
+              type: "A",
+              emoji: "🧡",
+            },
+            {
+              text: "Kasihan dalam hati, kalau bisa bantu secara anonim akan lebih baik",
+              type: "B",
+              emoji: "🕊️",
+            },
+            {
+              text: "Melihat situasi sekitar dulu, baru bertindak jika diperlukan",
+              type: "C",
+              emoji: "🔍",
+            },
+            {
+              text: "Tergantung koneksi batinku dengan orang itu saat itu",
+              type: "D",
+              emoji: "〰️",
+            },
+          ],
+        },
+        {
+          q: "13. Di sekolah atau kantor, kamu paling benci kalau...",
+          options: [
+            {
+              text: "Suasananya terlalu kaku dan tidak boleh ngobrol",
+              type: "A",
+              emoji: "🤐",
+            },
+            {
+              text: "Terlalu banyak rapat atau kerja kelompok yang tidak perlu",
+              type: "B",
+              emoji: "😫",
+            },
+            {
+              text: "Tidak ada kejelasan aturan atau manajemen yang berantakan",
+              type: "C",
+              emoji: "📑",
+            },
+            {
+              text: "Rutinitas yang itu-itu saja tanpa ada tantangan baru",
+              type: "D",
+              emoji: "🔄",
+            },
+          ],
+        },
+        {
+          q: "14. Apa arti 'Kebebasan' buat kamu?",
+          options: [
+            {
+              text: "Bisa pergi ke mana saja dan bertemu siapa saja tanpa batas",
+              type: "A",
+              emoji: "🔓",
+            },
+            {
+              text: "Bebas dari ekspektasi orang lain dan bisa jadi diri sendiri",
+              type: "B",
+              emoji: "🎐",
+            },
+            {
+              text: "Punya kendali penuh atas jadwal harian sendiri",
+              type: "C",
+              emoji: "⌚",
+            },
+            {
+              text: "Bisa berubah pikiran kapan saja tanpa ada yang protes",
+              type: "D",
+              emoji: "🌪️",
+            },
+          ],
+        },
+        {
+          q: "15. Terakhir, jika kamu harus mendeskripsikan dirimu dalam satu kata...",
+          options: [
+            { text: "Energik", type: "A", emoji: "🔆" },
+            { text: "Tenang", type: "B", emoji: "💠" },
+            { text: "Adaptif", type: "C", emoji: "💎" },
+            { text: "Unik", type: "D", emoji: "🌀" },
+          ],
+        },
+      ];
+
+      let currentQuestionIndex = 0;
+      let scores = { A: 0, B: 0, C: 0, D: 0 };
+
+      const typeInfo = {
+        A: {
+          name: "THE RADIANT SUN (Ekstrovert Sejati)",
+          vibe: "Social Energy & Connector",
+          desc: "Kamu adalah sumber cahaya bagi sekitarmu! Kamu memiliki energi yang seolah tak pernah habis saat bersama orang lain. Kamu jago membangun relasi dan merasa paling hidup saat berada di tengah keramaian.",
+          color: "#FF6B6B",
+          emoji: "☀️",
+        },
+        B: {
+          name: "THE QUIET OBSERVER (Introvert Sejati)",
+          vibe: "Inner Peace & Depth",
+          desc: "Dunia batinmu sangat kaya. Kamu lebih memilih kualitas daripada kuantitas dalam segala hal. Kamu adalah pemikir mendalam yang sangat menghargai privasi dan ketenangan diri.",
+          color: "#45b7d1",
+          emoji: "🌙",
+        },
+        C: {
+          name: "THE MASTER ADAPTOR (Ambivert)",
+          vibe: "Harmony & Flexibility",
+          desc: "Kamu adalah perpaduan sempurna. Kamu tahu kapan harus bersinar di depan dan kapan harus mundur untuk beristirahat. Fleksibilitasmu membuatmu bisa bertahan di situasi apa pun dengan elegan.",
+          color: "#2bcbba",
+          emoji: "☯️",
+        },
+        D: {
+          name: "THE WILD CARD (Otrovert)",
+          vibe: "Spontaneity & Chaos",
+          desc: "Kamu tidak bisa ditebak dan itu adalah pesonamu! Kamu hidup berdasarkan intuisi dan mood. Kepribadianmu cair dan seringkali mengejutkan orang lain—bahkan dirimu sendiri.",
+          color: "#96c93d",
+          emoji: "🌀",
+        },
+      };
+
+      function startQuiz() {
+        document.getElementById("start-screen").style.display = "none";
+        document.getElementById("quiz-screen").style.display = "block";
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const container = document.getElementById("question-container");
+        const qData = questions[currentQuestionIndex];
+
+        document.getElementById("question-number").innerText =
+          `PERTANYAAN ${currentQuestionIndex + 1}/${questions.length}`;
+        const progress = Math.round(
+          (currentQuestionIndex / questions.length) * 100,
+        );
+        document.getElementById("progress-fill").style.width = `${progress}%`;
+        document.getElementById("progress-text").innerText = `${progress}%`;
+
+        container.innerHTML = `<h2 class="fade-in">${qData.q}</h2>`;
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "options fade-in";
+
+        qData.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn";
+          btn.innerHTML = `<span class="emoji">${opt.emoji}</span> ${opt.text}`;
+          btn.onclick = () => {
+            scores[opt.type]++;
+            nextQuestion();
+          };
+          optionsDiv.appendChild(btn);
+        });
+        container.appendChild(optionsDiv);
+      }
+
+      function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+          showQuestion();
+        } else {
+          showResults();
+        }
+      }
+
+      function showResults() {
+        document.getElementById("quiz-screen").style.display = "none";
+        const resultScreen = document.getElementById("result-screen");
+        resultScreen.style.display = "block";
+
+        let maxType = "C";
+        let maxVal = -1;
+        for (let t in scores) {
+          if (scores[t] > maxVal) {
+            maxVal = scores[t];
+            maxType = t;
+          }
+        }
+
+        // Tie-break: Jika A dan B sama besar, hasilnya C (Ambivert)
+        if (scores["A"] === scores["B"] && scores["A"] === maxVal)
+          maxType = "C";
+
+        const winner = typeInfo[maxType];
+        document.getElementById("single-result-container").innerHTML = `
+                <div class="single-result-card fade-in">
+                    <div class="big-emoji">${winner.emoji}</div>
+                    <div class="result-title-main" style="color: ${winner.color}">${winner.name}</div>
+                    <div class="vibe-tag">#${winner.vibe}</div>
+                    <p class="result-desc">${winner.desc}</p>
+                </div>
+            `;
+        document.getElementById("progress-fill").style.width = "100%";
+        document.getElementById("progress-text").innerText = "100%";
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

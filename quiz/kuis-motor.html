@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis: Gaya Pertemanan Lo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Bebas+Neue&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background-color: #0f172a;
+        background-image:
+          linear-gradient(
+            to bottom,
+            rgba(15, 23, 42, 0.4),
+            rgba(2, 6, 23, 0.8)
+          ),
+          url("https://media.suara.com/pictures/653x366/2019/12/21/57631-dgr-lady-bikers.jpg");
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        color: #f1f5f9;
+        overflow-x: hidden;
+        min-height: 100vh;
+      }
+      .heading-font {
+        font-family: "Bebas Neue", cursive;
+      }
+      .neon-text {
+        text-shadow:
+          0 2px 4px rgba(0, 0, 0, 0.8),
+          0 0 15px rgba(59, 130, 246, 0.6);
+      }
+      .garage-card {
+        background: rgba(15, 23, 42, 0.75);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+        position: relative;
+        z-index: 10;
+      }
+      .neon-border {
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        background: rgba(30, 41, 59, 0.7);
+        transition: all 0.3s ease;
+      }
+      .neon-border:hover {
+        border-color: #3b82f6;
+        box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+        background: rgba(59, 130, 246, 0.2);
+        transform: translateX(5px);
+      }
+      .progress-bar-container {
+        background: rgba(255, 255, 255, 0.2);
+        height: 8px;
+        border-radius: 10px;
+      }
+      .progress-fill {
+        background: linear-gradient(90deg, #3b82f6, #60a5fa);
+        box-shadow: 0 0 10px #3b82f6;
+        transition: width 0.4s ease;
+      }
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .animate-slide {
+        animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+    </style>
+  </head>
+  <body class="flex items-center justify-center p-4">
+    <div id="quiz-container" class="max-w-2xl w-full py-10">
+      <!-- Layar Mulai -->
+      <div
+        id="start-screen"
+        class="garage-card rounded-[2.5rem] p-10 text-center animate-slide"
+      >
+        <div class="mb-8 flex justify-center">
+          <div class="p-5 bg-blue-600/30 rounded-2xl border border-blue-500/50">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-12 w-12 text-blue-300"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+              />
+            </svg>
+          </div>
+        </div>
+
+        <h1
+          class="heading-font text-5xl md:text-7xl text-white mb-6 leading-none tracking-tight neon-text uppercase text-center"
+        >
+          Dari Motor Turun ke Hati:<br />
+          <span class="text-blue-400">Ungkap Gaya Pertemanan Lo</span>
+        </h1>
+
+        <p
+          class="text-white drop-shadow-md mb-10 leading-relaxed max-w-md mx-auto font-bold bg-black/20 p-4 rounded-xl text-center"
+        >
+          Setiap cara lo berkendara adalah cerminan bagaimana lo menjaga sebuah
+          hubungan. Cari tahu tipe rider seperti apa lo di mata teman-teman.
+        </p>
+
+        <button
+          onclick="startQuiz()"
+          class="group relative w-full sm:w-auto overflow-hidden bg-blue-600 text-white font-black py-5 px-16 rounded-2xl transition-all hover:scale-105 active:scale-95 shadow-lg shadow-blue-600/50"
+        >
+          <span class="relative z-10 tracking-widest uppercase"
+            >GAS SEKARANG!</span
+          >
+        </button>
+      </div>
+
+      <!-- Layar Pertanyaan -->
+      <div
+        id="question-screen"
+        class="hidden garage-card rounded-[2.5rem] p-8 md:p-12 animate-slide"
+      >
+        <div class="flex flex-col mb-10">
+          <div class="flex justify-between items-end mb-4">
+            <span
+              id="question-number"
+              class="heading-font text-4xl text-blue-400 tracking-wider"
+              >01</span
+            >
+            <span
+              class="text-[10px] text-white font-black uppercase tracking-[0.2em] bg-blue-600 px-2 py-1 rounded"
+              >Odometer Pertemanan</span
+            >
+          </div>
+          <div class="progress-bar-container">
+            <div
+              id="progress"
+              class="progress-fill h-full w-0 rounded-full"
+            ></div>
+          </div>
+        </div>
+
+        <h2
+          id="question-text"
+          class="text-2xl md:text-3xl font-extrabold text-white mb-10 leading-tight drop-shadow-lg"
+        ></h2>
+
+        <div id="options-container" class="grid grid-cols-1 gap-4">
+          <!-- Pilihan Jawaban -->
+        </div>
+      </div>
+
+      <!-- Layar Hasil -->
+      <div
+        id="result-screen"
+        class="hidden garage-card rounded-[2.5rem] p-10 text-center animate-slide"
+      >
+        <div
+          class="inline-block px-5 py-2 rounded-full bg-blue-600 border border-blue-400 text-white text-[10px] font-black uppercase tracking-[0.3em] mb-6"
+        >
+          Soulmate Rider Profile
+        </div>
+
+        <h2
+          id="result-title"
+          class="heading-font text-7xl md:text-9xl text-white mb-6 tracking-wide neon-text"
+        ></h2>
+
+        <div
+          class="mb-10 p-8 bg-slate-900/80 border border-slate-700/50 rounded-3xl text-left shadow-2xl"
+        >
+          <p
+            id="result-desc"
+            class="text-slate-100 leading-relaxed mb-8 text-lg font-medium italic"
+          ></p>
+          <div
+            class="bg-blue-600/20 border-l-4 border-blue-500 p-5 rounded-r-xl"
+          >
+            <p
+              id="result-role"
+              class="text-blue-300 font-black text-sm uppercase tracking-wider"
+            ></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <button
+            onclick="copyResult()"
+            class="bg-slate-800 hover:bg-slate-700 text-white font-bold py-5 rounded-2xl transition-all border border-slate-600 shadow-lg"
+          >
+            SALIN PROFIL
+          </button>
+          <button
+            onclick="shareQuiz()"
+            class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-5 rounded-2xl shadow-xl shadow-blue-900/40 transition-all"
+          >
+            BAGIKAN KE TEMAN
+          </button>
+        </div>
+        <button
+          onclick="resetQuiz()"
+          class="mt-10 text-white hover:text-blue-400 text-xs font-black uppercase tracking-widest transition-colors drop-shadow-md"
+        >
+          Ganti Jalur (Reset)
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const quizData = [
+        {
+          q: "Lagi asik riding terus teman lo tiba-tiba mogok, reaksi lo?",
+          options: [
+            {
+              text: "Berhenti paling awal, langsung buka box perkakas.",
+              type: "matic",
+            },
+            { text: "Cari bengkel terdekat secepat kilat.", type: "sport" },
+            {
+              text: "Sabar nemenin sambil pesen kopi biar gak panik.",
+              type: "vespa",
+            },
+            {
+              text: "Langsung cari tali, siap narik (stut) sampe tujuan.",
+              type: "trail",
+            },
+            {
+              text: "Punya ide kreatif buat benerin sementara pake alat seadanya.",
+              type: "custom",
+            },
+          ],
+        },
+        {
+          q: "Style outfit lo pas lagi nongkrong bareng?",
+          options: [
+            {
+              text: "Pake apa aja yang penting nyaman dan gak gerah.",
+              type: "matic",
+            },
+            {
+              text: "Full gear, terlihat profesional dan aerodinamis.",
+              type: "sport",
+            },
+            {
+              text: "Retro style, estetik dari helm sampe sepatu.",
+              type: "vespa",
+            },
+            {
+              text: "Siap kotor, bahan tangguh buat segala medan.",
+              type: "trail",
+            },
+            {
+              text: "Gak ada yang nyamain, benar-benar style gue sendiri.",
+              type: "custom",
+            },
+          ],
+        },
+        {
+          q: "Playlist musik andalanmu saat siap-siap riding berisi lagu-lagu...",
+          options: [
+            { text: "Pop yang sedang hits dan mudah didengar.", type: "matic" },
+            { text: "Rock atau EDM yang memacu adrenalin.", type: "sport" },
+            {
+              text: "Jazz, akustik, atau lagu lawas yang syahdu.",
+              type: "vespa",
+            },
+            { text: "Folk atau musik bernuansa petualangan.", type: "trail" },
+            {
+              text: "Genre eksperimental atau band indie yang unik.",
+              type: "custom",
+            },
+          ],
+        },
+        {
+          q: "Pilih rute jalan untuk touring bareng:",
+          options: [
+            {
+              text: "Jalan utama yang lurus dan banyak tempat istirahat.",
+              type: "matic",
+            },
+            {
+              text: "Banyak tikungan tajam biar bisa miring-miring.",
+              type: "sport",
+            },
+            {
+              text: "Jalanan kota yang banyak pemandangan bagus.",
+              type: "vespa",
+            },
+            {
+              text: "Masuk ke pelosok, jalan rusak bukan hambatan.",
+              type: "trail",
+            },
+            {
+              text: "Rute alternatif tersembunyi yang jarang dilewati orang.",
+              type: "custom",
+            },
+          ],
+        },
+        {
+          q: "Gimana cara lo nyelesain masalah di tongkrongan?",
+          options: [
+            {
+              text: "Cari solusi paling praktis biar gak makin ribet.",
+              type: "matic",
+            },
+            { text: "Tegas dan langsung sikat intinya.", type: "sport" },
+            {
+              text: "Ngobrol kepala dingin sambil santai dulu.",
+              type: "vespa",
+            },
+            { text: "Hadapi bareng-bareng, pantang mundur!", type: "trail" },
+            {
+              text: "Punya cara unik yang gak terpikirkan orang lain.",
+              type: "custom",
+            },
+          ],
+        },
+        {
+          q: "Liburan akhir pekan impianmu adalah...",
+          options: [
+            {
+              text: "Menginap di villa yang nyaman bersama teman-teman.",
+              type: "matic",
+            },
+            { text: "Menonton balapan atau mencoba go-kart.", type: "sport" },
+            {
+              text: "Jalan-jalan santai di kota tua dan berfoto-foto.",
+              type: "vespa",
+            },
+            {
+              text: "Naik gunung atau berkemah di pinggir danau.",
+              type: "trail",
+            },
+            {
+              text: "Mengunjungi pameran seni atau festival musik indie.",
+              type: "custom",
+            },
+          ],
+        },
+        {
+          q: "Apa yang paling lo hargai dari seorang teman?",
+          options: [
+            { text: "Selalu ada pas lagi butuh bantuan.", type: "matic" },
+            { text: "Saling dukung buat jadi lebih hebat.", type: "sport" },
+            {
+              text: "Bisa diajak ketawa dan seru-seruan bareng.",
+              type: "vespa",
+            },
+            { text: "Loyalitas tanpa batas, siap tempur.", type: "trail" },
+            { text: "Keberanian buat jadi diri sendiri.", type: "custom" },
+          ],
+        },
+        {
+          q: "Jika ada teman butuh bantuan tengah malam, kamu akan...",
+          options: [
+            { text: "Langsung datang tanpa banyak tanya.", type: "matic" },
+            {
+              text: "Menyusun strategi tercepat untuk bantu dia.",
+              type: "sport",
+            },
+            {
+              text: "Menenangkannya dulu sambil ngobrol santai.",
+              type: "vespa",
+            },
+            { text: "Siap menerjang hujan badai ke lokasinya.", type: "trail" },
+            {
+              text: "Memberikan perspektif baru yang out-of-the-box.",
+              type: "custom",
+            },
+          ],
+        },
+        {
+          q: "Prinsip hidup yang paling kamu pegang teguh...",
+          options: [
+            { text: "Yang penting simpel dan nggak ribet.", type: "matic" },
+            { text: "Hidup cuma sekali, buatlah jadi seru!", type: "sport" },
+            { text: "Nikmati setiap momen dengan penuh gaya.", type: "vespa" },
+            { text: "Jangan takut kotor, jangan takut gagal.", type: "trail" },
+            {
+              text: "Jadilah dirimu sendiri, orang lain sudah ada.",
+              type: "custom",
+            },
+          ],
+        },
+        {
+          q: "Tempat nongkrong favoritmu adalah...",
+          options: [
+            {
+              text: "Warung kopi dekat rumah yang suasananya akrab.",
+              type: "matic",
+            },
+            {
+              text: "Arena olahraga atau tempat penuh tantangan.",
+              type: "sport",
+            },
+            {
+              text: "Kafe estetik dengan interior Instagramable.",
+              type: "vespa",
+            },
+            { text: "Alam terbuka, seperti taman atau bukit.", type: "trail" },
+            {
+              text: "Galeri seni atau ruang kreatif independen.",
+              type: "custom",
+            },
+          ],
+        },
+        {
+          q: "Jika kamu bisa memilih kekuatan super...",
+          options: [
+            {
+              text: "Teleportasi, agar bisa cepat sampai tujuan.",
+              type: "matic",
+            },
+            { text: "Kecepatan super, untuk sensasi maksimal.", type: "sport" },
+            { text: "Membaca pikiran, agar lebih paham orang.", type: "vespa" },
+            {
+              text: "Kekuatan fisik besar untuk lewati rintangan.",
+              type: "trail",
+            },
+            { text: "Menciptakan apa pun dari imajinasi.", type: "custom" },
+          ],
+        },
+        {
+          q: "Menurutmu, arti persahabatan sebenarnya adalah...",
+          options: [
+            {
+              text: "Saling ada dan mendukung suka maupun duka.",
+              type: "matic",
+            },
+            {
+              text: "Mendorong satu sama lain jadi versi terbaik.",
+              type: "sport",
+            },
+            { text: "Menikmati waktu bersama dengan tawa.", type: "vespa" },
+            {
+              text: "Menghadapi tantangan apa pun bersama-sama.",
+              type: "trail",
+            },
+            {
+              text: "Saling menghargai keunikan masing-masing.",
+              type: "custom",
+            },
+          ],
+        },
+      ];
+
+      const results = {
+        matic: {
+          title: "MOTOR MATIC",
+          desc: "Si Paling Bisa Diandalkan. Dalam pertemanan, lo adalah 'support system' yang sesungguhnya. Simpel, solutif, dan selalu ada pas orang lain lagi ribet.",
+          role: "TIPE TEMAN: THE RELIABLE ONE",
+        },
+        sport: {
+          title: "MOTOR SPORT",
+          desc: "Si Pemicu Semangat. Lo adalah mesin turbo di tongkrongan. Selalu bikin suasana jadi kompetitif tapi asik, dan bikin teman-teman lo makin berani.",
+          role: "TIPE TEMAN: THE MOTIVATOR",
+        },
+        vespa: {
+          title: "MOTOR VESPA",
+          desc: "Si Pencair Suasana. Lo punya aura yang bikin semua orang betah. Pertemanan buat lo adalah soal estetika dan kenyamanan berbagi cerita.",
+          role: "TIPE TEMAN: THE CHILL MASTER",
+        },
+        trail: {
+          title: "MOTOR TRAIL",
+          desc: "Si Petualang Sejati. Gak ada jalan buntu buat lo. Lo adalah pemimpin yang bakal narik teman-teman lo keluar dari masa sulit, segelap apa pun jalannya.",
+          role: "TIPE TEMAN: THE BRAVE LEADER",
+        },
+        custom: {
+          title: "MOTOR CUSTOM",
+          desc: "Si Seniman Unik. Lo adalah warna beda di tongkrongan. Cara lo berteman itu otentik, lo gak ikut-ikutan tren dan selalu punya perspektif baru.",
+          role: "TIPE TEMAN: THE VISIONARY",
+        },
+      };
+
+      let currentQuestion = 0;
+      let scores = { matic: 0, sport: 0, vespa: 0, trail: 0, custom: 0 };
+
+      function startQuiz() {
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("question-screen").classList.remove("hidden");
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const data = quizData[currentQuestion];
+        document.getElementById("question-number").innerText = (
+          currentQuestion + 1
+        )
+          .toString()
+          .padStart(2, "0");
+        document.getElementById("question-text").innerText = data.q;
+        document.getElementById("progress").style.width =
+          `${((currentQuestion + 1) / quizData.length) * 100}%`;
+
+        const container = document.getElementById("options-container");
+        container.innerHTML = "";
+
+        data.options.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.className =
+            "neon-border w-full text-left p-6 rounded-2xl transition-all flex items-center group shadow-md";
+          btn.innerHTML = `
+                    <div class="flex-1 text-slate-100 group-hover:text-white font-bold text-lg">${opt.text}</div>
+                    <div class="ml-4 w-6 h-6 border-2 border-slate-400 rounded-full flex items-center justify-center group-hover:border-blue-400">
+                        <div class="w-2 h-2 bg-blue-400 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    </div>
+                `;
+          btn.onclick = () => selectOption(opt.type);
+          container.appendChild(btn);
+        });
+      }
+
+      function selectOption(type) {
+        scores[type]++;
+        if (currentQuestion < quizData.length - 1) {
+          currentQuestion++;
+          showQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("question-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+
+        let winner = Object.keys(scores).reduce((a, b) =>
+          scores[a] > scores[b] ? a : b,
+        );
+        const result = results[winner];
+
+        document.getElementById("result-title").innerText = result.title;
+        document.getElementById("result-desc").innerText = result.desc;
+        document.getElementById("result-role").innerText = result.role;
+      }
+
+      function resetQuiz() {
+        currentQuestion = 0;
+        scores = { matic: 0, sport: 0, vespa: 0, trail: 0, custom: 0 };
+        document.getElementById("result-screen").classList.add("hidden");
+        document.getElementById("start-screen").classList.remove("hidden");
+      }
+
+      function copyResult() {
+        const title = document.getElementById("result-title").innerText;
+        const text = `Profil Pertemanan Motor Gue: ${title}! Cek gaya lo di sini.`;
+        const el = document.createElement("textarea");
+        el.value = text;
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand("copy");
+        document.body.removeChild(el);
+        alert("Hasil disalin!");
+      }
+
+      function shareQuiz() {
+        alert("Siap dibagikan ke grup motor kesayangan lo!");
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

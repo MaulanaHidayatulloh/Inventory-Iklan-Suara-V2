@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Fun Fact Shayne Pattynama</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap");
+      body {
+        font-family: "Poppins", sans-serif;
+        background-color: #f3f4f6;
+      }
+      .quiz-card {
+        transition: all 0.3s ease;
+      }
+      .option-btn:hover {
+        transform: scale(1.02);
+      }
+      .correct {
+        background-color: #10b981 !important;
+        color: white;
+      }
+      .wrong {
+        background-color: #ef4444 !important;
+        color: white;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex items-center justify-center p-4">
+    <div
+      id="quiz-container"
+      class="max-w-md w-full bg-white rounded-2xl shadow-2xl overflow-hidden quiz-card"
+    >
+      <!-- Header -->
+      <div class="bg-red-600 p-6 text-white text-center">
+        <h1 class="text-2xl font-bold">Kuis Shayne Pattynama</h1>
+        <p class="text-sm opacity-80">
+          Uji pengetahuanmu tentang bek kiri Garuda!
+        </p>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full bg-gray-200 h-2">
+        <div
+          id="progress"
+          class="bg-yellow-400 h-2 transition-all duration-500"
+          style="width: 0%"
+        ></div>
+      </div>
+
+      <!-- Question Area -->
+      <div id="question-box" class="p-8">
+        <h2 id="question-text" class="text-xl font-semibold mb-6 text-gray-800">
+          Memuat pertanyaan...
+        </h2>
+        <div id="options-container" class="space-y-3">
+          <!-- Tombol pilihan akan muncul di sini -->
+        </div>
+      </div>
+
+      <!-- Result Area (Hidden by default) -->
+      <div id="result-box" class="hidden p-8 text-center">
+        <div class="text-6xl mb-4">🏆</div>
+        <h2 class="text-2xl font-bold mb-2">Selesai!</h2>
+        <p id="final-score" class="text-lg text-gray-600 mb-6 font-medium"></p>
+        <button
+          onclick="location.reload()"
+          class="bg-red-600 text-white px-8 py-3 rounded-full font-bold hover:bg-red-700 transition"
+        >
+          Main Lagi
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          q: "Di kota manakah Shayne Pattynama dilahirkan?",
+          options: ["Amsterdam", "Rotterdam", "Lelystad", "Utrecht"],
+          answer: 2,
+        },
+        {
+          q: "Dari kota manakah asal ayah Shayne Pattynama?",
+          options: ["Ambon", "Semarang", "Jakarta", "Surabaya"],
+          answer: 1,
+        },
+        {
+          q: "Melawan tim manakah Shayne menjalani debutnya di Timnas Indonesia?",
+          options: ["Palestina", "Vietnam", "Argentina", "Irak"],
+          answer: 2,
+        },
+        {
+          q: "Shayne Pattynama pernah menimba ilmu di akademi muda klub besar ini, kecuali...",
+          options: [
+            "Ajax Amsterdam",
+            "FC Utrecht",
+            "PSV Eindhoven",
+            "SV Lelystad '67",
+          ],
+          answer: 2,
+        },
+        {
+          q: "Klub Norwegia mana yang dibela Shayne selama 3 musim (2021-2023)?",
+          options: ["Bodo/Glimt", "Viking FK", "Molde FK", "Rosenborg BK"],
+          answer: 1,
+        },
+        {
+          q: "Negara mana yang gawangnya dibobol Shayne untuk gol perdananya di Timnas?",
+          options: ["Irak", "Filipina", "Australia", "Turkmenistan"],
+          answer: 0,
+        },
+        {
+          q: "Per Januari 2026, Shayne resmi berlabuh ke klub Liga 1 mana?",
+          options: [
+            "Persib Bandung",
+            "Bali United",
+            "Persija Jakarta",
+            "Persebaya Surabaya",
+          ],
+          answer: 2,
+        },
+      ];
+
+      let currentQuestionIndex = 0;
+      let score = 0;
+
+      const questionText = document.getElementById("question-text");
+      const optionsContainer = document.getElementById("options-container");
+      const progress = document.getElementById("progress");
+      const resultBox = document.getElementById("result-box");
+      const questionBox = document.getElementById("question-box");
+      const finalScoreText = document.getElementById("final-score");
+
+      function loadQuestion() {
+        const currentQuestion = questions[currentQuestionIndex];
+        questionText.innerText = currentQuestion.q;
+        optionsContainer.innerHTML = "";
+
+        // Update Progress
+        progress.style.width = `${(currentQuestionIndex / questions.length) * 100}%`;
+
+        currentQuestion.options.forEach((option, index) => {
+          const button = document.createElement("button");
+          button.innerText = option;
+          button.className =
+            "option-btn w-full p-4 text-left border-2 border-gray-200 rounded-xl font-medium text-gray-700 hover:border-red-400 hover:bg-red-50 transition-all";
+          button.onclick = () => checkAnswer(index, button);
+          optionsContainer.appendChild(button);
+        });
+      }
+
+      function checkAnswer(selectedIndex, button) {
+        const correctIndex = questions[currentQuestionIndex].answer;
+        const allButtons = optionsContainer.querySelectorAll("button");
+
+        // Disable all buttons after click
+        allButtons.forEach((btn) => (btn.disabled = true));
+
+        if (selectedIndex === correctIndex) {
+          score++;
+          button.classList.add("correct");
+        } else {
+          button.classList.add("wrong");
+          allButtons[correctIndex].classList.add("correct");
+        }
+
+        setTimeout(() => {
+          currentQuestionIndex++;
+          if (currentQuestionIndex < questions.length) {
+            loadQuestion();
+          } else {
+            showResult();
+          }
+        }, 1500);
+      }
+
+      function showResult() {
+        progress.style.width = "100%";
+        questionBox.classList.add("hidden");
+        resultBox.classList.remove("hidden");
+        finalScoreText.innerText = `Skor Kamu: ${score} dari ${questions.length} Pertanyaan`;
+      }
+
+      // Start Quiz
+      window.onload = loadQuestion;
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

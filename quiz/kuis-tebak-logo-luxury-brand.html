@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Seberapa Sultan Kamu? - Kuis Logo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #0a0a0a;
+        color: #e5e5e5;
+      }
+      .serif {
+        font-family: "Playfair Display", serif;
+      }
+      .luxury-card {
+        background: linear-gradient(145deg, #1a1a1a, #121212);
+        border: 1px solid #2a2a2a;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      }
+      .option-btn {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid #333;
+        position: relative;
+        overflow: hidden;
+      }
+      .option-btn:hover:not(:disabled) {
+        border-color: #c5a059;
+        background-color: rgba(197, 160, 89, 0.1);
+      }
+      .correct {
+        background-color: rgba(34, 197, 94, 0.2) !important;
+        border-color: #22c55e !important;
+        color: #4ade80 !important;
+      }
+      .incorrect {
+        background-color: rgba(239, 68, 68, 0.2) !important;
+        border-color: #ef4444 !important;
+        color: #f87171 !important;
+      }
+      .gold-text {
+        color: #c5a059;
+      }
+      .gold-bg {
+        background-color: #c5a059;
+      }
+      .fade-in {
+        animation: fadeIn 0.4s ease-out;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(5px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .rationale-text {
+        display: block;
+        font-size: 0.75rem;
+        line-height: 1.25;
+        margin-top: 4px;
+        opacity: 0.9;
+        animation: slideUp 0.3s ease-out;
+      }
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 0.9;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex items-center justify-center p-4">
+    <div id="app" class="w-full max-w-2xl">
+      <!-- Layar Mulai -->
+      <div
+        id="start-screen"
+        class="luxury-card p-8 md:p-12 rounded-2xl text-center"
+      >
+        <h1 class="serif text-4xl md:text-6xl mb-4 gold-text text-pretty">
+          Seberapa Sultan Kamu?
+        </h1>
+        <p class="text-gray-400 mb-10 font-light italic text-lg text-pretty">
+          Uji pengetahuanmu tentang simbol kemewahan dunia. Siap membuktikan
+          kelasmu?
+        </p>
+        <button
+          onclick="startQuiz()"
+          class="gold-bg text-black px-12 py-4 rounded-full font-bold hover:opacity-90 transition transform hover:scale-105 uppercase tracking-widest text-sm"
+        >
+          Cek Sekarang
+        </button>
+      </div>
+
+      <!-- Layar Kuis -->
+      <div
+        id="quiz-screen"
+        class="hidden luxury-card p-6 md:p-10 rounded-2xl relative"
+      >
+        <div class="flex justify-between items-center mb-6">
+          <span
+            class="text-xs uppercase tracking-widest gold-text font-bold"
+            id="progress-text"
+            >1 / 20</span
+          >
+          <span
+            class="text-xs uppercase tracking-widest text-gray-500"
+            id="score-display"
+            >Skor: 0</span
+          >
+        </div>
+
+        <div class="w-full bg-gray-800 h-1 rounded-full mb-8">
+          <div
+            id="progress-bar"
+            class="gold-bg h-1 rounded-full transition-all duration-500"
+            style="width: 5%"
+          ></div>
+        </div>
+
+        <div id="question-container" class="fade-in">
+          <h2
+            id="question-text"
+            class="serif text-2xl mb-8 leading-relaxed text-balance text-center md:text-left"
+          >
+            Memuat...
+          </h2>
+          <div id="options-container" class="grid grid-cols-1 gap-4"></div>
+        </div>
+      </div>
+
+      <!-- Layar Hasil -->
+      <div
+        id="result-screen"
+        class="hidden luxury-card p-8 md:p-12 rounded-2xl text-center"
+      >
+        <h2 class="serif text-3xl mb-4 gold-text">Hasil Akhir</h2>
+        <div class="text-6xl font-bold mb-4" id="final-score">0</div>
+        <p class="text-xl serif mb-4" id="rank-name">Memuat peringkat...</p>
+        <p class="text-gray-400 mb-8 font-light italic text-sm" id="rank-desc">
+          Deskripsi peringkat.
+        </p>
+        <button
+          onclick="location.reload()"
+          class="border border-gold-text text-gold-text px-10 py-3 rounded-full hover:bg-gold-text hover:text-black transition uppercase tracking-widest text-xs font-bold"
+        >
+          Main Lagi
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const quizData = [
+        {
+          question:
+            "Rumah mode asal Prancis mana yang terkenal dengan logo huruf 'H' di dalam kotak atau desain kereta kuda?",
+          options: ["Hermès", "Hublot", "Givenchy", "Hollister"],
+          correct: 0,
+          rationale:
+            "Dimulai sebagai pembuat <b>perlengkapan berkuda</b> pada 1837.",
+        },
+        {
+          question:
+            "Logo mobil manakah yang menampilkan sosok 'Kuda Jingkrak' dengan latar belakang warna kuning?",
+          options: ["Lamborghini", "Ferrari", "Porsche", "Ford Mustang"],
+          correct: 1,
+          rationale:
+            "Dikenal sebagai <b>'Cavallino Rampante'</b>, simbol kecepatan Ferrari.",
+        },
+        {
+          question:
+            "Produsen jam tangan Swiss mana yang menggunakan logo berbentuk 'Mahkota' (Crown)?",
+          options: ["Patek Philippe", "Omega", "Rolex", "Cartier"],
+          correct: 2,
+          rationale:
+            "Mahkota melambangkan moto: <b>'A Crown for Every Achievement'</b>.",
+        },
+        {
+          question:
+            "Logo 'Double C' yang saling bertautan horizontal adalah identitas dari...",
+          options: ["Coach", "Chanel", "Celine", "Calvin Klein"],
+          correct: 1,
+          rationale:
+            "Inisial <b>Coco Chanel</b> yang menjadi simbol kemewahan abadi.",
+        },
+        {
+          question:
+            "Merek mobil Inggris mana yang menggunakan logo 'Flying B' atau sayap mengapit huruf B?",
+          options: ["Bugatti", "BMW", "Aston Martin", "Bentley"],
+          correct: 3,
+          rationale:
+            "Sayap mencerminkan sejarah Bentley dalam pembuatan <b>mesin pesawat</b>.",
+        },
+        {
+          question:
+            "Jika Anda melihat motif monogram 'LV' pada koper, merek manakah itu?",
+          options: ["Loewe", "Louis Vuitton", "Longchamp", "Lululemon"],
+          correct: 1,
+          rationale:
+            "Diciptakan Georges Vuitton untuk menghormati ayahnya, <b>Louis</b>.",
+        },
+        {
+          question:
+            "Logo kepala Medusa merupakan ciri khas dari merek fashion...",
+          options: ["Gucci", "Prada", "Versace", "Valentino"],
+          correct: 2,
+          rationale:
+            "Medusa dipilih agar orang yang melihatnya langsung <b>terpaku kagum</b>.",
+        },
+        {
+          question:
+            "Merek jam tangan mewah manakah yang menggunakan logo 'Cross of Malta'?",
+          options: [
+            "Vacheron Constantin",
+            "Audemars Piguet",
+            "Tissot",
+            "Piaget",
+          ],
+          correct: 0,
+          rationale:
+            "Simbol <b>presisi komponen</b> tertua dalam sejarah horologi Swiss.",
+        },
+        {
+          question:
+            "Dua huruf 'G' yang saling berhadapan adalah logo ikonik dari...",
+          options: ["Goyard", "Gucci", "Givenchy", "Guess"],
+          correct: 1,
+          rationale: "Merujuk pada inisial sang pendiri, <b>Guccio Gucci</b>.",
+        },
+        {
+          question:
+            "Siapa produsen mobil mewah yang meletakkan 'Spirit of Ecstasy' di kap mesinnya?",
+          options: ["Maybach", "Maserati", "Jaguar", "Rolls-Royce"],
+          correct: 3,
+          rationale:
+            "Patung ikonik yang melambangkan <b>keanggunan dan keheningan</b>.",
+        },
+        {
+          question:
+            "Merek perhiasan mana yang menggunakan kotak berwarna 'Robin's Egg Blue'?",
+          options: ["Cartier", "Tiffany & Co.", "Bulgari", "Swarovski"],
+          correct: 1,
+          rationale:
+            "Warna <b>Tiffany Blue</b> adalah merek dagang paling eksklusif di dunia.",
+        },
+        {
+          question:
+            "Logo 'Trisula' (Trident) yang terinspirasi patung Neptunus adalah milik...",
+          options: ["Maserati", "Lamborghini", "Alfa Romeo", "Pagani"],
+          correct: 0,
+          rationale:
+            "Melambangkan <b>kekuatan dan semangat juang</b> mobil sport Italia.",
+        },
+        {
+          question:
+            "Merek fashion manakah yang menggunakan logo berupa anjing 'Greyhound'?",
+          options: ["Burberry", "Etro", "Trussardi", "Fendi"],
+          correct: 2,
+          rationale:
+            "Greyhound melambangkan <b>keanggunan dan kecepatan</b> khas Italia.",
+        },
+        {
+          question:
+            "Pola 'Check' (kotak-kotak) berwarna cokelat, hitam, dan merah milik...",
+          options: ["Aquascutum", "Burberry", "Barbour", "Daks"],
+          correct: 1,
+          rationale:
+            "Awalnya hanya digunakan untuk <b>lapisan dalam mantel hujan</b>.",
+        },
+        {
+          question:
+            "Jam tangan dengan logo 'Octagonal Bezel' dan sekrup terlihat adalah...",
+          options: ["Rolex", "IWC", "Audemars Piguet", "Tag Heuer"],
+          correct: 2,
+          rationale:
+            "Seri <b>Royal Oak</b> mendefinisikan ulang jam tangan mewah sport.",
+        },
+        {
+          question: "Logo 'Double F' yang saling berhadapan dirancang untuk...",
+          options: ["Ferragamo", "Furla", "Fila", "Fendi"],
+          correct: 3,
+          rationale:
+            "Logo <b>'Zucca'</b> ini mewakili rumah mode Fendi asal Roma.",
+        },
+        {
+          question:
+            "Simbol 'Banteng Mengamuk' (The Raging Bull) adalah logo dari...",
+          options: ["Ferrari", "Lamborghini", "Abarth", "Dodge"],
+          correct: 1,
+          rationale: "Dipilih karena pendirinya memiliki zodiak <b>Taurus</b>.",
+        },
+        {
+          question:
+            "Rumah mode manakah yang logonya menampilkan motif 'Gancini'?",
+          options: ["Salvatore Ferragamo", "Gucci", "Prada", "Bottega Veneta"],
+          correct: 0,
+          rationale:
+            "Terinspirasi dari <b>gerbang besi istana</b> mereka di Florence.",
+        },
+        {
+          question: "Logo 'YSL' yang elegan merupakan inisial dari desainer...",
+          options: ["Yohji Yamamoto", "Yeezy", "Yves Saint Laurent", "Yanina"],
+          correct: 2,
+          rationale:
+            "Didesain oleh Cassandre pada 1961 sebagai simbol <b>kemodernan</b>.",
+        },
+        {
+          question:
+            "Koper mewah Jerman dengan pola 'Grooves' pada aluminium adalah...",
+          options: ["Samsonite", "Tumi", "Globe-Trotter", "Rimowa"],
+          correct: 3,
+          rationale:
+            "Terinspirasi dari desain <b>badan pesawat legendaris</b> Junkers F13.",
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+      let canAnswer = true;
+      let autoNextTimeout;
+
+      function startQuiz() {
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const q = quizData[currentQuestion];
+        canAnswer = true;
+        document.getElementById("progress-text").innerText =
+          `${currentQuestion + 1} / ${quizData.length}`;
+        document.getElementById("progress-bar").style.width =
+          `${((currentQuestion + 1) / quizData.length) * 100}%`;
+        document.getElementById("question-text").innerText = q.question;
+
+        const optionsContainer = document.getElementById("options-container");
+        optionsContainer.innerHTML = "";
+
+        const container = document.getElementById("question-container");
+        container.classList.remove("fade-in");
+        void container.offsetWidth;
+        container.classList.add("fade-in");
+
+        q.options.forEach((opt, index) => {
+          const btn = document.createElement("button");
+          btn.className =
+            "option-btn w-full py-4 px-6 rounded-xl text-left hover:bg-white/5 transition font-light flex flex-col";
+          btn.innerHTML = `<span class="option-label">${opt}</span>`;
+          btn.onclick = () => checkAnswer(index);
+          optionsContainer.appendChild(btn);
+        });
+      }
+
+      function checkAnswer(selectedIdx) {
+        if (!canAnswer) return;
+        canAnswer = false;
+
+        const q = quizData[currentQuestion];
+        const buttons = document.querySelectorAll(".option-btn");
+
+        // Tambahkan penjelasan ke tombol jawaban yang benar
+        const correctBtn = buttons[q.correct];
+        const rationaleSpan = document.createElement("span");
+        rationaleSpan.className = "rationale-text";
+        rationaleSpan.innerHTML = q.rationale;
+        correctBtn.appendChild(rationaleSpan);
+
+        if (selectedIdx === q.correct) {
+          buttons[selectedIdx].classList.add("correct");
+          score++;
+          document.getElementById("score-display").innerText = `Skor: ${score}`;
+        } else {
+          buttons[selectedIdx].classList.add("incorrect");
+          buttons[q.correct].classList.add("correct");
+        }
+
+        // Pindah otomatis diperbarui menjadi 1800ms (1,8 detik)
+        autoNextTimeout = setTimeout(() => {
+          nextQuestion();
+        }, 1800);
+      }
+
+      function nextQuestion() {
+        clearTimeout(autoNextTimeout);
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+          showQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+        document.getElementById("final-score").innerText =
+          `${score} / ${quizData.length}`;
+
+        const rankName = document.getElementById("rank-name");
+        const rankDesc = document.getElementById("rank-desc");
+
+        if (score === 20) {
+          rankName.innerText = "Fix, Kamu Sultan!";
+          rankDesc.innerText =
+            "Pengetahuan mewahmu sempurna. Sudah siap shopping ke Paris?";
+        } else if (score >= 15) {
+          rankName.innerText = "Cukup Berada";
+          rankDesc.innerText =
+            "Mata tajam. Sepertinya kamu sering scroll katalog brand mewah.";
+        } else if (score >= 10) {
+          rankName.innerText = "Sultan Magang";
+          rankDesc.innerText =
+            "Sudah tahu beberapa, tapi masih perlu banyak belajar.";
+        } else {
+          rankName.innerText = "Si Paling Hemat";
+          rankDesc.innerText =
+            "Logo ini asing ya? Nggak apa-apa, yang penting dompet aman.";
+        }
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

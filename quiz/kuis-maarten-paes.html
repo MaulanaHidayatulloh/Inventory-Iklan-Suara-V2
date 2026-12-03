@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Maarten Paes ke Ajax</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap");
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background-color: #f3f4f6;
+      }
+
+      .ajax-gradient {
+        background: linear-gradient(
+          135deg,
+          #ffffff 0%,
+          #ffffff 50%,
+          #d2122e 50%,
+          #d2122e 100%
+        );
+      }
+
+      .card-shadow {
+        box-shadow:
+          0 10px 25px -5px rgba(0, 0, 0, 0.1),
+          0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      }
+
+      .option-btn:active {
+        transform: scale(0.98);
+      }
+
+      #progress-bar {
+        transition: width 0.4s ease-in-out;
+      }
+    </style>
+  </head>
+  <body class="flex items-center justify-center min-h-screen p-4">
+    <div
+      id="quiz-container"
+      class="w-full max-w-lg bg-white rounded-3xl overflow-hidden card-shadow"
+    >
+      <!-- Header -->
+      <div class="bg-[#d2122e] p-6 text-white text-center">
+        <h1 class="text-2xl font-bold">Kuis Maarten Paes</h1>
+        <p class="text-sm opacity-90">
+          Uji pengetahuanmu soal transfer ke Ajax!
+        </p>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full bg-gray-200 h-2">
+        <div id="progress-bar" class="bg-red-500 h-2" style="width: 0%"></div>
+      </div>
+
+      <!-- Question Section -->
+      <div id="question-box" class="p-8">
+        <div id="question-number" class="text-red-500 font-semibold mb-2">
+          Pertanyaan 1/7
+        </div>
+        <h2
+          id="question-text"
+          class="text-xl font-bold text-gray-800 mb-6 leading-tight"
+        >
+          Memuat pertanyaan...
+        </h2>
+
+        <div id="options" class="space-y-3">
+          <!-- Options will be injected here -->
+        </div>
+      </div>
+
+      <!-- Result Section (Hidden by default) -->
+      <div id="result-box" class="hidden p-8 text-center">
+        <div class="mb-4">
+          <span id="score-icon" class="text-6xl">🏆</span>
+        </div>
+        <h2 class="text-2xl font-bold text-gray-800">
+          Skor Kamu: <span id="final-score">0</span>/7
+        </h2>
+        <p id="result-message" class="text-gray-600 mt-2 mb-8">
+          Luar biasa! Kamu benar-benar fans sejati!
+        </p>
+        <button
+          onclick="location.reload()"
+          class="bg-[#d2122e] text-white px-8 py-3 rounded-full font-bold hover:bg-red-700 transition w-full"
+        >
+          Main Lagi
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const quizData = [
+        {
+          q: "Dari klub manakah Maarten Paes didatangkan oleh Ajax Amsterdam?",
+          a: ["FC Utrecht", "FC Dallas", "NEC Nijmegen", "LA Galaxy"],
+          correct: 1,
+        },
+        {
+          q: "Hingga tahun berapakah durasi kontrak Maarten Paes di Ajax Amsterdam?",
+          a: ["2027", "2028", "2029", "2030"],
+          correct: 2,
+        },
+        {
+          q: "Siapakah sosok Direktur Teknik Ajax yang memantau perkembangan Paes?",
+          a: [
+            "Edwin van der Sar",
+            "Marc Overmars",
+            "Jordi Cruyff",
+            "Wesley Sneijder",
+          ],
+          correct: 2,
+        },
+        {
+          q: "Berapa tinggi badan Maarten Paes yang menjulang sebagai kiper?",
+          a: ["185 cm", "188 cm", "191 cm", "195 cm"],
+          correct: 2,
+        },
+        {
+          q: "Kabar transfer Paes ke Ajax pertama kali dibocorkan oleh jurnalis ternama yaitu...",
+          a: [
+            "Fabrizio Romano",
+            "David Ornstein",
+            "Gianluca Di Marzio",
+            "Christian Falk",
+          ],
+          correct: 0,
+        },
+        {
+          q: "Maarten Paes memiliki garis keturunan Indonesia dari neneknya yang lahir di...",
+          a: ["Surabaya", "Kediri", "Malang", "Semarang"],
+          correct: 1,
+        },
+        {
+          q: "Ajax membutuhkan Paes karena kiper senior mereka sudah berusia 42 tahun. Siapakah kiper tersebut?",
+          a: [
+            "Remko Pasveer",
+            "Maarten Stekelenburg",
+            "Jay Gorter",
+            "Diant Ramaj",
+          ],
+          correct: 0,
+        },
+      ];
+
+      let currentIdx = 0;
+      let score = 0;
+
+      const qText = document.getElementById("question-text");
+      const qNum = document.getElementById("question-number");
+      const optionsEl = document.getElementById("options");
+      const progressBar = document.getElementById("progress-bar");
+      const questionBox = document.getElementById("question-box");
+      const resultBox = document.getElementById("result-box");
+
+      function loadQuestion() {
+        const currentQ = quizData[currentIdx];
+        qText.innerText = currentQ.q;
+        qNum.innerText = `Pertanyaan ${currentIdx + 1}/${quizData.length}`;
+        progressBar.style.width = `${(currentIdx / quizData.length) * 100}%`;
+
+        optionsEl.innerHTML = "";
+        currentQ.a.forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.innerText = opt;
+          btn.className =
+            "option-btn w-full text-left p-4 rounded-xl border-2 border-gray-100 hover:border-red-500 hover:bg-red-50 transition-all duration-200 font-medium text-gray-700";
+          btn.onclick = () => checkAnswer(i);
+          optionsEl.appendChild(btn);
+        });
+      }
+
+      function checkAnswer(selected) {
+        if (selected === quizData[currentIdx].correct) {
+          score++;
+        }
+
+        currentIdx++;
+        if (currentIdx < quizData.length) {
+          loadQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        progressBar.style.width = "100%";
+        questionBox.classList.add("hidden");
+        resultBox.classList.remove("hidden");
+        document.getElementById("final-score").innerText = score;
+
+        let msg = "";
+        let icon = "";
+        if (score === 7) {
+          msg = "Gila! Kamu pengamat sepak bola kelas dunia!";
+          icon = "🔥";
+        } else if (score >= 4) {
+          msg = "Bagus! Kamu cukup update soal Timnas.";
+          icon = "👏";
+        } else {
+          msg = "Ayo baca berita lagi biar makin update!";
+          icon = "📚";
+        }
+
+        document.getElementById("result-message").innerText = msg;
+        document.getElementById("score-icon").innerText = icon;
+      }
+
+      // Start the quiz
+      window.onload = loadQuestion;
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

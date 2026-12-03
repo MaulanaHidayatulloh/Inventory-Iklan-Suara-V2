@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cek Jodoh Motor Lo! - Quiz Santai</title>
+    <style>
+      :root {
+        --primary-color: #ff4757; /* Merah Sporty */
+        --secondary-color: #2f3542; /* Dark Grey */
+        --bg-page: #57606f; /* Background dasar tidak terlalu gelap (Grey) */
+        --text-dark: #2d3436;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--bg-page);
+        /* Background luar: Sedikit lebih terang/transparan agar tidak terlalu gelap */
+        background-image:
+          linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+          url("https://images.unsplash.com/photo-1558981403-c5f9899a28bc?q=80&w=1920&auto=format&fit=crop");
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        color: var(--text-dark);
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        /* Background Gambar Dinar Candy dengan Overlay Putih Tebal agar Teks Terbaca */
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.92)),
+          url("https://media.suara.com/pictures/653x366/2025/01/28/15022-dinar-candy-saat-naik-motor-kawasaki-ninja-2-tak.jpg");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+
+        border-radius: 16px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        width: 100%;
+        max-width: 600px;
+        padding: 40px 30px;
+        text-align: center;
+        border: 1px solid #dcdde1;
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* Header Style */
+      h1 {
+        font-size: 28px;
+        margin-bottom: 10px;
+        color: var(--secondary-color);
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        text-transform: uppercase;
+        text-shadow: 2px 2px 0px rgba(255, 255, 255, 1);
+      }
+
+      p.subtitle {
+        font-size: 16px;
+        color: #57606f;
+        margin-bottom: 30px;
+        line-height: 1.6;
+        font-weight: 500;
+      }
+
+      /* Progress Bar */
+      .progress-container {
+        width: 100%;
+        background-color: rgba(0, 0, 0, 0.1);
+        height: 8px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        overflow: hidden;
+        display: none;
+      }
+
+      .progress-bar {
+        height: 100%;
+        background-color: var(--primary-color);
+        width: 0%;
+        border-radius: 10px;
+        transition: width 0.4s ease;
+      }
+
+      /* Question Section */
+      .question-wrap {
+        display: none;
+        animation: slideUp 0.4s ease-out;
+      }
+
+      h2.question-text {
+        font-size: 20px;
+        margin-bottom: 30px;
+        line-height: 1.5;
+        color: var(--secondary-color);
+        font-weight: 700;
+      }
+
+      /* Options Buttons */
+      .options-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .btn-option {
+        background-color: rgba(255, 255, 255, 0.8); /* Semi transparan */
+        border: 1px solid #dcdde1;
+        color: var(--secondary-color);
+        padding: 16px 20px;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-align: left;
+        font-size: 15px;
+        font-weight: 600;
+        backdrop-filter: blur(5px);
+      }
+
+      .btn-option:hover {
+        background-color: #fff;
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+        box-shadow: 0 5px 15px rgba(255, 71, 87, 0.15);
+        transform: translateY(-2px);
+      }
+
+      /* Start & Result Section */
+      .start-screen,
+      .result-screen {
+        animation: fadeIn 0.6s;
+      }
+
+      .btn-start,
+      .btn-restart {
+        background: linear-gradient(135deg, #ff4757, #ff6b81);
+        color: white;
+        border: none;
+        padding: 16px 50px;
+        font-size: 18px;
+        border-radius: 50px;
+        cursor: pointer;
+        margin-top: 20px;
+        font-weight: 700;
+        box-shadow: 0 10px 20px rgba(255, 71, 87, 0.3);
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+
+      .btn-start:hover,
+      .btn-restart:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 25px rgba(255, 71, 87, 0.4);
+      }
+
+      /* Result Specifics */
+      .result-image {
+        width: 100%;
+        height: 300px;
+        object-fit: cover;
+        border-radius: 12px;
+        margin: 20px 0;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        border: 4px solid #fff;
+      }
+
+      .result-title {
+        color: var(--secondary-color);
+        font-size: 30px;
+        margin-bottom: 5px;
+        font-weight: 800;
+      }
+
+      .result-desc {
+        font-size: 15px;
+        line-height: 1.6;
+        margin-bottom: 20px;
+        background: rgba(241, 242, 246, 0.9);
+        padding: 20px;
+        border-radius: 12px;
+        color: #57606f;
+        text-align: left;
+        border-left: 5px solid var(--primary-color);
+      }
+
+      .zodiac-match {
+        font-size: 13px;
+        color: #fff;
+        background-color: var(--secondary-color);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin: 10px 0;
+        padding: 8px 15px;
+        border-radius: 20px;
+        display: inline-block;
+      }
+
+      #result-bike-name {
+        color: var(--primary-color);
+        font-size: 24px;
+        font-weight: 800;
+        margin: 5px 0 15px 0;
+        text-shadow: 1px 1px 0px #fff;
+      }
+
+      /* Animations */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Responsive */
+      @media (max-width: 480px) {
+        .container {
+          padding: 30px 20px;
+          border-radius: 10px;
+        }
+        h1 {
+          font-size: 22px;
+        }
+        .result-image {
+          height: 200px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Header Logo / Title -->
+      <h1>Cek Jodoh Motor Lo!</h1>
+      <p class="subtitle">
+        Jawab pertanyaan santai ini buat cari tau motor apa yang paling pas sama
+        karakter & zodiak lo.
+      </p>
+
+      <!-- Progress Bar -->
+      <div class="progress-container" id="progress-container">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+
+      <!-- Start Screen -->
+      <div class="start-screen" id="start-screen">
+        <div style="margin: 40px 0">
+          <!-- Icon Helm/Motor SVG -->
+          <svg
+            viewBox="0 0 24 24"
+            width="80"
+            height="80"
+            fill="none"
+            stroke="#ff4757"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M12 6v6l4 2"></path>
+            <path d="M16 16l-4-4"></path>
+          </svg>
+        </div>
+        <button class="btn-start" onclick="startQuiz()">GAS MULAI!</button>
+      </div>
+
+      <!-- Question Screen -->
+      <div class="question-wrap" id="question-wrap">
+        <div
+          id="question-count"
+          style="
+            text-align: right;
+            font-size: 13px;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+            font-weight: 600;
+          "
+        >
+          Soal 1/15
+        </div>
+        <h2 class="question-text" id="question-text">
+          Pertanyaan akan muncul di sini...
+        </h2>
+        <div class="options-grid" id="options-grid">
+          <!-- Options generated by JS -->
+        </div>
+      </div>
+
+      <!-- Result Screen -->
+      <div class="result-screen" id="result-screen" style="display: none">
+        <h2 class="result-title" id="result-title">Hasil Lo</h2>
+
+        <div class="zodiac-match" id="zodiac-match">Zodiak: ...</div>
+
+        <img src="" alt="Motor Result" class="result-image" id="result-image" />
+
+        <h3 id="result-bike-name">Nama Motor</h3>
+
+        <p class="result-desc" id="result-desc">Deskripsi kepribadian lo...</p>
+
+        <button class="btn-restart" onclick="location.reload()">
+          COBA LAGI
+        </button>
+      </div>
+    </div>
+
+    <script>
+      // --- DATABASE PERTANYAAN (15 SOAL) ---
+      const questions = [
+        {
+          text: "Pas lagi gabut di akhir pekan, biasanya lo ngapain, Sob?",
+          options: [
+            {
+              text: "Nongkrong di coffee shop hits sambil foto-foto estetik.",
+              type: "A",
+            },
+            {
+              text: "Gas tipis-tipis cari jalan baru atau touring ke luar kota.",
+              type: "B",
+            },
+            {
+              text: "Nonton MotoGP atau balapan, seru lihat adu kencang!",
+              type: "C",
+            },
+            {
+              text: "Rebahan di rumah atau beres-beres kamar, santai aja.",
+              type: "D",
+            },
+            {
+              text: "Eksperimen sesuatu atau baca konspirasi dunia.",
+              type: "E",
+            },
+          ],
+        },
+        {
+          text: "Kalau lo beli baju baru, apa yang paling dilihat duluan?",
+          options: [
+            {
+              text: "Desainnya harus stand out, biar orang nengok.",
+              type: "A",
+            },
+            {
+              text: "Bahannya nyaman dan awet buat dipakai jalan jauh.",
+              type: "B",
+            },
+            {
+              text: "Brand-nya dong, harus sporty dan kelihatan mahal.",
+              type: "C",
+            },
+            { text: "Harganya masuk akal dan fungsional.", type: "D" },
+            {
+              text: "Harus beda, kalau perlu jahit sendiri biar unik.",
+              type: "E",
+            },
+          ],
+        },
+        {
+          text: "Apa definisi 'Kebebasan' buat lo?",
+          options: [
+            { text: "Bisa mengekspresikan diri tanpa batas.", type: "A" },
+            { text: "Jalanan kosong yang panjang tanpa ujung.", type: "B" },
+            { text: "Saat adrenalin terpacu maksimal.", type: "C" },
+            { text: "Hidup tenang tanpa drama dan hutang.", type: "D" },
+            { text: "Melanggar aturan main yang membosankan.", type: "E" },
+          ],
+        },
+        {
+          text: "Kalau motor lo rusak, apa reaksi pertama lo?",
+          options: [
+            {
+              text: "Kesempatan buat modif sekalian! Ganti part keren.",
+              type: "A",
+            },
+            {
+              text: "Bawa ke bengkel resmi, biar cepet bener buat jalan lagi.",
+              type: "B",
+            },
+            { text: "Stres berat, performa nggak boleh turun!", type: "C" },
+            {
+              text: "Cari bengkel terdekat yang murah dan reliable.",
+              type: "D",
+            },
+            {
+              text: "Coba benerin sendiri dulu, siapa tau bisa diakali.",
+              type: "E",
+            },
+          ],
+        },
+        {
+          text: "Pilih satu kata yang menggambarkan diri lo banget:",
+          options: [
+            { text: "Kreatif", type: "A" },
+            { text: "Petualang", type: "B" },
+            { text: "Ambisius", type: "C" },
+            { text: "Setia", type: "D" },
+            { text: "Misterius", type: "E" },
+          ],
+        },
+        {
+          text: "Apa yang bikin lo ilfeel sama orang lain?",
+          options: [
+            { text: "Selera mereka norak atau pasaran.", type: "A" },
+            {
+              text: "Orang yang manja dan nggak bisa diajak susah.",
+              type: "B",
+            },
+            { text: "Orang lambat dan nggak punya target hidup.", type: "C" },
+            { text: "Orang ribet dan kebanyakan drama.", type: "D" },
+            { text: "Orang yang terlalu kaku ngikutin aturan.", type: "E" },
+          ],
+        },
+        {
+          text: "Destinasi liburan impian lo?",
+          options: [
+            { text: "Paris atau Milan, pusat mode dunia.", type: "A" },
+            { text: "Road trip jauh atau keliling Eropa.", type: "B" },
+            { text: "Nonton F1 di Monaco atau Mandalika.", type: "C" },
+            { text: "Vila tenang di pegunungan bareng keluarga.", type: "D" },
+            {
+              text: "Tempat terpencil yang belum ada di Google Maps.",
+              type: "E",
+            },
+          ],
+        },
+        {
+          text: "Kalau soal makanan, lo tipe yang gimana?",
+          options: [
+            { text: "Suka menu baru yang plating-nya cantik.", type: "A" },
+            { text: "Apa aja yang penting porsinya banyak.", type: "B" },
+            { text: "Makanan sehat biar badan tetap fit.", type: "C" },
+            { text: "Masakan rumahan atau warteg langganan.", type: "D" },
+            { text: "Makanan ekstrem atau street food unik.", type: "E" },
+          ],
+        },
+        {
+          text: "Barang apa yang wajib lo bawa di tas?",
+          options: [
+            { text: "Kamera atau kacamata hitam.", type: "A" },
+            { text: "Powerbank dan jaket cadangan.", type: "B" },
+            { text: "Jam tangan sport atau sarung tangan.", type: "C" },
+            { text: "Dompet dan hand sanitizer.", type: "D" },
+            { text: "Multitool atau korek api.", type: "E" },
+          ],
+        },
+        {
+          text: "Gimana gaya lo kalau lagi nyetir/riding?",
+          options: [
+            { text: "Santai, biar orang bisa lihat gaya gue.", type: "A" },
+            { text: "Konstan, menjaga ritme biar nggak capek.", type: "B" },
+            { text: "Agresif, salip sana-sini kalau ada celah.", type: "C" },
+            { text: "Tertib, patuh rambu, cari aman aja.", type: "D" },
+            { text: "Suka lewat jalan tikus menghindari macet.", type: "E" },
+          ],
+        },
+        {
+          text: "Apa quote favorit lo?",
+          options: [
+            { text: "Life is art, live yours in color.", type: "A" },
+            {
+              text: "It’s not about the destination, it’s the journey.",
+              type: "B",
+            },
+            { text: "Second place is the first loser.", type: "C" },
+            { text: "Keep it simple.", type: "D" },
+            { text: "Rules are made to be broken.", type: "E" },
+          ],
+        },
+        {
+          text: "Teman-teman lo biasanya ngenal lo sebagai sosok yang...",
+          options: [
+            { text: "Paling modis dan punya selera bagus.", type: "A" },
+            { text: "Paling asik diajak jalan jauh.", type: "B" },
+            { text: "Paling kompetitif dan nggak mau kalah.", type: "C" },
+            { text: "Paling bisa diandalkan dan dewasa.", type: "D" },
+            { text: "Paling beda sendiri pemikirannya.", type: "E" },
+          ],
+        },
+        {
+          text: "Kalau punya uang kaget 100 Juta, buat apa?",
+          options: [
+            { text: "Beli barang antik atau karya seni.", type: "A" },
+            { text: "Beli tiket keliling dunia.", type: "B" },
+            { text: "Upgrade kendaraan biar makin kencang.", type: "C" },
+            { text: "Tabung atau investasi emas.", type: "D" },
+            { text: "Bikin proyek rahasia/donasi lingkungan.", type: "E" },
+          ],
+        },
+        {
+          text: "Warna motor favorit?",
+          options: [
+            { text: "Custom, metalik, atau grafis unik.", type: "A" },
+            { text: "Hitam doff atau abu-abu touring.", type: "B" },
+            { text: "Merah menyala atau oranye balap.", type: "C" },
+            { text: "Putih atau hitam standar pabrik.", type: "D" },
+            { text: "Karat (Rusty) atau neon elektrik.", type: "E" },
+          ],
+        },
+        {
+          text: "Terakhir, kenapa lo suka motoran?",
+          options: [
+            { text: "Karena motor itu kanvas berjalan gue.", type: "A" },
+            { text: "Karena motor bisa bawa gue ke tempat baru.", type: "B" },
+            { text: "Karena sensasi kecepatannya bikin nagih.", type: "C" },
+            { text: "Karena praktis buat menembus macet.", type: "D" },
+            {
+              text: "Karena gue nggak suka naik mobil kayak orang lain.",
+              type: "E",
+            },
+          ],
+        },
+      ];
+
+      // --- DATABASE HASIL (DENGAN GAMBAR USER) ---
+      const resultsData = {
+        A: {
+          title: "Si Artistik & Skena",
+          bike: "Vespa Sprint / Yamaha XSR 155",
+          images: [
+            "https://media.suara.com/pictures/653x366/2025/01/23/40843-yamaha-xsr-155.jpg",
+            "https://media.suara.com/pictures/653x366/2020/07/28/94176-warna-baru-varian-motor-vespa.jpg",
+          ],
+          desc: "Lo punya selera tinggi dan jiwa seni. Motor buat lo adalah fashion statement. Lo cocok banget pake Vespa Sprint buat nongkrong atau Yamaha XSR 155 buat bahan custom.",
+          zodiac: "COCOK BUAT: LEO, VIRGO, PISCES",
+        },
+        B: {
+          title: "Si Raja Touring",
+          bike: "Yamaha NMAX Turbo / Honda ADV 160",
+          images: [
+            "https://media.suara.com/pictures/653x366/2025/07/27/47937-yamaha-nmax-155-cc-standard-version.jpg",
+            "https://media.suara.com/pictures/653x366/2025/11/28/79824-honda-adv-160.jpg",
+          ],
+          desc: "Jiwa petualang lo kuat! Lo butuh kenyamanan ekstra buat jalan jauh. Posisi kaki selonjoran di NMAX atau gaya adventure ADV 160 adalah jodoh mutlak buat lo.",
+          zodiac: "COCOK BUAT: SAGITARIUS, CANCER, GEMINI",
+        },
+        C: {
+          title: "Si Speed Freak",
+          bike: "Kawasaki Ninja / Honda CBR",
+          images: [
+            "https://media.suara.com/pictures/653x366/2025/12/03/57719-kawasaki-ninja-150.jpg",
+            "https://media.suara.com/pictures/653x366/2021/02/16/13712-honda-cbr250rr-sp.jpg",
+          ],
+          desc: "Adrenalin adalah nama tengah lo. Lo ambisius dan suka jadi yang tercepat. Performa Kawasaki Ninja atau handling tajam Honda CBR bakal memuaskan hasrat balap lo.",
+          zodiac: "COCOK BUAT: ARIES, LIBRA",
+        },
+        D: {
+          title: "Si Praktis & Tangguh",
+          bike: "Honda BeAT / Vario",
+          images: [
+            "https://media.suara.com/pictures/653x366/2025/09/24/98077-honda-beat-one-piece-x-tahilalat-luffy.jpg",
+            "https://media.suara.com/pictures/653x366/2025/12/01/84279-5-fakta-all-new-honda-vario-125-2026.jpg",
+          ],
+          desc: "Lo orangnya realistis dan nggak mau ribet. Lo butuh partner yang bandel dan efisien. Honda BeAT yang irit atau Vario yang lincah adalah pilihan terbaik buat keseharian lo.",
+          zodiac: "COCOK BUAT: CAPRICORN, TAURUS",
+        },
+        E: {
+          title: "Si Rebel",
+          bike: "Honda Rebel 500",
+          images: [
+            "https://media.suara.com/pictures/653x366/2025/07/23/52807-honda-rebel-500-dengan-tampilan-baru-2025.jpg",
+          ],
+          desc: "Lo visioner dan anti-mainstream. Lo punya jiwa pemberontak yang misterius tapi berkelas. Honda Rebel 500 dengan gaya bobber-nya pas banget merepresentasikan karakter lo.",
+          zodiac: "COCOK BUAT: SCORPIO, AQUARIUS",
+        },
+      };
+
+      // --- LOGIKA KUIS ---
+      let currentQuestionIndex = 0;
+      let scores = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+
+      function startQuiz() {
+        document.getElementById("start-screen").style.display = "none";
+        document.getElementById("question-wrap").style.display = "block";
+        document.getElementById("progress-container").style.display = "block";
+        loadQuestion();
+      }
+
+      function loadQuestion() {
+        const q = questions[currentQuestionIndex];
+        document.getElementById("question-text").innerText = q.text;
+        document.getElementById("question-count").innerText =
+          `Soal ${currentQuestionIndex + 1}/${questions.length}`;
+
+        // Update Progress Bar
+        const progressPercent = (currentQuestionIndex / questions.length) * 100;
+        document.getElementById("progress-bar").style.width =
+          `${progressPercent}%`;
+
+        const optionsDiv = document.getElementById("options-grid");
+        optionsDiv.innerHTML = "";
+
+        q.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.className = "btn-option";
+          btn.innerText = opt.text;
+          btn.onclick = () => selectOption(opt.type);
+          optionsDiv.appendChild(btn);
+        });
+      }
+
+      function selectOption(type) {
+        scores[type]++;
+        currentQuestionIndex++;
+
+        if (currentQuestionIndex < questions.length) {
+          const wrap = document.getElementById("question-wrap");
+          // Animasi transisi
+          wrap.style.opacity = 0;
+          wrap.style.transform = "translateY(10px)";
+
+          setTimeout(() => {
+            loadQuestion();
+            wrap.style.opacity = 1;
+            wrap.style.transform = "translateY(0)";
+          }, 300);
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("question-wrap").style.display = "none";
+        document.getElementById("progress-container").style.display = "none";
+
+        // Cari skor tertinggi
+        let highestScore = 0;
+        let resultType = "D"; // Default
+
+        for (const [type, score] of Object.entries(scores)) {
+          if (score > highestScore) {
+            highestScore = score;
+            resultType = type;
+          }
+        }
+
+        const res = resultsData[resultType];
+
+        document.getElementById("result-screen").style.display = "block";
+        document.getElementById("result-title").innerText = res.title;
+        document.getElementById("result-bike-name").innerText = res.bike;
+        document.getElementById("result-desc").innerText = res.desc;
+        document.getElementById("zodiac-match").innerText = res.zodiac;
+
+        // Random Image Picker jika ada lebih dari 1 gambar
+        const randomImage =
+          res.images[Math.floor(Math.random() * res.images.length)];
+        document.getElementById("result-image").src = randomImage;
+      }
+    </script>
+
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

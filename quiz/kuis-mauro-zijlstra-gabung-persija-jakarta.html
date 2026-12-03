@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Transfer: Mauro Zijlstra ke Persija</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Roboto:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Roboto", sans-serif;
+        background-color: #111;
+        color: #fff;
+      }
+      .persija-font {
+        font-family: "Oswald", sans-serif;
+      }
+      .orange-gradient {
+        background: linear-gradient(135deg, #ff4d00 0%, #ff8c00 100%);
+      }
+      .quiz-container {
+        border-bottom: 8px solid #ff4d00;
+        background: #1a1a1a;
+      }
+      .option-btn {
+        background: #2a2a2a;
+        border-left: 4px solid transparent;
+        transition: all 0.2s ease;
+      }
+      .option-btn:hover:not(:disabled) {
+        background: #333;
+        border-left: 4px solid #ff4d00;
+        padding-left: 1.5rem;
+      }
+      .correct {
+        background-color: #15803d !important;
+        border-left: 4px solid #22c55e !important;
+      }
+      .wrong {
+        background-color: #b91c1c !important;
+        border-left: 4px solid #ef4444 !important;
+      }
+      .progress-bar {
+        transition: width 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col items-center justify-center p-4">
+    <!-- Header Persija Style -->
+    <div class="w-full max-w-md mb-4 text-center">
+      <h1
+        class="persija-font text-4xl italic font-bold text-white tracking-tighter"
+      >
+        MAURO <span class="text-[#ff4d00]">ZIJLSTRA</span>
+      </h1>
+      <p class="text-xs tracking-[0.2em] text-gray-400 font-bold">
+        OFFICIAL TRANSFER QUIZ
+      </p>
+    </div>
+
+    <div
+      id="main-container"
+      class="w-full max-w-md quiz-container rounded-xl overflow-hidden shadow-2xl"
+    >
+      <!-- Progress -->
+      <div class="h-2 bg-gray-800">
+        <div
+          id="progress"
+          class="h-full orange-gradient progress-bar"
+          style="width: 0%"
+        ></div>
+      </div>
+
+      <div class="p-6">
+        <!-- Question Section -->
+        <div id="quiz-screen">
+          <div class="flex justify-between items-center mb-6">
+            <span
+              id="question-label"
+              class="text-[10px] font-bold bg-[#ff4d00] px-2 py-0.5 rounded"
+              >SOAL 1</span
+            >
+          </div>
+          <h2
+            id="question-text"
+            class="text-xl font-bold mb-8 leading-tight min-h-[60px]"
+          ></h2>
+          <div id="options" class="space-y-3">
+            <!-- Options buttons injected here -->
+          </div>
+        </div>
+
+        <!-- Result Section -->
+        <div id="result-screen" class="hidden text-center py-6">
+          <h3 class="persija-font text-3xl mb-2">HASIL ANALISIS</h3>
+          <div
+            id="score-display"
+            class="text-6xl font-black text-[#ff4d00] mb-4"
+          >
+            0%
+          </div>
+          <p id="feedback" class="text-gray-400 mb-8 text-sm px-4"></p>
+          <button
+            onclick="location.reload()"
+            class="w-full orange-gradient py-4 rounded-lg font-black text-black uppercase tracking-widest hover:brightness-110 transition"
+          >
+            Mainkan Lagi
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const quizData = [
+        {
+          q: "Siapa nama lengkap penyerang baru yang didatangkan Persija Jakarta ini?",
+          a: [
+            "Mauro Nils Zijlstra",
+            "Mauro Hendrik Zijlstra",
+            "Mauro Van Zijlstra",
+            "Mauro Putra Zijlstra",
+          ],
+          c: "Mauro Nils Zijlstra",
+        },
+        {
+          q: "Berapa lama durasi kontrak yang diberikan Persija untuk Mauro Zijlstra?",
+          a: ["1 Musim", "2 Musim", "2,5 Musim", "3 Musim"],
+          c: "2,5 Musim",
+        },
+        {
+          q: "Mauro lahir di kota Zaandam, Belanda, pada tanggal berapa?",
+          a: [
+            "9 November 2004",
+            "10 Oktober 2004",
+            "1 Januari 2005",
+            "13 Januari 2010",
+          ],
+          c: "9 November 2004",
+        },
+        {
+          q: "Di akademi manakah Mauro memulai proses pembinaan sepak bolanya pada tahun 2019?",
+          a: ["Ajax Amsterdam", "AZ Alkmaar", "PSV Eindhoven", "Feyenoord"],
+          c: "AZ Alkmaar",
+        },
+        {
+          q: "Klub Belanda manakah yang diperkuat Mauro sesaat sebelum bergabung dengan Persija?",
+          a: ["NEC Nijmegen", "Amsterdamsche FC", "FC Volendam", "FC Utrecht"],
+          c: "FC Volendam",
+        },
+        {
+          q: "Melawan tim manakah Mauro melakoni laga Kualifikasi Piala Dunia 2026 bersama Timnas?",
+          a: ["Taiwan", "Lebanon", "Irak", "Vietnam"],
+          c: "Irak",
+        },
+        {
+          q: "Persija mendatangkan Mauro untuk memperkuat fondasi tim pada putaran kedua liga musim apa?",
+          a: [
+            "Super League 2024/2025",
+            "Super League 2025/2026",
+            "Liga 1 2023/2024",
+            "Piala Presiden 2026",
+          ],
+          c: "Super League 2025/2026",
+        },
+      ];
+
+      let currentIdx = 0;
+      let score = 0;
+
+      const qText = document.getElementById("question-text");
+      const optBox = document.getElementById("options");
+      const progress = document.getElementById("progress");
+      const qLabel = document.getElementById("question-label");
+      const quizScreen = document.getElementById("quiz-screen");
+      const resultScreen = document.getElementById("result-screen");
+
+      function load() {
+        const data = quizData[currentIdx];
+        qText.innerText = data.q;
+        qLabel.innerText = `SOAL ${currentIdx + 1}`;
+        progress.style.width = `${(currentIdx / quizData.length) * 100}%`;
+
+        optBox.innerHTML = "";
+        data.a.forEach((option) => {
+          const btn = document.createElement("button");
+          btn.className =
+            "option-btn w-full p-4 rounded-lg text-left font-bold text-sm uppercase tracking-wide";
+          btn.innerText = option;
+          btn.onclick = () => check(btn, option);
+          optBox.appendChild(btn);
+        });
+      }
+
+      function check(btn, choice) {
+        const correct = quizData[currentIdx].c;
+        const buttons = optBox.querySelectorAll("button");
+        buttons.forEach((b) => (b.disabled = true));
+
+        if (choice === correct) {
+          btn.classList.add("correct");
+          score++;
+        } else {
+          btn.classList.add("wrong");
+          buttons.forEach((b) => {
+            if (b.innerText === correct) b.classList.add("correct");
+          });
+        }
+
+        setTimeout(() => {
+          currentIdx++;
+          if (currentIdx < quizData.length) load();
+          else showResult();
+        }, 1200);
+      }
+
+      function showResult() {
+        quizScreen.classList.add("hidden");
+        resultScreen.classList.remove("hidden");
+        progress.style.width = "100%";
+
+        const finalPercent = Math.round((score / quizData.length) * 100);
+        document.getElementById("score-display").innerText = `${finalPercent}%`;
+
+        const feedback = document.getElementById("feedback");
+        if (finalPercent === 100) {
+          feedback.innerText =
+            "The Jak Mania Sejati! Kamu tahu setiap jengkal perjalanan karier Mauro Zijlstra.";
+        } else if (finalPercent >= 70) {
+          feedback.innerText =
+            "Keren! Kamu sudah siap menyambut sang predator baru di Stadion GBK!";
+        } else {
+          feedback.innerText =
+            "Sepertinya kamu harus lebih update berita transfer Persija agar makin paham kualitas Mauro.";
+        }
+      }
+
+      load();
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

@@ -1,18 +1,25 @@
-/* Google Publisher Tag configuration extracted from the original mobile homepage. */
+// Kontrol iklan halaman artikel.
 window.ADS_CONFIG = {
+  ENABLE_ALL_ADS: true,
+  ENABLE_INTERSTITIAL: false,
+  ENABLE_EXTERNAL_ADS: false,
   ENABLE_ADS: {
     "div-ad-leaderboard": true,
+    "div-ad-center_belt": false,
+    "div-ad-read_body_1": false,
+    "div-ad-read_body_2": false,
+    "div-ad-read_body_3": false,
+    "div-ad-read_body_4": false,
     "div-ad-mediumrectangle_1": false,
-    "div-ad-expose": false,
     "div-ad-mediumrectangle_2": false,
     "div-ad-mediumrectangle_3": false,
-    "div-ad-mediumrectangle_4": false,
-    "div-ad-mediumrectangle_5": false,
     "div-ad-bottom": false,
     "div-ad-otp": false,
+    "div-ad-expose": false,
   },
 };
 
+/* Konfigurasi Google Publisher Tag untuk halaman artikel. */
 var googletag = googletag || {};
 googletag.cmd = googletag.cmd || [];
 var REFRESH_KEY = "refresh";
@@ -31,9 +38,30 @@ googletag.cmd.push(function () {
     "div-ad-leaderboard",
   );
   slot_ADdfpLeaderboard.setTargeting("pos", ["leaderboard"]);
-  slot_ADdfpLeaderboard.setTargeting("page", ["home"]);
+  slot_ADdfpLeaderboard.setTargeting("page", ["article"]);
+  slot_ADdfpLeaderboard.setTargeting("flag", ["kasih-paham"]);
+  slot_ADdfpLeaderboard.setTargeting("subtopic", ["badak jawa"]);
+  slot_ADdfpLeaderboard.setTargeting("section", ["news"]);
+  slot_ADdfpLeaderboard.setTargeting("subsection", ["nasional"]);
 
   slot_ADdfpLeaderboard.addService(googletag.pubads());
+
+  var slot_ADdfpCenterBelt = googletag.defineSlot(
+    "/148558260/SuaraMobile",
+    [
+      [320, 100],
+      [320, 50],
+    ],
+    "div-ad-center_belt",
+  );
+  slot_ADdfpCenterBelt.setTargeting("pos", ["center_belt"]);
+  slot_ADdfpCenterBelt.setTargeting("page", ["article"]);
+  slot_ADdfpCenterBelt.setTargeting("flag", ["kasih-paham"]);
+  slot_ADdfpCenterBelt.setTargeting("subtopic", ["badak jawa"]);
+  slot_ADdfpCenterBelt.setTargeting("section", ["news"]);
+  slot_ADdfpCenterBelt.setTargeting("subsection", ["nasional"]);
+
+  slot_ADdfpCenterBelt.addService(googletag.pubads());
 
   var slot_ADdfpBottom = googletag.defineSlot(
     "/148558260/SuaraMobile",
@@ -46,16 +74,106 @@ googletag.cmd.push(function () {
     "div-ad-bottom",
   );
   slot_ADdfpBottom.setTargeting("pos", ["bottom"]);
-  slot_ADdfpBottom.setTargeting("page", ["home"]);
+  slot_ADdfpBottom.setTargeting("page", ["article"]);
+  slot_ADdfpBottom.setTargeting("flag", ["kasih-paham"]);
+  slot_ADdfpBottom.setTargeting("subtopic", ["badak jawa"]);
+  slot_ADdfpBottom.setTargeting("section", ["news"]);
+  slot_ADdfpBottom.setTargeting("subsection", ["nasional"]);
 
   slot_ADdfpBottom.addService(googletag.pubads());
+
+  var slot_ADdfpReadBody1 = googletag.defineSlot(
+    "/148558260/SuaraMobile",
+    [
+      [300, 250],
+      [336, 280],
+      [300, 600],
+      [336, 300],
+      [300, 450],
+      [1, 1],
+    ],
+    "div-ad-read_body_1",
+  );
+  slot_ADdfpReadBody1.setTargeting("pos", ["read_body_1"]);
+  slot_ADdfpReadBody1.setTargeting("page", ["article"]);
+  slot_ADdfpReadBody1.setTargeting("flag", ["kasih-paham"]);
+  slot_ADdfpReadBody1.setTargeting("subtopic", ["badak jawa"]);
+  slot_ADdfpReadBody1.setTargeting("section", ["news"]);
+  slot_ADdfpReadBody1.setTargeting("subsection", ["nasional"]);
+
+  slot_ADdfpReadBody1.addService(googletag.pubads());
+
+  var slot_ADdfpReadBody2 = googletag.defineSlot(
+    "/148558260/SuaraMobile",
+    [
+      [300, 250],
+      [336, 280],
+      [300, 600],
+      [336, 300],
+      [300, 300],
+      [1, 1],
+    ],
+    "div-ad-read_body_2",
+  );
+  slot_ADdfpReadBody2.setTargeting("pos", ["read_body_2"]);
+  slot_ADdfpReadBody2.setTargeting("page", ["article"]);
+  slot_ADdfpReadBody2.setTargeting("flag", ["kasih-paham"]);
+  slot_ADdfpReadBody2.setTargeting("subtopic", ["badak jawa"]);
+  slot_ADdfpReadBody2.setTargeting("section", ["news"]);
+  slot_ADdfpReadBody2.setTargeting("subsection", ["nasional"]);
+
+  slot_ADdfpReadBody2.addService(googletag.pubads());
+
+  var slot_ADdfpReadBody3 = googletag.defineSlot(
+    "/148558260/SuaraMobile",
+    [
+      [300, 250],
+      [336, 280],
+      [300, 600],
+      [336, 300],
+      [300, 300],
+      [1, 1],
+    ],
+    "div-ad-read_body_3",
+  );
+  slot_ADdfpReadBody3.setTargeting("pos", ["read_body_3"]);
+  slot_ADdfpReadBody3.setTargeting("page", ["article"]);
+  slot_ADdfpReadBody3.setTargeting("flag", ["kasih-paham"]);
+  slot_ADdfpReadBody3.setTargeting("subtopic", ["badak jawa"]);
+  slot_ADdfpReadBody3.setTargeting("section", ["news"]);
+  slot_ADdfpReadBody3.setTargeting("subsection", ["nasional"]);
+
+  slot_ADdfpReadBody3.addService(googletag.pubads());
+
+  var slot_ADdfpReadBody4 = googletag.defineSlot(
+    "/148558260/SuaraMobile",
+    [
+      [300, 250],
+      [336, 280],
+      [300, 600],
+      [336, 300],
+      [300, 300],
+      [1, 1],
+    ],
+    "div-ad-read_body_4",
+  );
+  slot_ADdfpReadBody4.setTargeting("pos", ["read_body_4"]);
+  slot_ADdfpReadBody4.setTargeting("page", ["article"]);
+  slot_ADdfpReadBody4.setTargeting("flag", ["kasih-paham"]);
+  slot_ADdfpReadBody4.setTargeting("subtopic", ["badak jawa"]);
+  slot_ADdfpReadBody4.setTargeting("section", ["news"]);
+  slot_ADdfpReadBody4.setTargeting("subsection", ["nasional"]);
+
+  slot_ADdfpReadBody4.addService(googletag.pubads());
 
   var slot_ADdfpOtp = googletag.defineOutOfPageSlot(
     "/148558260/SuaraMobile",
     "div-ad-otp",
   );
   slot_ADdfpOtp.setTargeting("pos", ["otp"]);
-  slot_ADdfpOtp.setTargeting("page", ["home"]);
+  slot_ADdfpOtp.setTargeting("page", ["article"]);
+  slot_ADdfpOtp.setTargeting("section", ["news"]);
+  slot_ADdfpOtp.setTargeting("subsection", ["nasional"]);
   slot_ADdfpOtp.addService(googletag.pubads());
 
   var slot_ADdfpMediumrectangle1 = googletag.defineSlot(
@@ -65,12 +183,17 @@ googletag.cmd.push(function () {
       [300, 300],
       [336, 280],
       [336, 300],
+      [300, 450],
       [1, 1],
     ],
     "div-ad-mediumrectangle_1",
   );
   slot_ADdfpMediumrectangle1.setTargeting("pos", ["mediumrectangle_1"]);
-  slot_ADdfpMediumrectangle1.setTargeting("page", ["home"]);
+  slot_ADdfpMediumrectangle1.setTargeting("page", ["article"]);
+  slot_ADdfpMediumrectangle1.setTargeting("flag", ["kasih-paham"]);
+  slot_ADdfpMediumrectangle1.setTargeting("subtopic", ["badak jawa"]);
+  slot_ADdfpMediumrectangle1.setTargeting("section", ["news"]);
+  slot_ADdfpMediumrectangle1.setTargeting("subsection", ["nasional"]);
 
   slot_ADdfpMediumrectangle1.addService(googletag.pubads());
 
@@ -81,12 +204,17 @@ googletag.cmd.push(function () {
       [300, 300],
       [336, 280],
       [336, 300],
+      [300, 450],
       [1, 1],
     ],
     "div-ad-mediumrectangle_2",
   );
   slot_ADdfpMediumrectangle2.setTargeting("pos", ["mediumrectangle_2"]);
-  slot_ADdfpMediumrectangle2.setTargeting("page", ["home"]);
+  slot_ADdfpMediumrectangle2.setTargeting("page", ["article"]);
+  slot_ADdfpMediumrectangle2.setTargeting("flag", ["kasih-paham"]);
+  slot_ADdfpMediumrectangle2.setTargeting("subtopic", ["badak jawa"]);
+  slot_ADdfpMediumrectangle2.setTargeting("section", ["news"]);
+  slot_ADdfpMediumrectangle2.setTargeting("subsection", ["nasional"]);
 
   slot_ADdfpMediumrectangle2.addService(googletag.pubads());
 
@@ -97,53 +225,28 @@ googletag.cmd.push(function () {
       [300, 300],
       [336, 280],
       [336, 300],
+      [300, 450],
       [1, 1],
     ],
     "div-ad-mediumrectangle_3",
   );
   slot_ADdfpMediumrectangle3.setTargeting("pos", ["mediumrectangle_3"]);
-  slot_ADdfpMediumrectangle3.setTargeting("page", ["home"]);
+  slot_ADdfpMediumrectangle3.setTargeting("page", ["article"]);
+  slot_ADdfpMediumrectangle3.setTargeting("flag", ["kasih-paham"]);
+  slot_ADdfpMediumrectangle3.setTargeting("subtopic", ["badak jawa"]);
+  slot_ADdfpMediumrectangle3.setTargeting("section", ["news"]);
+  slot_ADdfpMediumrectangle3.setTargeting("subsection", ["nasional"]);
 
   slot_ADdfpMediumrectangle3.addService(googletag.pubads());
-
-  var slot_ADdfpMediumrectangle4 = googletag.defineSlot(
-    "/148558260/SuaraMobile",
-    [
-      [300, 250],
-      [300, 300],
-      [336, 280],
-      [336, 300],
-      [1, 1],
-    ],
-    "div-ad-mediumrectangle_4",
-  );
-  slot_ADdfpMediumrectangle4.setTargeting("pos", ["mediumrectangle_4"]);
-  slot_ADdfpMediumrectangle4.setTargeting("page", ["home"]);
-
-  slot_ADdfpMediumrectangle4.addService(googletag.pubads());
-
-  var slot_ADdfpMediumrectangle5 = googletag.defineSlot(
-    "/148558260/SuaraMobile",
-    [
-      [300, 250],
-      [300, 300],
-      [336, 280],
-      [336, 300],
-      [1, 1],
-    ],
-    "div-ad-mediumrectangle_5",
-  );
-  slot_ADdfpMediumrectangle5.setTargeting("pos", ["mediumrectangle_5"]);
-  slot_ADdfpMediumrectangle5.setTargeting("page", ["home"]);
-
-  slot_ADdfpMediumrectangle5.addService(googletag.pubads());
 
   var slot_ADdfpExpose = googletag.defineOutOfPageSlot(
     "/148558260/SuaraMobile",
     "div-ad-expose",
   );
   slot_ADdfpExpose.setTargeting("pos", ["expose"]);
-  slot_ADdfpExpose.setTargeting("page", ["home"]);
+  slot_ADdfpExpose.setTargeting("page", ["article"]);
+  slot_ADdfpExpose.setTargeting("section", ["news"]);
+  slot_ADdfpExpose.setTargeting("subsection", ["nasional"]);
   slot_ADdfpExpose.addService(googletag.pubads());
 
   var SECOND = 30;

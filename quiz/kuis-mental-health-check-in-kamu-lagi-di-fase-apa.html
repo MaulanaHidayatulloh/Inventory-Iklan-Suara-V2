@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mental Health Check-in Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background-color: #f8fafc;
+      }
+
+      .phone-container {
+        width: 100%;
+        max-width: 400px;
+        height: 800px;
+        background: white;
+        border: 8px solid #0f172a;
+        border-radius: 3rem;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      }
+
+      @media (max-width: 640px) {
+        .phone-container {
+          max-width: 100%;
+          height: 100vh;
+          border: none;
+          border-radius: 0;
+        }
+      }
+
+      .screen {
+        display: none;
+        flex: 1;
+        flex-direction: column;
+        overflow-y: auto;
+        animation: fadeIn 0.5s ease-out forwards;
+      }
+
+      .screen.active {
+        display: flex;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .animate-bounce-slow {
+        animation: bounce-slow 4s ease-in-out infinite;
+      }
+
+      @keyframes bounce-slow {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-12px);
+        }
+      }
+
+      ::-webkit-scrollbar {
+        width: 0px;
+      }
+    </style>
+  </head>
+  <body class="flex items-center justify-center min-h-screen p-0 sm:p-4">
+    <div class="phone-container">
+      <!-- Top Header (Hidden on Home) -->
+      <div
+        id="top-header"
+        class="hidden flex items-center justify-between p-6 pb-2 z-10 bg-white/80 backdrop-blur-sm sticky top-0"
+      >
+        <button
+          onclick="showScreen('home')"
+          class="p-2 bg-slate-100 rounded-xl text-slate-600 hover:bg-slate-200"
+        >
+          <i data-lucide="chevron-left"></i>
+        </button>
+        <h2
+          class="font-black text-indigo-600 text-lg uppercase tracking-tighter"
+        >
+          Mindful Check
+        </h2>
+        <div class="w-10"></div>
+      </div>
+
+      <!-- Home Screen -->
+      <div id="screen-home" class="screen active">
+        <div class="relative h-72 w-full overflow-hidden shrink-0">
+          <img
+            src="https://media.suara.com/pictures/653x366/2022/11/21/58446-ilustrasi-burnout-pexels.jpg"
+            alt="Burnout"
+            class="w-full h-full object-cover"
+          />
+          <div
+            class="absolute inset-0 bg-gradient-to-t from-white via-white/20 to-transparent"
+          ></div>
+          <div class="absolute bottom-6 left-6 right-6">
+            <span
+              class="px-3 py-1 bg-white/90 backdrop-blur text-indigo-600 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-sm"
+            >
+              Mental Health First Aid
+            </span>
+          </div>
+        </div>
+        <div class="px-8 pt-2 pb-8 flex flex-col flex-1">
+          <h1 class="text-4xl font-black text-slate-800 leading-[1.1] mb-4">
+            Bagaimana <span class="text-indigo-600 italic">Kabarmu</span> Hari
+            Ini?
+          </h1>
+          <p class="text-slate-500 text-lg leading-relaxed mb-8">
+            Dunia mungkin sedang bising, mari luangkan sejenak waktu untuk
+            mendengar apa yang dirasakan oleh dirimu sendiri.
+          </p>
+          <div class="space-y-4 mt-auto">
+            <button
+              onclick="startQuiz()"
+              class="group w-full flex items-center justify-between p-6 bg-indigo-600 text-white rounded-[2rem] font-bold text-xl shadow-xl hover:bg-indigo-700 transition-all active:scale-95"
+            >
+              <span>Mulai Check-in</span>
+              <i data-lucide="arrow-right"></i>
+            </button>
+            <button
+              class="w-full flex items-center justify-center gap-2 p-5 bg-slate-50 text-slate-600 rounded-[2rem] font-semibold hover:bg-slate-100 transition-all"
+            >
+              <i data-lucide="history" size="18"></i>
+              <span>Lihat Jejak Mental</span>
+            </button>
+          </div>
+          <div
+            class="mt-8 p-5 bg-indigo-50/50 rounded-3xl border border-indigo-100/50"
+          >
+            <div class="flex gap-4">
+              <div class="text-indigo-400">
+                <i data-lucide="quote" size="24"></i>
+              </div>
+              <p class="text-slate-600 italic text-sm leading-snug">
+                "istirahat bukan berarti menyerah, tapi memberi ruang untuk
+                kembali lebih kuat."
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quiz Screen -->
+      <div id="screen-quiz" class="screen px-6 py-4">
+        <div class="mb-8">
+          <div class="flex justify-between items-end mb-2">
+            <span
+              class="text-xs font-bold text-indigo-500 uppercase tracking-widest"
+              >Sesi Tanya Jawab</span
+            >
+            <span
+              id="quiz-progress-text"
+              class="text-xs text-slate-400 font-mono"
+              >1 / 10</span
+            >
+          </div>
+          <div class="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+            <div
+              id="quiz-progress-bar"
+              class="h-full bg-indigo-500 transition-all duration-500"
+              style="width: 10%"
+            ></div>
+          </div>
+        </div>
+        <div class="flex-1">
+          <h2
+            id="quiz-question"
+            class="text-2xl font-black text-slate-800 mb-8 leading-tight"
+          >
+            Pertanyaan
+          </h2>
+          <div id="quiz-options" class="grid gap-3">
+            <!-- Options injected here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Result Screen -->
+      <div id="screen-result" class="screen px-6 py-4">
+        <div class="text-center mb-8">
+          <div
+            id="result-emoji"
+            class="w-24 h-24 bg-white shadow-2xl rounded-[2rem] flex items-center justify-center mx-auto text-5xl mb-6 border-4 border-indigo-50 animate-bounce-slow"
+          >
+            😊
+          </div>
+          <div
+            class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-600 text-[10px] font-black uppercase tracking-widest mb-2"
+          >
+            Kesimpulan Fase
+          </div>
+          <h2 id="result-title" class="text-4xl font-black text-slate-800">
+            Fase Berhasil
+          </h2>
+        </div>
+        <div
+          class="bg-slate-900 text-slate-100 p-7 rounded-[2.5rem] shadow-2xl mb-8 leading-relaxed"
+        >
+          <p id="result-desc" class="text-lg font-medium"></p>
+        </div>
+        <div class="flex-1">
+          <h3
+            class="text-xs font-bold text-slate-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2"
+          >
+            <i data-lucide="sparkles" size="14" class="text-amber-400"></i>
+            Langkah Pemulihan
+          </h3>
+          <div id="result-tips" class="grid gap-3">
+            <!-- Tips injected here -->
+          </div>
+        </div>
+        <div class="mt-8 grid grid-cols-2 gap-3 pb-4">
+          <button
+            onclick="startQuiz()"
+            class="p-5 bg-slate-100 text-slate-600 rounded-3xl font-bold hover:bg-slate-200"
+          >
+            Cek Lagi
+          </button>
+          <button
+            onclick="showScreen('home')"
+            class="p-5 bg-indigo-600 text-white rounded-3xl font-bold hover:bg-indigo-700 shadow-lg shadow-indigo-100"
+          >
+            Selesai
+          </button>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div
+        class="bg-slate-50 px-8 py-3 border-t border-slate-100 flex items-center justify-between text-[8px] text-slate-400 font-black uppercase tracking-[0.3em]"
+      >
+        <span>SAFE SPACE APP</span>
+        <span class="text-indigo-300">v1.1.0-HTML</span>
+      </div>
+    </div>
+
+    <script>
+      const QUESTIONS = [
+        {
+          q: "Bagaimana perasaan yang paling dominan kamu rasakan belakangan ini?",
+          options: [
+            { text: "Capek dan gampang kewalahan", emoji: "😫", type: "A" },
+            { text: "Kosong dan terasa hampa", emoji: "😐", type: "B" },
+            { text: "Tenang, walau kadang naik-turun", emoji: "🍃", type: "C" },
+            { text: "Cukup bahagia dan optimis", emoji: "😄", type: "D" },
+          ],
+        },
+        {
+          q: "Saat baru bangun pagi, hal pertama yang kamu rasakan adalah...",
+          options: [
+            { text: "Berat banget buat mulai hari", emoji: "🛌", type: "A" },
+            { text: "Biasa aja, tanpa emosi", emoji: "😶", type: "B" },
+            { text: "Oke, masih bisa dijalani", emoji: "👌", type: "C" },
+            { text: "Semangat dan punya tujuan", emoji: "🔥", type: "D" },
+          ],
+        },
+        {
+          q: "Kalau ada masalah, respons biasamu biasanya...",
+          options: [
+            { text: "Overthinking sampai susah fokus", emoji: "🤯", type: "A" },
+            { text: "Memendam semuanya sendiri", emoji: "🤐", type: "B" },
+            {
+              text: "Bercerita ke orang terpercaya/journaling",
+              emoji: "🗣️",
+              type: "C",
+            },
+            { text: "Cari solusi dan belajar darinya", emoji: "💡", type: "D" },
+          ],
+        },
+        {
+          q: "Bagaimana interaksimu dengan teman atau keluarga akhir-akhir ini?",
+          options: [
+            {
+              text: "Menghindar, malas ketemu siapa-siapa",
+              emoji: "🚫",
+              type: "A",
+            },
+            {
+              text: "Datar, tidak ada rasa ingin ngobrol",
+              emoji: "😶",
+              type: "B",
+            },
+            { text: "Nyaman, bercerita seperlunya", emoji: "☕", type: "C" },
+            { text: "Seru, sering kumpul dan berbagi", emoji: "🎉", type: "D" },
+          ],
+        },
+        {
+          q: "Bagaimana kualitas tidurmu semalam?",
+          options: [
+            { text: "Gelisah, bangun masih capek", emoji: "🥱", type: "A" },
+            {
+              text: "Tidur lama tapi tidak terasa segar",
+              emoji: "💤",
+              type: "B",
+            },
+            {
+              text: "Cukup nyenyak, bangun lumayan oke",
+              emoji: "⛅",
+              type: "C",
+            },
+            {
+              text: "Sangat nyenyak, bangun penuh energi",
+              emoji: "☀️",
+              type: "D",
+            },
+          ],
+        },
+        {
+          q: "Saat sedang mengerjakan sesuatu, seberapa mudah kamu fokus?",
+          options: [
+            {
+              text: "Susah banget, pikiran kemana-mana",
+              emoji: "🌀",
+              type: "A",
+            },
+            { text: "Bengong terus, sulit memulai", emoji: "🌫️", type: "B" },
+            { text: "Bisa fokus bertahap", emoji: "📝", type: "C" },
+            { text: "Sangat fokus dan produktif", emoji: "🎯", type: "D" },
+          ],
+        },
+        {
+          q: "Kalau memikirkan masa depan, apa yang muncul di benakmu?",
+          options: [
+            { text: "Takut dan cemas berlebihan", emoji: "😰", type: "A" },
+            { text: "Gelap, tidak terbayang apa-apa", emoji: "🌑", type: "B" },
+            { text: "Ada harapan, meski pelan-pelan", emoji: "🌱", type: "C" },
+            { text: "Antusias dengan rencana baru", emoji: "🚀", type: "D" },
+          ],
+        },
+        {
+          q: "Bagaimana selera makanmu belakangan ini?",
+          options: [
+            {
+              text: "Makan berlebihan atau malas makan",
+              emoji: "🍽️",
+              type: "A",
+            },
+            {
+              text: "Makan cuma formalitas, tak ada rasa",
+              emoji: "🍞",
+              type: "B",
+            },
+            { text: "Mulai menikmati makanan sehat", emoji: "🥗", type: "C" },
+            {
+              text: "Makan teratur dan menikmati rasa",
+              emoji: "😋",
+              type: "D",
+            },
+          ],
+        },
+        {
+          q: "Seberapa sering kamu merasa 'cukup' dengan dirimu sendiri?",
+          options: [
+            {
+              text: "Selalu merasa kurang & menyalahkan diri",
+              emoji: "👎",
+              type: "A",
+            },
+            { text: "Tidak peduli sama sekali", emoji: "🤷", type: "B" },
+            { text: "Mulai menerima kekurangan diri", emoji: "🤝", type: "C" },
+            {
+              text: "Bangga dengan pencapaian diri sendiri",
+              emoji: "🏆",
+              type: "D",
+            },
+          ],
+        },
+        {
+          q: "Di penghujung hari, bagaimana sisa energimu?",
+          options: [
+            {
+              text: "Habis total, rasanya ingin pingsan",
+              emoji: "🪫",
+              type: "A",
+            },
+            {
+              text: "Masih ada, tapi bingung mau ngapain",
+              emoji: "🔋",
+              type: "B",
+            },
+            { text: "Lelah wajar, siap istirahat", emoji: "🍵", type: "C" },
+            {
+              text: "Masih semangat untuk hobi/keluarga",
+              emoji: "⚡",
+              type: "D",
+            },
+          ],
+        },
+      ];
+
+      const RESULT_PROFILES = {
+        A: {
+          emoji: "🔵",
+          title: "Fase Burnout",
+          desc: "Kamu sedang berada di titik lelah secara mental. Tubuh dan pikiranmu butuh jeda segera. Jangan paksakan diri. 🤍",
+          tips: [
+            "Tidur lebih awal malam ini",
+            "Matikan notifikasi",
+            "Lakukan teknik napas 4-7-8",
+          ],
+        },
+        B: {
+          emoji: "⚪",
+          title: "Fase Numb",
+          desc: "Kamu mungkin sudah terlalu lama memendam rasa hingga terasa hampa. Tak apa untuk tidak merasa oke. Pelan-pelan ya.",
+          tips: [
+            "Jalan santai tanpa gadget",
+            "Tulis 3 hal yang disyukuri",
+            "Coba hobi baru",
+          ],
+        },
+        C: {
+          emoji: "🟢",
+          title: "Fase Healing",
+          desc: "Kamu sedang dalam proses belajar berdamai dengan keadaan. Ini perjalanan yang hebat! Tetaplah sabar 🌱",
+          tips: [
+            "Lanjutkan journaling",
+            "Apresiasi progress kecil",
+            "Hubungi sahabat lama",
+          ],
+        },
+        D: {
+          emoji: "🟡",
+          title: "Fase Bertumbuh",
+          desc: "Kondisimu saat ini cukup stabil dan positif. Kamu punya energi untuk berkembang. Jaga keseimbangan ini! ✨",
+          tips: ["Bagikan energimu", "Mulai project baru", "Refleksi harian"],
+        },
+      };
+
+      let currentStep = 0;
+      let scores = { A: 0, B: 0, C: 0, D: 0 };
+
+      function showScreen(screenId) {
+        document
+          .querySelectorAll(".screen")
+          .forEach((s) => s.classList.remove("active"));
+        document.getElementById(`screen-${screenId}`).classList.add("active");
+
+        const header = document.getElementById("top-header");
+        if (screenId === "home") header.classList.add("hidden");
+        else header.classList.remove("hidden");
+      }
+
+      function startQuiz() {
+        currentStep = 0;
+        scores = { A: 0, B: 0, C: 0, D: 0 };
+        renderQuestion();
+        showScreen("quiz");
+      }
+
+      function renderQuestion() {
+        const question = QUESTIONS[currentStep];
+        document.getElementById("quiz-question").innerText = question.q;
+        document.getElementById("quiz-progress-text").innerText =
+          `${currentStep + 1} / ${QUESTIONS.length}`;
+        document.getElementById("quiz-progress-bar").style.width =
+          `${((currentStep + 1) / QUESTIONS.length) * 100}%`;
+
+        const optionsContainer = document.getElementById("quiz-options");
+        optionsContainer.innerHTML = "";
+
+        question.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.className =
+            "flex items-center gap-4 p-5 bg-white border-2 border-slate-100 rounded-2xl text-left hover:border-indigo-400 hover:bg-indigo-50 transition-all active:scale-[0.98]";
+          btn.innerHTML = `<span class="text-2xl">${opt.emoji}</span><span class="text-slate-700 font-bold">${opt.text}</span>`;
+          btn.onclick = () => handleAnswer(opt.type);
+          optionsContainer.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(type) {
+        scores[type]++;
+        if (currentStep < QUESTIONS.length - 1) {
+          currentStep++;
+          renderQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        let max = 0;
+        let type = "A";
+        for (const key in scores) {
+          if (scores[key] > max) {
+            max = scores[key];
+            type = key;
+          }
+        }
+        const profile = RESULT_PROFILES[type];
+
+        document.getElementById("result-emoji").innerText = profile.emoji;
+        document.getElementById("result-title").innerText = profile.title;
+        document.getElementById("result-desc").innerText = profile.desc;
+
+        const tipsContainer = document.getElementById("result-tips");
+        tipsContainer.innerHTML = "";
+        profile.tips.forEach((tip) => {
+          tipsContainer.innerHTML += `
+                    <div class="flex items-center gap-4 p-4 bg-white border border-slate-100 rounded-2xl shadow-sm">
+                        <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-500 flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="heart" size="16"></i>
+                        </div>
+                        <span class="text-slate-700 font-bold text-sm">${tip}</span>
+                    </div>
+                `;
+        });
+
+        lucide.createIcons();
+        showScreen("result");
+      }
+
+      // Initialize icons
+      window.onload = () => {
+        lucide.createIcons();
+      };
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

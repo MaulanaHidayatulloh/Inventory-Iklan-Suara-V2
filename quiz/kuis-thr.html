@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KUIS THR: Disikat atau Numpang Lewat?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap");
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background-color: #fef9c3; /* Kuning muda */
+        overflow-x: hidden;
+      }
+
+      .money-ornament {
+        position: fixed;
+        top: -50px;
+        font-size: 2rem;
+        user-select: none;
+        pointer-events: none;
+        z-index: 0;
+        animation: fall linear infinite;
+      }
+
+      @keyframes fall {
+        to {
+          transform: translateY(105vh) rotate(360deg);
+        }
+      }
+
+      .glass-card {
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(10px);
+        border: 4px solid #4ade80; /* Hijau muda */
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      }
+
+      .btn-primary {
+        background-color: #4ade80;
+        color: white;
+        transition: all 0.3s ease;
+      }
+
+      .btn-primary:hover {
+        background-color: #22c55e;
+        transform: scale(1.05);
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      .option-btn {
+        border: 2px solid #eab308;
+        transition: all 0.2s;
+      }
+
+      .option-btn:hover {
+        background-color: #fef08a;
+        border-color: #ca8a04;
+      }
+
+      .progress-bar {
+        height: 10px;
+        background-color: #dcfce7;
+        border-radius: 5px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background-color: #22c55e;
+        width: 0%;
+        transition: width 0.3s ease;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex items-center justify-center p-4">
+    <!-- Ornamen Uang -->
+    <div id="money-container"></div>
+
+    <!-- Halaman Utama (Intro) -->
+    <div
+      id="intro-screen"
+      class="glass-card max-w-2xl w-full p-8 rounded-3xl text-center relative z-10"
+    >
+      <div class="text-6xl mb-4">💸</div>
+      <h1
+        class="text-4xl md:text-6xl font-extrabold text-yellow-700 mb-2 uppercase italic tracking-tighter"
+      >
+        THR
+      </h1>
+      <h2 class="text-2xl md:text-3xl font-bold text-yellow-600 mb-6">
+        Bisa Disikat atau Numpang Lewat?
+      </h2>
+      <p class="text-lg text-green-700 font-medium mb-6">
+        Cek Karakter Keuanganmu!
+      </p>
+      <div
+        class="bg-yellow-100 p-4 rounded-xl mb-8 text-yellow-800 text-sm italic"
+      >
+        "Uji kesaktian dompetmu menghadapi godaan diskon lebaran dan salam
+        tempel!"
+      </div>
+      <button
+        onclick="startQuiz()"
+        class="btn-primary px-10 py-4 rounded-full text-xl font-bold shadow-lg"
+      >
+        MULAI KUIS SEKARANG
+      </button>
+    </div>
+
+    <!-- Halaman Kuis -->
+    <div
+      id="quiz-screen"
+      class="glass-card max-w-2xl w-full p-8 rounded-3xl relative z-10 hidden"
+    >
+      <div class="flex justify-between items-center mb-4">
+        <span id="question-count" class="font-bold text-green-700"
+          >Pertanyaan 1/10</span
+        >
+        <div class="w-1/2 progress-bar">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <h2
+        id="question-text"
+        class="text-xl font-bold text-gray-800 mb-6 min-h-[60px]"
+      >
+        Memuat pertanyaan...
+      </h2>
+
+      <div id="options-container" class="space-y-3">
+        <!-- Pilihan akan muncul di sini -->
+      </div>
+    </div>
+
+    <!-- Halaman Hasil -->
+    <div
+      id="result-screen"
+      class="glass-card max-w-2xl w-full p-8 rounded-3xl text-center relative z-10 hidden"
+    >
+      <h2 class="text-2xl font-bold text-gray-800 mb-2">
+        Hasil Analisis Dompetmu:
+      </h2>
+      <div
+        id="result-title"
+        class="text-4xl font-extrabold text-green-600 mb-4 uppercase"
+      ></div>
+      <p id="result-desc" class="text-gray-600 mb-8 leading-relaxed"></p>
+      <button
+        onclick="location.reload()"
+        class="bg-yellow-500 hover:bg-yellow-600 text-white px-8 py-3 rounded-full font-bold"
+      >
+        COBA LAGI
+      </button>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          q: "Cring! Notifikasi m-banking bunyi dan THR kamu resmi cair. Apa nih reaksi pertama kamu?",
+          options: [
+            {
+              text: "Alhamdulillah! Langsung amankan 50% buat tabungan/investasi.",
+              score: 10,
+            },
+            {
+              text: "Gas pol! Langsung checkout semua barang di keranjang belanja.",
+              score: 0,
+            },
+            {
+              text: "Cek catatan hutang, mending lunasin cicilan dulu deh.",
+              score: 5,
+            },
+            {
+              text: "Pamer dulu di Story IG: 'Waktunya berburu ketupat!'.",
+              score: 2,
+            },
+          ],
+        },
+        {
+          q: "Gimana nih rencana kamu soal urusan baju Lebaran tahun ini?",
+          options: [
+            {
+              text: "Wajib beli seragam branded biar foto keluarga kelihatan mewah.",
+              score: 0,
+            },
+            {
+              text: "Beli satu stel aja yang cakep, tapi bisa dipakai kerja juga.",
+              score: 10,
+            },
+            {
+              text: "Pakai baju lama yang masih bagus, uangnya mending buat beli emas.",
+              score: 8,
+            },
+            {
+              text: "Borong baju mumpung lagi banyak diskon 'Midnight Sale'.",
+              score: 3,
+            },
+          ],
+        },
+        {
+          q: "Pas kumpul keluarga, keponakan sudah nungguin salam tempel. Kamu bakal gimana?",
+          options: [
+            {
+              text: "Bagi-bagi nominal gede biar dibilang 'Om/Tante Sultan'.",
+              score: 0,
+            },
+            {
+              text: "Tenang, sudah ada amplop khusus yang diatur budget-nya.",
+              score: 10,
+            },
+            {
+              text: "Kasih seadanya aja kalau mereka minta atau nanya.",
+              score: 5,
+            },
+            {
+              text: "Pura-pura sibuk ngunyah nastar di pojokan biar nggak dipanggil.",
+              score: 2,
+            },
+          ],
+        },
+        {
+          q: "Lagi asik scrolling, tiba-tiba muncul iklan diskon gadget impian. Padahal HP kamu masih oke. Terus?",
+          options: [
+            {
+              text: "Beli sekarang lah! Mumpung THR masih segar di saldo.",
+              score: 0,
+            },
+            {
+              text: "Tarik napas, sadar itu cuma laper mata bukan butuh banget.",
+              score: 10,
+            },
+            { text: "Ambil cicilan aja, THR-nya buat bayar DP-nya.", score: 2 },
+            {
+              text: "Pantengin harganya seharian tapi ujung-ujungnya bingung.",
+              score: 5,
+            },
+          ],
+        },
+        {
+          q: "Teman lama ngajak Bukber di resto yang lumayan 'fancy'. Sikap kamu gimana?",
+          options: [
+            {
+              text: "Ikut dong, langsung pesan menu paling mahal biar kelihatan sukses.",
+              score: 0,
+            },
+            {
+              text: "Ikut aja, tapi sudah nentuin budget makan biar nggak boncos.",
+              score: 10,
+            },
+            {
+              text: "Tolak semua ajakan Bukber biar duitnya nggak berkurang.",
+              score: 5,
+            },
+            {
+              text: "Datang aja, siapa tahu ada teman baik yang mau bayarin.",
+              score: 2,
+            },
+          ],
+        },
+        {
+          q: "Soal Zakat Fitrah dan Zakat Mal, biasanya kamu bayarnya kapan?",
+          options: [
+            {
+              text: "Langsung bayar pas THR cair, biar kewajiban beres.",
+              score: 10,
+            },
+            {
+              text: "Nanti aja pas malam takbiran kalau uangnya masih sisa.",
+              score: 0,
+            },
+            {
+              text: "Bayar yang paling murah aja, yang penting gugur kewajiban.",
+              score: 3,
+            },
+            {
+              text: "Nunggu diingetin orang tua atau ditarik pengurus masjid.",
+              score: 2,
+            },
+          ],
+        },
+        {
+          q: "Libur panjang tiba! Pengen banget jalan-jalan tapi tiket pesawat lagi selangit. Jadi gimana?",
+          options: [
+            {
+              text: "Terjang aja pakai dana darurat, liburan kan butuh!",
+              score: 0,
+            },
+            {
+              text: "Cari tempat wisata lokal yang dekat dan ramah di kantong.",
+              score: 10,
+            },
+            {
+              text: "Gesek kartu kredit dulu, bayarnya pakai gaji bulan depan.",
+              score: 2,
+            },
+            {
+              text: "Rebahan di rumah sambil maraton film biar nggak keluar duit.",
+              score: 7,
+            },
+          ],
+        },
+        {
+          q: "Seminggu setelah Lebaran, pas cek saldo ternyata sisa 20%. Apa yang kamu rasain?",
+          options: [
+            {
+              text: "Santai, soalnya dana tabungan sudah dipisah di awal.",
+              score: 10,
+            },
+            {
+              text: "Mulai keringat dingin, 'Duh, kemarin uangnya lari ke mana ya?'.",
+              score: 0,
+            },
+            {
+              text: "Biasa aja, stok mi instan di dapur masih aman kok.",
+              score: 3,
+            },
+            {
+              text: "Langsung cari barang di rumah yang bisa dijual di OLX.",
+              score: 1,
+            },
+          ],
+        },
+        {
+          q: "Kalau ada sisa THR sedikit di kantong, biasanya kamu apain?",
+          options: [
+            {
+              text: "Beli kopi hits tiap hari sampai saldonya benar-benar nol.",
+              score: 0,
+            },
+            {
+              text: "Top-up reksa dana atau beli emas batangan kecil-kecilan.",
+              score: 10,
+            },
+            { text: "Simpan aja di dompet buat pegangan cash.", score: 5 },
+            {
+              text: "Kasihin ke teman yang lagi curhat nggak punya duit.",
+              score: 4,
+            },
+          ],
+        },
+        {
+          q: "Jujur nih, apa sih arti THR yang sebenarnya menurut kamu?",
+          options: [
+            {
+              text: "Modal buat mempercepat masa depan yang lebih mapan.",
+              score: 10,
+            },
+            {
+              text: "Kesempatan buat pamer ke keluarga kalau kita sudah 'jadi'.",
+              score: 0,
+            },
+            {
+              text: "Uang kaget yang emang harus dihabisin buat senang-senang.",
+              score: 2,
+            },
+            {
+              text: "Pelampung buat nutupin lobang hutang yang kemarin.",
+              score: 5,
+            },
+          ],
+        },
+      ];
+
+      let currentQuestion = 0;
+      let totalScore = 0;
+
+      // Create Falling Money Ornaments
+      function createMoney() {
+        const symbols = ["💸", "💰", "💵", "🌙", "🧧"];
+        const container = document.getElementById("money-container");
+        const el = document.createElement("div");
+        el.className = "money-ornament";
+        el.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.animationDuration = Math.random() * 3 + 2 + "s";
+        el.style.opacity = Math.random();
+        container.appendChild(el);
+
+        setTimeout(() => el.remove(), 5000);
+      }
+      setInterval(createMoney, 300);
+
+      function startQuiz() {
+        document.getElementById("intro-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const qData = questions[currentQuestion];
+        document.getElementById("question-count").innerText =
+          `Pertanyaan ${currentQuestion + 1}/${questions.length}`;
+        document.getElementById("question-text").innerText = qData.q;
+        document.getElementById("progress-fill").style.width =
+          `${((currentQuestion + 1) / questions.length) * 100}%`;
+
+        const optionsContainer = document.getElementById("options-container");
+        optionsContainer.innerHTML = "";
+
+        qData.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.className =
+            "option-btn w-full text-left p-4 rounded-xl font-medium text-gray-700 bg-white hover:shadow-md";
+          btn.innerText = opt.text;
+          btn.onclick = () => handleAnswer(opt.score);
+          optionsContainer.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(score) {
+        totalScore += score;
+        currentQuestion++;
+
+        if (currentQuestion < questions.length) {
+          showQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+
+        const title = document.getElementById("result-title");
+        const desc = document.getElementById("result-desc");
+
+        if (totalScore >= 80) {
+          title.innerText = "Si Menteri Keuangan";
+          title.classList.add("text-green-600");
+          desc.innerText =
+            "Luar biasa! Kamu adalah maestro keuangan sejati. THR bagi kamu adalah aset, bukan beban. Dompetmu bakal tetap tebal bahkan setelah Lebaran usai. Pertahankan kedisiplinan ini ya!";
+        } else if (totalScore >= 50) {
+          title.innerText = "Si Sultan Semalam";
+          title.classList.add("text-yellow-600");
+          desc.innerText =
+            "Kamu lumayan bijak, tapi masih sering tergoda gengsi sesaat. Kamu royal banget pas Lebaran, tapi mungkin bakal sedikit 'puasa' di minggu kedua setelahnya. Hati-hati sama godaan diskon tambahan!";
+        } else {
+          title.innerText = "Si Saldo Numpang Lewat";
+          title.classList.add("text-red-600");
+          desc.innerText =
+            "Waduh! THR bagi kamu cuma tamu yang mampir sebentar terus pergi tanpa kabar. Kamu terlalu fokus sama kesenangan sesaat dan validasi sosial. Yuk, mulai belajar atur uang sebelum mi instan jadi menu harian kamu!";
+        }
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

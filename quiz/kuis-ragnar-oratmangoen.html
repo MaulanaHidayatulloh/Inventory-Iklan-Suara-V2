@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Fun Fact Ragnar Oratmangoen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Poppins", sans-serif;
+        background: #f0f2f5;
+      }
+      .quiz-card {
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        border-radius: 20px;
+      }
+      .option-btn {
+        transition: all 0.3s ease;
+        border: 2px solid #e5e7eb;
+      }
+      .option-btn:hover {
+        border-color: #3b82f6;
+        background-color: #eff6ff;
+      }
+      .correct {
+        background-color: #10b981 !important;
+        color: white !important;
+        border-color: #10b981 !important;
+      }
+      .wrong {
+        background-color: #ef4444 !important;
+        color: white !important;
+        border-color: #ef4444 !important;
+      }
+      #progress-bar {
+        transition: width 0.5s ease-in-out;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex items-center justify-center p-4">
+    <div id="quiz-container" class="w-full max-w-md bg-white p-6 quiz-card">
+      <!-- Header -->
+      <div class="mb-6">
+        <h1 class="text-2xl font-bold text-center text-gray-800">
+          Seberapa Kenal Kamu dengan Wak Haji Ragnar?
+        </h1>
+        <div class="w-full bg-gray-200 h-2 rounded-full mt-4">
+          <div
+            id="progress-bar"
+            class="bg-blue-600 h-2 rounded-full"
+            style="width: 0%"
+          ></div>
+        </div>
+      </div>
+
+      <!-- Question Section -->
+      <div id="question-box">
+        <p
+          id="question-text"
+          class="text-lg font-semibold text-gray-700 mb-4"
+        ></p>
+        <div id="options-container" class="space-y-3">
+          <!-- Tombol pilihan akan muncul di sini -->
+        </div>
+      </div>
+
+      <!-- Result Section (Hidden by default) -->
+      <div id="result-box" class="hidden text-center">
+        <h2 class="text-3xl font-bold mb-4">Hasil Kamu</h2>
+        <p
+          id="score-text"
+          class="text-5xl font-extrabold text-blue-600 mb-4"
+        ></p>
+        <p id="feedback-text" class="text-gray-600 mb-6"></p>
+        <button
+          onclick="location.reload()"
+          class="bg-blue-600 text-white px-8 py-3 rounded-full font-bold hover:bg-blue-700 transition w-full"
+        >
+          Coba Lagi
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const quizData = [
+        {
+          question: "Di negara manakah Ragnar Oratmangoen lahir?",
+          options: ["Indonesia", "Belanda", "Belgia", "Jerman"],
+          answer: "Belanda",
+        },
+        {
+          question:
+            "Ragnar memiliki darah keturunan Indonesia dari kakeknya yang berasal dari daerah mana?",
+          options: [
+            "Jawa Tengah",
+            "Kepulauan Tanimbar, Maluku",
+            "Manado",
+            "Bali",
+          ],
+          answer: "Kepulauan Tanimbar, Maluku",
+        },
+        {
+          question:
+            "Siapa pemain dunia yang menjadi idola atau panutan Ragnar dalam bermain bola?",
+          options: [
+            "Lionel Messi",
+            "Cristiano Ronaldo",
+            "Ronaldinho",
+            "Zinedine Zidane",
+          ],
+          answer: "Ronaldinho",
+        },
+        {
+          question:
+            "Ragnar memeluk agama Islam (menjadi mualaf) pada usia berapa?",
+          options: ["15 Tahun", "20 Tahun", "23 Tahun", "10 Tahun"],
+          answer: "15 Tahun",
+        },
+        {
+          question:
+            "Lawan manakah yang dihadapi Timnas Indonesia saat Ragnar mencetak gol debutnya?",
+          options: ["Vietnam", "Arab Saudi", "Australia", "Irak"],
+          answer: "Vietnam",
+        },
+        {
+          question:
+            "Apa julukan populer yang diberikan netizen Indonesia kepada Ragnar?",
+          options: ["El Gasing", "Wak Haji", "The Flash", "Lord Ragnar"],
+          answer: "Wak Haji",
+        },
+        {
+          question:
+            "Di liga negara manakah klub Ragnar saat ini (FCV Dender) berkompetisi?",
+          options: ["Belanda", "Belgia", "Inggris", "Prancis"],
+          answer: "Belgia",
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+
+      const questionText = document.getElementById("question-text");
+      const optionsContainer = document.getElementById("options-container");
+      const progressBar = document.getElementById("progress-bar");
+      const questionBox = document.getElementById("question-box");
+      const resultBox = document.getElementById("result-box");
+      const scoreText = document.getElementById("score-text");
+      const feedbackText = document.getElementById("feedback-text");
+
+      function loadQuestion() {
+        const data = quizData[currentQuestion];
+        questionText.innerText = `${currentQuestion + 1}. ${data.question}`;
+        optionsContainer.innerHTML = "";
+
+        data.options.forEach((option) => {
+          const button = document.createElement("button");
+          button.innerText = option;
+          button.className =
+            "option-btn w-full p-3 rounded-xl text-left font-medium text-gray-700";
+          button.onclick = () => checkAnswer(button, option);
+          optionsContainer.appendChild(button);
+        });
+
+        progressBar.style.width = `${(currentQuestion / quizData.length) * 100}%`;
+      }
+
+      function checkAnswer(selectedBtn, selectedOption) {
+        const correctOption = quizData[currentQuestion].answer;
+        const allButtons = optionsContainer.querySelectorAll("button");
+
+        allButtons.forEach((btn) => (btn.disabled = true));
+
+        if (selectedOption === correctOption) {
+          selectedBtn.classList.add("correct");
+          score++;
+        } else {
+          selectedBtn.classList.add("wrong");
+          // Tunjukkan jawaban yang benar
+          allButtons.forEach((btn) => {
+            if (btn.innerText === correctOption) btn.classList.add("correct");
+          });
+        }
+
+        setTimeout(() => {
+          currentQuestion++;
+          if (currentQuestion < quizData.length) {
+            loadQuestion();
+          } else {
+            showResults();
+          }
+        }, 1200);
+      }
+
+      function showResults() {
+        questionBox.classList.add("hidden");
+        resultBox.classList.remove("hidden");
+        progressBar.style.width = "100%";
+
+        const finalScore = Math.round((score / quizData.length) * 100);
+        scoreText.innerText = `${finalScore}`;
+
+        if (finalScore === 100) {
+          feedbackText.innerText =
+            "Luar biasa! Kamu fans berat Wak Haji Ragnar!";
+        } else if (finalScore >= 70) {
+          feedbackText.innerText =
+            "Keren! Pengetahuanmu tentang Ragnar cukup oke.";
+        } else {
+          feedbackText.innerText =
+            "Wah, sepertinya kamu harus lebih sering nonton Timnas nih!";
+        }
+      }
+
+      // Jalankan kuis pertama kali
+      loadQuestion();
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

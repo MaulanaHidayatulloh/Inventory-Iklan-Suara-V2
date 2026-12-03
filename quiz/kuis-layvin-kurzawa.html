@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Eksklusif Layvin Kurzawa - Persib Bandung</title>
+    <style>
+      /* CSS: Desain Modern & Responsif */
+      :root {
+        --persib-blue: #004a99;
+        --persib-yellow: #ffd700;
+        --white: #ffffff;
+        --dark: #1a1a1a;
+        --gray: #f4f4f4;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background:
+          linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+          url("https://images.unsplash.com/photo-1574629810360-7efbbe195018?q=80&w=2000")
+            no-repeat center center fixed;
+        background-size: cover;
+        color: var(--dark);
+        margin: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+      }
+
+      #quiz-container {
+        background: var(--white);
+        width: 90%;
+        max-width: 600px;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        transition: all 0.3s ease;
+      }
+
+      .header {
+        text-align: center;
+        border-bottom: 3px solid var(--persib-blue);
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+      }
+
+      h1 {
+        color: var(--persib-blue);
+        margin: 0;
+        font-size: 24px;
+      }
+
+      .input-group {
+        margin: 20px 0;
+        text-align: center;
+      }
+
+      input[type="text"] {
+        padding: 12px;
+        width: 80%;
+        border: 2px solid var(--persib-blue);
+        border-radius: 8px;
+        font-size: 16px;
+      }
+
+      .btn {
+        background-color: var(--persib-blue);
+        color: white;
+        padding: 12px 25px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: background 0.3s;
+        margin-top: 10px;
+      }
+
+      .btn:hover {
+        background-color: #003366;
+      }
+
+      .question {
+        font-size: 18px;
+        font-weight: bold;
+        margin-bottom: 15px;
+      }
+
+      .options-container {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .option-btn {
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        background: var(--gray);
+        cursor: pointer;
+        text-align: left;
+        transition: 0.2s;
+      }
+
+      .option-btn:hover {
+        background: #e0e0e0;
+        border-color: var(--persib-blue);
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      #result-area {
+        text-align: center;
+      }
+
+      .review-item {
+        text-align: left;
+        background: #f9f9f9;
+        padding: 10px;
+        margin-top: 10px;
+        border-left: 5px solid var(--persib-blue);
+        font-size: 14px;
+      }
+
+      .correct {
+        color: green;
+        font-weight: bold;
+      }
+      .wrong {
+        color: red;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="quiz-container">
+      <!-- Bagian Identitas -->
+      <div id="auth-section">
+        <div class="header">
+          <h1>Selamat Datang, Bobotoh Intelektual!</h1>
+        </div>
+        <div class="input-group">
+          <p>Masukkan nama Anda untuk memulai tantangan Layvin Kurzawa:</p>
+          <input type="text" id="username" placeholder="Nama Lengkap Anda..." />
+          <br />
+          <button class="btn" onclick="startQuiz()">Mulai Kuis</button>
+        </div>
+      </div>
+
+      <!-- Bagian Pertanyaan -->
+      <div id="quiz-section" class="hidden">
+        <div
+          id="progress"
+          style="font-size: 12px; color: gray; margin-bottom: 5px"
+        ></div>
+        <div id="question-text" class="question"></div>
+        <div id="options" class="options-container"></div>
+      </div>
+
+      <!-- Bagian Hasil & Review -->
+      <div id="result-section" class="hidden">
+        <div class="header">
+          <h1 id="score-title">Hasil Akhir</h1>
+        </div>
+        <div id="result-area"></div>
+        <button class="btn" onclick="location.reload()">Coba Lagi</button>
+        <div id="review-area" style="margin-top: 20px">
+          <h3>Review Jawaban:</h3>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Data Pertanyaan Kuis
+      const quizData = [
+        {
+          question:
+            "Sebelum bergabung dengan Persib Bandung pada 2026, klub manakah yang dibela Kurzawa di Liga Portugal?",
+          options: ["Benfica", "FC Porto", "Boavista", "Sporting CP"],
+          answer: "Boavista",
+        },
+        {
+          question:
+            "Layvin Kurzawa pernah mencatatkan sejarah di Liga Champions sebagai bek pertama yang mencetak hattrick. Melawan tim manakah itu?",
+          options: ["Anderlecht", "Barcelona", "Bayern Munchen", "Real Madrid"],
+          answer: "Anderlecht",
+        },
+        {
+          question:
+            "Di Persib Bandung, Kurzawa akan mengenakan nomor punggung legendaris yang dulu dipakai Vladimir Vujovic. Nomor berapakah itu?",
+          options: ["3", "5", "16", "22"],
+          answer: "3",
+        },
+        {
+          question:
+            "Berapa jumlah gelar Ligue 1 yang berhasil dimenangkan Kurzawa selama 9 musim berseragam PSG?",
+          options: ["3 Gelar", "4 Gelar", "5 Gelar", "7 Gelar"],
+          answer: "5 Gelar",
+        },
+        {
+          question:
+            "Siapakah rekan senegara Kurzawa (Prancis) yang sudah lebih dulu berada di skuad Persib sebelum kedatangannya?",
+          options: [
+            "Ciro Alves",
+            "Andrew Jung",
+            "Nick Kuipers",
+            "Tyronne del Pino",
+          ],
+          answer: "Andrew Jung",
+        },
+        {
+          question:
+            "Kurzawa mengawali karier profesionalnya di klub Prancis mana sebelum pindah ke PSG?",
+          options: ["Lyon", "Marseille", "Lille", "AS Monaco"],
+          answer: "AS Monaco",
+        },
+        {
+          question:
+            "Berapa caps yang dimiliki Layvin Kurzawa bersama Tim Nasional Senior Prancis?",
+          options: ["5 Caps", "10 Caps", "13 Caps", "20 Caps"],
+          answer: "13 Caps",
+        },
+      ];
+
+      let currentQuestionIndex = 0;
+      let score = 0;
+      let userName = "";
+      let userAnswers = [];
+
+      // Fungsi memulai kuis
+      function startQuiz() {
+        userName = document.getElementById("username").value;
+        if (userName.trim() === "") {
+          alert("Harap masukkan nama Anda terlebih dahulu!");
+          return;
+        }
+        document.getElementById("auth-section").classList.add("hidden");
+        document.getElementById("quiz-section").classList.remove("hidden");
+        showQuestion();
+      }
+
+      // Menampilkan pertanyaan
+      function showQuestion() {
+        const currentData = quizData[currentQuestionIndex];
+        document.getElementById("progress").innerText =
+          `Pertanyaan ${currentQuestionIndex + 1} dari ${quizData.length}`;
+        document.getElementById("question-text").innerText =
+          currentData.question;
+
+        const optionsDiv = document.getElementById("options");
+        optionsDiv.innerHTML = "";
+
+        currentData.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.innerText = opt;
+          btn.classList.add("option-btn");
+          btn.onclick = () => selectAnswer(opt);
+          optionsDiv.appendChild(btn);
+        });
+      }
+
+      // Logika pemilihan jawaban
+      function selectAnswer(selected) {
+        userAnswers.push(selected);
+        if (selected === quizData[currentQuestionIndex].answer) {
+          score++;
+        }
+
+        currentQuestionIndex++;
+        if (currentQuestionIndex < quizData.length) {
+          showQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      // Menampilkan hasil akhir dan review
+      function showResult() {
+        document.getElementById("quiz-section").classList.add("hidden");
+        document.getElementById("result-section").classList.remove("hidden");
+
+        const resultArea = document.getElementById("result-area");
+        resultArea.innerHTML = `<h2>Luar biasa, ${userName}!</h2>
+                                <p style="font-size: 40px; margin: 10px 0;">🎯 ${score} / ${quizData.length}</p>
+                                <p>Skor Anda telah tercatat dalam sistem kami.</p>`;
+
+        const reviewArea = document.getElementById("review-area");
+        quizData.forEach((data, index) => {
+          const isCorrect = userAnswers[index] === data.answer;
+          const reviewItem = document.createElement("div");
+          reviewItem.classList.add("review-item");
+          reviewItem.innerHTML = `
+                <strong>Soal ${index + 1}:</strong> ${data.question}<br>
+                Jawaban Anda: <span class="${isCorrect ? "correct" : "wrong"}">${userAnswers[index]}</span><br>
+                Jawaban Benar: <span class="correct">${data.answer}</span>
+            `;
+          reviewArea.appendChild(reviewItem);
+        });
+      }
+    </script>
+
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

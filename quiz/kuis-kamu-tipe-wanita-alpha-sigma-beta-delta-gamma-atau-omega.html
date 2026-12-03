@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Tipe Wanita - Suara.com</title>
+    <!-- Tailwind CSS untuk styling cepat dan responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap");
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background: #fdf2f8; /* Soft pink background */
+      }
+
+      .quiz-card {
+        box-shadow:
+          0 10px 30px -5px rgba(0, 0, 0, 0.1),
+          0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      }
+
+      .option-btn {
+        transition: all 0.2s ease;
+        border: 2px solid transparent;
+      }
+
+      .option-btn:active {
+        transform: scale(0.97);
+      }
+
+      .option-btn.selected {
+        border-color: #db2777;
+        background-color: #fce7f3;
+      }
+
+      .fade-in {
+        animation: fadeIn 0.5s ease-in;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .progress-bar-fill {
+        transition: width 0.4s ease-out;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex items-center justify-center p-4">
+    <div
+      id="app"
+      class="w-full max-w-md bg-white rounded-3xl quiz-card overflow-hidden"
+    >
+      <!-- Header -->
+      <div class="bg-pink-600 p-6 text-white text-center">
+        <h1 class="text-xl font-bold uppercase tracking-wider">
+          Suara.com Quiz
+        </h1>
+      </div>
+
+      <!-- Progress Bar -->
+      <div id="progress-container" class="hidden h-2 bg-pink-100">
+        <div
+          id="progress-bar"
+          class="h-full bg-pink-500 progress-bar-fill"
+          style="width: 0%"
+        ></div>
+      </div>
+
+      <!-- Content Area -->
+      <div id="content" class="p-6 md:p-8 min-h-[400px] flex flex-col">
+        <!-- Start Screen -->
+        <div id="start-screen" class="text-center space-y-6 fade-in">
+          <div class="space-y-2">
+            <h2 class="text-2xl font-bold text-gray-800">
+              Bukan Cuma Alpha, Kamu Tipe Wanita yang Mana?
+            </h2>
+            <p class="text-gray-600 text-sm leading-relaxed">
+              Istilah Alpha, Beta, hingga Sigma lagi ramai banget dibahas.
+              Penasaran kamu masuk kategori yang mana? Jawab 5 pertanyaan cepat
+              ini!
+            </p>
+          </div>
+          <div class="py-4">
+            <img
+              src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=400"
+              alt="Women types"
+              class="rounded-2xl w-full h-48 object-cover shadow-inner"
+            />
+          </div>
+          <button
+            onclick="quiz.start()"
+            class="w-full bg-pink-600 hover:bg-pink-700 text-white font-bold py-4 rounded-2xl shadow-lg transition-transform active:scale-95"
+          >
+            Mulai Kuis Sekarang
+          </button>
+        </div>
+
+        <!-- Question Screen -->
+        <div id="question-screen" class="hidden space-y-6 fade-in">
+          <div class="space-y-4">
+            <span
+              id="question-number"
+              class="text-pink-600 font-bold text-sm tracking-widest uppercase"
+              >Pertanyaan 1/5</span
+            >
+            <h3
+              id="question-text"
+              class="text-lg font-semibold text-gray-800 leading-snug"
+            >
+              Di dalam grup WhatsApp atau tongkrongan, peranmu biasanya...
+            </h3>
+          </div>
+
+          <div id="options-container" class="space-y-3">
+            <!-- Options injected here -->
+          </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden text-center space-y-6 fade-in">
+          <div class="py-4">
+            <p
+              class="text-pink-600 font-bold text-sm uppercase tracking-widest"
+            >
+              Hasil Kepribadianmu
+            </p>
+            <h2
+              id="result-title"
+              class="text-3xl font-extrabold text-gray-800 mt-2"
+            >
+              ALPHA WOMAN
+            </h2>
+          </div>
+
+          <div
+            id="result-image"
+            class="w-24 h-24 bg-pink-100 rounded-full mx-auto flex items-center justify-center text-4xl mb-2"
+          >
+            👑
+          </div>
+
+          <p id="result-desc" class="text-gray-600 leading-relaxed text-sm">
+            Deskripsi hasil akan muncul di sini...
+          </p>
+
+          <div class="space-y-3 pt-4">
+            <button
+              onclick="quiz.share()"
+              class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2"
+            >
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path
+                  d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.72.94 3.659 1.437 5.634 1.437h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"
+                />
+              </svg>
+              Share ke WhatsApp
+            </button>
+            <button
+              onclick="location.reload()"
+              class="w-full border-2 border-gray-200 text-gray-500 font-bold py-3 rounded-xl hover:bg-gray-50"
+            >
+              Ulangi Kuis
+            </button>
+          </div>
+
+          <p class="text-[10px] text-gray-400 italic mt-8">
+            Disclaimer: Kuis ini hanya untuk hiburan semata! Setiap wanita itu
+            unik. Jadi, kamu dapat hasil apa? Share di kolom komentar ya!
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const quizData = {
+        questions: [
+          {
+            text: "Di dalam grup WhatsApp atau tongkrongan, peranmu biasanya...",
+            options: [
+              {
+                text: "Si Paling Admin. Mengatur jadwal kumpul, tempat, dan memastikan semua ikut.",
+                val: "A",
+              },
+              {
+                text: "Silent reader. Jarang muncul, tapi kalau ngomong langsung to the point.",
+                val: "B",
+              },
+              {
+                text: "Pendamai. Kalau ada yang berdebat, kamu yang maju buat nyairin suasana.",
+                val: "C",
+              },
+              {
+                text: "Si Santai. Ikut aja ke mana arus membawa, yang penting semua senang.",
+                val: "D",
+              },
+              {
+                text: "Si Kritis. Sering kasih ide-ide out of the box yang unik.",
+                val: "E",
+              },
+              {
+                text: "Pengamat. Lebih suka nyimak obrolan tapi tahu semua gosip.",
+                val: "F",
+              },
+            ],
+          },
+          {
+            text: "Bagaimana reaksimu kalau ada masalah mendadak di kantor/kampus?",
+            options: [
+              {
+                text: "Langsung ambil alih komando! 'Oke, kamu kerjain A, aku kerjain B'.",
+                val: "A",
+              },
+              {
+                text: "Tenang, mundur sebentar, pikirkan solusi sendiri, lalu selesaikan.",
+                val: "B",
+              },
+              {
+                text: "Menenangkan teman-teman dulu, baru bantu cari solusi bareng.",
+                val: "C",
+              },
+              {
+                text: "Realistis aja. Kalau bisa diperbaiki ayo, kalau enggak ya terima nasib.",
+                val: "D",
+              },
+              {
+                text: "Bikin rencana detail biar masalah ini nggak kejadian lagi.",
+                val: "E",
+              },
+              {
+                text: "Cenderung panik di dalam hati, tapi tetap ngerjain bagian sendiri.",
+                val: "F",
+              },
+            ],
+          },
+          {
+            text: "Malam Minggu ideal buat kamu itu...",
+            options: [
+              {
+                text: "Pesta atau hangout di tempat hits bareng geng besar.",
+                val: "A",
+              },
+              {
+                text: "Solo traveling, nonton bioskop sendiri, atau ngerjain hobi.",
+                val: "B",
+              },
+              {
+                text: "Makan malam santai bareng pacar atau sahabat terdekat.",
+                val: "C",
+              },
+              {
+                text: "Di rumah aja, pesan makan online, tidur cepat.",
+                val: "D",
+              },
+              {
+                text: "Merapikan kamar, bikin to-do list, atau olahraga.",
+                val: "E",
+              },
+              {
+                text: "Baca buku, maraton serial anime/drakor, atau main game.",
+                val: "F",
+              },
+            ],
+          },
+          {
+            text: "Apa pandanganmu soal tren kekinian (fashion/sosmed)?",
+            options: [
+              {
+                text: "Aku yang menciptakan tren! Selalu update dan yang pertama pakai.",
+                val: "A",
+              },
+              {
+                text: "Nggak peduli. Aku pakai apa yang aku suka, nggak disetir tren.",
+                val: "B",
+              },
+              {
+                text: "Aku ikut kalau teman-temanku ikut, biar seru.",
+                val: "C",
+              },
+              {
+                text: "Cuma ikut tren yang nyaman dan masuk akal buat dompet.",
+                val: "D",
+              },
+              {
+                text: "Punya gaya sendiri yang classy dan nggak gampang terpengaruh.",
+                val: "E",
+              },
+              {
+                text: "Aku punya dunia sendiri. Orang bilang aneh, aku bilang unik.",
+                val: "F",
+              },
+            ],
+          },
+          {
+            text: "Sifat apa yang paling menggambarkan dirimu?",
+            options: [
+              { text: "Ambisius & Dominan", val: "A" },
+              { text: "Misterius & Mandiri", val: "B" },
+              { text: "Setia & Empati", val: "C" },
+              { text: "Praktis & Apa Adanya", val: "D" },
+              { text: "Terorganisir & Percaya Diri", val: "E" },
+              { text: "Cerdas & Imajinatif", val: "F" },
+            ],
+          },
+        ],
+        results: {
+          A: {
+            title: "ALPHA WOMAN",
+            icon: "👑",
+            desc: "Si Ratu Lebah! Kamu percaya diri, berjiwa pemimpin, dan suka menjadi pusat perhatian. Kamu tahu apa yang kamu mau dan nggak takut mengejarnya.",
+          },
+          B: {
+            title: "SIGMA WOMAN",
+            icon: "🐺",
+            desc: "Si Serigala Penyendiri. Levelmu setara Alpha, tapi kamu nggak butuh validasi orang lain. Kamu misterius, mandiri, dan sering bikin orang penasaran.",
+          },
+          C: {
+            title: "BETA WOMAN",
+            icon: "💖",
+            desc: "Si Pendukung Setia. Kamu lembut, suportif, dan sangat menghargai hubungan. Tanpa kamu, geng pasti bubar karena kamulah perekatnya.",
+          },
+          D: {
+            title: "DELTA WOMAN",
+            icon: "🌿",
+            desc: "Si Realistis. Kamu nggak suka drama. Bagimu, hidup itu harus dijalani dengan santai, praktis, dan nggak neko-neko. Teman curhat paling jujur!",
+          },
+          E: {
+            title: "GAMMA WOMAN",
+            icon: "✨",
+            desc: "Si Visioner. Kamu punya rencana hidup yang jelas, rapi, dan mandiri secara emosional. Kamu nggak butuh 'Raja' untuk menjadi 'Ratu' di hidupmu sendiri.",
+          },
+          F: {
+            title: "OMEGA WOMAN",
+            icon: "🦉",
+            desc: "Si Jenius Introvert. Kamu mungkin pendiam, tapi isi kepalamu luar biasa. Kamu lebih nyaman dengan buku atau hobimu daripada basa-basi sosial.",
+          },
+        },
+      };
+
+      const quiz = {
+        currentIdx: 0,
+        answers: [],
+
+        start() {
+          document.getElementById("start-screen").classList.add("hidden");
+          document.getElementById("question-screen").classList.remove("hidden");
+          document
+            .getElementById("progress-container")
+            .classList.remove("hidden");
+          this.renderQuestion();
+        },
+
+        renderQuestion() {
+          const q = quizData.questions[this.currentIdx];
+          document.getElementById("question-number").innerText =
+            `Pertanyaan ${this.currentIdx + 1}/${quizData.questions.length}`;
+          document.getElementById("question-text").innerText = q.text;
+
+          const container = document.getElementById("options-container");
+          container.innerHTML = "";
+
+          q.options.forEach((opt) => {
+            const btn = document.createElement("button");
+            btn.className =
+              "option-btn w-full text-left p-4 rounded-xl bg-gray-50 hover:bg-pink-50 text-gray-700 text-sm font-medium border-2 border-gray-100 hover:border-pink-200";
+            btn.innerText = opt.text;
+            btn.onclick = () => this.handleAnswer(opt.val);
+            container.appendChild(btn);
+          });
+
+          // Update Progress
+          const progress = (this.currentIdx / quizData.questions.length) * 100;
+          document.getElementById("progress-bar").style.width = `${progress}%`;
+        },
+
+        handleAnswer(val) {
+          this.answers.push(val);
+          if (this.currentIdx < quizData.questions.length - 1) {
+            this.currentIdx++;
+            this.renderQuestion();
+          } else {
+            document.getElementById("progress-bar").style.width = `100%`;
+            setTimeout(() => this.showResult(), 300);
+          }
+        },
+
+        showResult() {
+          document.getElementById("question-screen").classList.add("hidden");
+          document.getElementById("result-screen").classList.remove("hidden");
+          document.getElementById("progress-container").classList.add("hidden");
+
+          // Calculate most frequent answer
+          const counts = {};
+          this.answers.forEach((x) => {
+            counts[x] = (counts[x] || 0) + 1;
+          });
+          const winner = Object.keys(counts).reduce((a, b) =>
+            counts[a] > counts[b] ? a : b,
+          );
+
+          const result = quizData.results[winner];
+          document.getElementById("result-title").innerText = result.title;
+          document.getElementById("result-desc").innerText = result.desc;
+          document.getElementById("result-image").innerText = result.icon;
+        },
+
+        share() {
+          const title = document.getElementById("result-title").innerText;
+          const text = `Aku baru saja ikut kuis Suara.com dan hasilnya aku tipe: ${title}! Penasaran kamu tipe apa? Coba di sini!`;
+          const url = window.location.href;
+          const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(text + "\n" + url)}`;
+          window.open(waUrl, "_blank");
+        },
+      };
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

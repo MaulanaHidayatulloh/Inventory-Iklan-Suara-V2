@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Peran Film</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap");
+
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+      }
+
+      .fade-in {
+        animation: fadeIn 0.5s ease-out forwards;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .option-btn:hover .option-index {
+        background-color: #0f172a;
+        color: white;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-slate-50 text-slate-800 min-h-screen flex items-center justify-center p-4"
+  >
+    <div
+      class="max-w-2xl w-full bg-white rounded-[2rem] shadow-2xl overflow-hidden border border-slate-100"
+    >
+      <!-- Header -->
+      <div class="bg-slate-900 p-8 text-center text-white relative">
+        <h1 class="text-3xl font-extrabold tracking-tight mb-1 relative z-10">
+          Kuis Peran Film
+        </h1>
+        <p class="text-slate-400 text-sm relative z-10">
+          Temukan takdirmu di layar lebar
+        </p>
+      </div>
+
+      <!-- Main Content -->
+      <div id="quiz-container" class="p-8">
+        <!-- Tampilan Awal (Welcome) -->
+        <div id="welcome-screen" class="text-center py-6">
+          <div
+            class="bg-slate-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 text-3xl"
+          >
+            🎬
+          </div>
+          <h2 class="text-2xl font-bold mb-4">Siapakah Dirimu Sebenarnya?</h2>
+          <p class="text-slate-600 mb-8 leading-relaxed">
+            Jawab 8 pertanyaan singkat ini untuk mengetahui peran apa yang
+            paling cocok untukmu jika kamu menjadi pemain film.
+          </p>
+          <button
+            onclick="startQuiz()"
+            class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-4 px-8 rounded-2xl transition-all shadow-lg flex items-center justify-center gap-2"
+          >
+            Mulai Kuis Sekarang
+          </button>
+        </div>
+
+        <!-- Tampilan Pertanyaan -->
+        <div id="question-screen" class="hidden">
+          <div class="mb-8">
+            <div class="flex justify-between items-center mb-2">
+              <span
+                id="progress-text"
+                class="text-xs font-bold text-slate-500 uppercase tracking-widest"
+                >Pertanyaan 1 dari 8</span
+              >
+              <span
+                id="progress-percent"
+                class="text-xs font-bold text-slate-900"
+                >12%</span
+              >
+            </div>
+            <div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+              <div
+                id="progress-bar"
+                class="h-full bg-slate-900 transition-all duration-300"
+                style="width: 12.5%"
+              ></div>
+            </div>
+          </div>
+
+          <h3
+            id="question-text"
+            class="text-xl font-bold mb-6 min-h-[3rem] leading-snug"
+          >
+            Memuat pertanyaan...
+          </h3>
+
+          <div id="options-container" class="grid gap-3">
+            <!-- Tombol pilihan akan muncul di sini via JS -->
+          </div>
+        </div>
+
+        <!-- Tampilan Hasil -->
+        <div id="result-screen" class="hidden text-center fade-in">
+          <div
+            id="result-icon-container"
+            class="w-28 h-28 rounded-3xl flex items-center justify-center mx-auto mb-6 text-5xl shadow-sm border-2"
+          >
+            <!-- Ikon Hasil -->
+          </div>
+          <p
+            class="text-xs font-bold text-slate-400 uppercase tracking-[0.3em] mb-2"
+          >
+            Peran Kamu Adalah
+          </p>
+          <h2
+            id="result-title"
+            class="text-4xl font-black mb-6 text-slate-900 tracking-tight"
+          >
+            HASIL
+          </h2>
+          <div
+            id="result-desc"
+            class="p-6 rounded-2xl mb-8 border text-slate-700 leading-relaxed bg-slate-50 border-slate-200"
+          >
+            Deskripsi hasil...
+          </div>
+          <button
+            onclick="resetQuiz()"
+            class="w-full border-2 border-slate-200 hover:bg-slate-50 text-slate-600 font-bold py-4 px-8 rounded-2xl transition-all flex items-center justify-center gap-2"
+          >
+            Ulangi Kuis
+          </button>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div
+        class="bg-slate-50 p-4 border-t border-slate-100 text-center text-[10px] text-slate-400 font-bold uppercase tracking-widest"
+      >
+        Film Role Personality Test v1.0
+      </div>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          text: "Jika kamu berada dalam adegan aksi yang menegangkan, posisi mana yang kamu ambil?",
+          options: [
+            {
+              text: "Di garis depan, memimpin serangan atau pelarian.",
+              type: "A",
+            },
+            {
+              text: "Di sisi yang berlawanan, mencoba menggagalkan rencana lawan.",
+              type: "B",
+            },
+            {
+              text: "Di tengah, mencoba menegosiasikan gencatan senjata.",
+              type: "C",
+            },
+            {
+              text: "Di belakang pemimpin, menyiapkan bantuan yang diperlukan.",
+              type: "D",
+            },
+            { text: "Di kerumunan warga yang panik dan berlarian.", type: "E" },
+            {
+              text: "Muncul sebentar untuk memberi bantuan tak terduga.",
+              type: "F",
+            },
+          ],
+        },
+        {
+          text: "Apa yang biasanya orang lain ingat darimu setelah pertemuan pertama?",
+          options: [
+            { text: "Semangat dan tekadmu yang kuat.", type: "A" },
+            { text: "Aura kompetitif atau pandanganmu yang tajam.", type: "B" },
+            { text: "Ketenangan dan caramu mendengarkan.", type: "C" },
+            { text: "Sikap ramah dan kesediaanmu untuk membantu.", type: "D" },
+            {
+              text: "Kamu tampak seperti orang biasa yang mudah berbaur.",
+              type: "E",
+            },
+            {
+              text: "Satu kalimat atau tindakan unik yang sangat berkesan.",
+              type: "F",
+            },
+          ],
+        },
+        {
+          text: "Bagaimana kamu menghadapi sebuah kegagalan?",
+          options: [
+            {
+              text: "Bangkit kembali dan mencoba cara baru sampai berhasil.",
+              type: "A",
+            },
+            { text: "Mencari strategi untuk membalas kekalahan.", type: "B" },
+            {
+              text: "Merenungi hikmahnya dan memberi saran bagi orang lain.",
+              type: "C",
+            },
+            {
+              text: "Menghibur teman yang ikut gagal dan tetap setia.",
+              type: "D",
+            },
+            { text: "Menerimanya sebagai bagian dari nasib.", type: "E" },
+            {
+              text: "Menjadikannya momen dramatis sebelum berpindah hal.",
+              type: "F",
+            },
+          ],
+        },
+        {
+          text: "Dalam sebuah pesta, di mana lokasi favoritmu?",
+          options: [
+            { text: "Di tengah ruangan, dikelilingi banyak orang.", type: "A" },
+            {
+              text: "Di pojok ruangan, mengamati kelemahan orang lain.",
+              type: "B",
+            },
+            { text: "Di dekat meja makan, berbincang santai.", type: "C" },
+            {
+              text: "Di dekat dapur, memastikan semua tamu nyaman.",
+              type: "D",
+            },
+            {
+              text: "Berbaur dengan tamu lain tanpa menonjolkan diri.",
+              type: "E",
+            },
+            {
+              text: "Datang terlambat, melakukan hal spektakuler, lalu pulang.",
+              type: "F",
+            },
+          ],
+        },
+        {
+          text: "Apa tujuan utama yang ingin kamu capai dalam sebuah misi?",
+          options: [
+            {
+              text: "Keadilan dan keberhasilan misi bagi kepentingan bersama.",
+              type: "A",
+            },
+            { text: "Dominasi dan kepuasan pribadi atas ambisiku.", type: "B" },
+            {
+              text: "Harmoni dan memastikan tidak ada pihak yang dirugikan.",
+              type: "C",
+            },
+            {
+              text: "Keamanan dan kesuksesan orang yang aku dukung.",
+              type: "D",
+            },
+            { text: "Menyelesaikan tugas bagianku dengan aman.", type: "E" },
+            { text: "Meninggalkan kesan yang tak terlupakan.", type: "F" },
+          ],
+        },
+        {
+          text: "Jika kamu memiliki 'kekuatan super', bagaimana kamu akan menggunakannya?",
+          options: [
+            {
+              text: "Untuk menyelamatkan dunia dari ancaman besar.",
+              type: "A",
+            },
+            {
+              text: "Untuk memastikan tidak ada yang menghalangi jalanku.",
+              type: "B",
+            },
+            { text: "Untuk mendamaikan dua pihak yang berperang.", type: "C" },
+            { text: "Untuk membantu pahlawan utama saat terdesak.", type: "D" },
+            {
+              text: "Untuk memudahkan pekerjaan sehari-hari masyarakat.",
+              type: "E",
+            },
+            {
+              text: "Untuk muncul di saat krusial dan mengejutkan orang.",
+              type: "F",
+            },
+          ],
+        },
+        {
+          text: "Apa jenis dialog yang paling sering kamu ucapkan?",
+          options: [
+            {
+              text: "'Kita tidak boleh menyerah, ayo maju bersama!'",
+              type: "A",
+            },
+            {
+              text: "'Semua ini akan menjadi milikku pada akhirnya.'",
+              type: "B",
+            },
+            {
+              text: "'Mari kita bicarakan baik-baik, kekerasan bukan solusi.'",
+              type: "C",
+            },
+            {
+              text: "'Apapun yang terjadi, aku akan selalu ada di sampingmu.'",
+              type: "D",
+            },
+            { text: "'Maaf permisi, ini pesanan Anda, Pak.'", type: "E" },
+            {
+              text: "'Kalian tidak menyangka aku akan ada di sini, kan?'",
+              type: "F",
+            },
+          ],
+        },
+        {
+          text: "Bagaimana caramu mengambil keputusan penting?",
+          options: [
+            {
+              text: "Berdasarkan kata hati dan keyakinan akan kebenaran.",
+              type: "A",
+            },
+            {
+              text: "Berdasarkan logika yang paling menguntungkan posisiku.",
+              type: "B",
+            },
+            {
+              text: "Berdasarkan pertimbangan matang dari berbagai sudut.",
+              type: "C",
+            },
+            {
+              text: "Berdasarkan apa yang terbaik untuk tim atau sahabatku.",
+              type: "D",
+            },
+            {
+              text: "Mengikuti instruksi atau norma yang sudah ada.",
+              type: "E",
+            },
+            {
+              text: "Secara impulsif namun memberikan dampak besar.",
+              type: "F",
+            },
+          ],
+        },
+      ];
+
+      const roleDetails = {
+        A: {
+          title: "Protagonis",
+          icon: "🏆",
+          color: "bg-yellow-50 border-yellow-200 text-yellow-600",
+          desc: "Kamu adalah sang penggerak utama. Hidupmu adalah tentang perjalanan mencapai tujuan besar. Kamu berani mengambil risiko demi keadilan.",
+        },
+        B: {
+          title: "Antagonis",
+          icon: "🎭",
+          color: "bg-red-50 border-red-200 text-red-600",
+          desc: "Kamu memiliki ambisi dan prinsip yang sangat kuat. Kamu adalah tantangan yang membuat sebuah 'cerita' menjadi menarik dan sulit ditebak.",
+        },
+        C: {
+          title: "Tritagonis",
+          icon: "⚖️",
+          color: "bg-blue-50 border-blue-200 text-blue-600",
+          desc: "Kamu adalah penengah yang bijak. Kehadiranmu sangat penting untuk menjaga keseimbangan dan memberikan perspektif baru bagi mereka yang berkonflik.",
+        },
+        D: {
+          title: "Supporting Character",
+          icon: "🤝",
+          color: "bg-green-50 border-green-200 text-green-600",
+          desc: "Kamu adalah definisi kesetiaan. Tanpamu, sang tokoh utama tidak akan bisa mencapai tujuannya. Kamu adalah pilar kekuatan yang diandalkan.",
+        },
+        E: {
+          title: "Figuran",
+          icon: "👥",
+          color: "bg-gray-50 border-gray-200 text-gray-600",
+          desc: "Kamu tipe yang rendah hati dan realistis. Kamu merasa nyaman menjadi bagian dari masyarakat yang produktif tanpa perlu terbebani sorotan lampu.",
+        },
+        F: {
+          title: "Cameo",
+          icon: "🌟",
+          color: "bg-purple-50 border-purple-200 text-purple-600",
+          desc: "Kamu adalah kejutan! Kamu tidak perlu waktu lama untuk membuat orang terkesan. Kehadiranmu singkat namun selalu meninggalkan kesan mendalam.",
+        },
+      };
+
+      let currentIdx = 0;
+      let selectedAnswers = [];
+
+      function startQuiz() {
+        document.getElementById("welcome-screen").classList.add("hidden");
+        document.getElementById("question-screen").classList.remove("hidden");
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const q = questions[currentIdx];
+        document.getElementById("question-text").innerText = q.text;
+
+        // Update Progress
+        const progress = ((currentIdx + 1) / questions.length) * 100;
+        document.getElementById("progress-bar").style.width = progress + "%";
+        document.getElementById("progress-text").innerText =
+          `Pertanyaan ${currentIdx + 1} dari ${questions.length}`;
+        document.getElementById("progress-percent").innerText =
+          Math.round(progress) + "%";
+
+        const container = document.getElementById("options-container");
+        container.innerHTML = "";
+
+        q.options.forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.className =
+            "option-btn w-full text-left p-4 rounded-2xl border-2 border-slate-100 hover:border-slate-900 hover:bg-slate-50 transition-all flex items-start gap-4 group";
+          btn.innerHTML = `
+                    <div class="option-index w-8 h-8 rounded-full bg-slate-100 flex-shrink-0 flex items-center justify-center text-xs font-bold transition-colors">
+                        ${String.fromCharCode(65 + i)}
+                    </div>
+                    <span class="text-slate-700 font-medium pt-1 leading-tight">${opt.text}</span>
+                `;
+          btn.onclick = () => selectOption(opt.type);
+          container.appendChild(btn);
+        });
+      }
+
+      function selectOption(type) {
+        selectedAnswers.push(type);
+        if (currentIdx < questions.length - 1) {
+          currentIdx++;
+          showQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("question-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+
+        // Hitung mayoritas
+        const counts = {};
+        selectedAnswers.forEach((x) => (counts[x] = (counts[x] || 0) + 1));
+        const winner = Object.keys(counts).reduce((a, b) =>
+          counts[a] > counts[b] ? a : b,
+        );
+
+        const data = roleDetails[winner];
+        document.getElementById("result-title").innerText = data.title;
+        document.getElementById("result-desc").innerText = data.desc;
+        document.getElementById("result-icon-container").innerText = data.icon;
+        document.getElementById("result-icon-container").className =
+          `w-28 h-28 rounded-3xl flex items-center justify-center mx-auto mb-6 text-5xl shadow-sm border-2 ${data.color}`;
+        document.getElementById("result-desc").className =
+          `p-6 rounded-2xl mb-8 border text-slate-700 leading-relaxed ${data.color}`;
+      }
+
+      function resetQuiz() {
+        currentIdx = 0;
+        selectedAnswers = [];
+        document.getElementById("result-screen").classList.add("hidden");
+        document.getElementById("welcome-screen").classList.remove("hidden");
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

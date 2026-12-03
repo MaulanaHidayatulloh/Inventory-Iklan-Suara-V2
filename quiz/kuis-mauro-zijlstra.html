@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Interaktif Mauro Zijlstra</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Poppins", sans-serif;
+        background-color: #0f172a;
+        color: #f8fafc;
+      }
+      .glass-card {
+        background: rgba(30, 41, 59, 0.7);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .option-btn {
+        transition: all 0.3s ease;
+      }
+      .option-btn:hover {
+        transform: translateY(-2px);
+        background-color: #ef4444;
+      }
+      .progress-bar {
+        transition: width 0.5s ease-in-out;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .animate-fade {
+        animation: fadeIn 0.5s forwards;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex items-center justify-center p-4">
+    <div
+      id="quiz-container"
+      class="w-full max-w-lg glass-card rounded-2xl p-6 shadow-2xl"
+    >
+      <!-- Start Screen -->
+      <div id="start-screen" class="text-center py-8">
+        <h1 class="text-3xl font-bold mb-4 text-red-500">
+          Kuis Mauro Zijlstra
+        </h1>
+        <p class="mb-8 text-gray-300">
+          Uji pengetahuanmu tentang bintang baru Timnas Indonesia ini!
+        </p>
+        <button
+          onclick="startQuiz()"
+          class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-8 rounded-full transition-all"
+        >
+          Mulai Kuis
+        </button>
+      </div>
+
+      <!-- Quiz Screen -->
+      <div id="quiz-screen" class="hidden">
+        <div class="flex justify-between items-center mb-4">
+          <span id="question-number" class="text-sm text-gray-400 font-semibold"
+            >Pertanyaan 1/7</span
+          >
+          <span id="timer" class="text-sm text-red-400 font-mono"></span>
+        </div>
+        <div class="w-full bg-gray-700 h-2 rounded-full mb-6">
+          <div
+            id="progress"
+            class="progress-bar bg-red-500 h-2 rounded-full"
+            style="width: 0%"
+          ></div>
+        </div>
+
+        <h2
+          id="question-text"
+          class="text-xl font-semibold mb-6 leading-relaxed"
+        ></h2>
+
+        <div id="options-container" class="grid grid-cols-1 gap-3">
+          <!-- Options will be injected here -->
+        </div>
+      </div>
+
+      <!-- Result Screen -->
+      <div id="result-screen" class="hidden text-center py-8">
+        <h2 class="text-3xl font-bold mb-2">Skor Kamu</h2>
+        <div id="final-score" class="text-6xl font-black text-red-500 my-4">
+          0
+        </div>
+        <p id="result-message" class="text-gray-300 mb-8"></p>
+        <button
+          onclick="location.reload()"
+          class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg mr-2"
+        >
+          Ulangi
+        </button>
+        <button
+          onclick="shareResult()"
+          class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg"
+        >
+          Bagikan
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const quizData = [
+        {
+          question: "Dari manakah asal keturunan nenek Mauro Zijlstra?",
+          options: ["Jakarta", "Surabaya", "Bandung", "Medan"],
+          correct: 2,
+        },
+        {
+          question:
+            "Berapa tinggi badan Mauro Zijlstra yang membuatnya tangguh di udara?",
+          options: ["1,75 Meter", "1,88 Meter", "1,80 Meter", "1,92 Meter"],
+          correct: 1,
+        },
+        {
+          question:
+            "Di klub manakah Mauro mencetak 18 gol dalam 20 laga saat level U-18?",
+          options: [
+            "Ajax Amsterdam",
+            "AFC Amsterdam",
+            "PSV Eindhoven",
+            "FC Volendam",
+          ],
+          correct: 1,
+        },
+        {
+          question:
+            "Posisi apa lagi yang bisa dimainkan Mauro selain Penyerang Tengah?",
+          options: ["Bek Tengah", "Kiper", "Gelandang Serang", "Bek Sayap"],
+          correct: 2,
+        },
+        {
+          question:
+            "Kapan Mauro Zijlstra resmi menjadi Warga Negara Indonesia (WNI)?",
+          options: [
+            "17 Agustus 2025",
+            "29 Agustus 2025",
+            "10 September 2025",
+            "1 Januari 2025",
+          ],
+          correct: 1,
+        },
+        {
+          question:
+            "Negara mana yang menjadi lawan debut Mauro di Timnas Indonesia?",
+          options: ["Vietnam", "Thailand", "Tiongkok Taipei", "Australia"],
+          correct: 2,
+        },
+        {
+          question:
+            "Berapa nomor punggung yang dikenakan Mauro di FC Volendam?",
+          options: ["9", "10", "19", "27"],
+          correct: 2,
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+
+      function startQuiz() {
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const data = quizData[currentQuestion];
+        document.getElementById("question-text").innerText = data.question;
+        document.getElementById("question-number").innerText =
+          `Pertanyaan ${currentQuestion + 1}/${quizData.length}`;
+
+        const progress = ((currentQuestion + 1) / quizData.length) * 100;
+        document.getElementById("progress").style.width = `${progress}%`;
+
+        const container = document.getElementById("options-container");
+        container.innerHTML = "";
+
+        data.options.forEach((option, index) => {
+          const btn = document.createElement("button");
+          btn.className =
+            "option-btn w-full text-left p-4 rounded-xl bg-slate-800 border border-slate-700 hover:border-red-500 animate-fade";
+          btn.innerText = option;
+          btn.onclick = () => checkAnswer(index);
+          container.appendChild(btn);
+        });
+      }
+
+      function checkAnswer(choice) {
+        if (choice === quizData[currentQuestion].correct) {
+          score++;
+        }
+
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+          showQuestion();
+        } else {
+          showResults();
+        }
+      }
+
+      function showResults() {
+        document.getElementById("quiz-screen").classList.add("hidden");
+        const resultScreen = document.getElementById("result-screen");
+        resultScreen.classList.remove("hidden");
+
+        const finalScore = Math.round((score / quizData.length) * 100);
+        document.getElementById("final-score").innerText = finalScore;
+
+        let msg = "";
+        if (finalScore === 100) msg = "Luar biasa! Kamu fans sejati Mauro!";
+        else if (finalScore >= 70) msg = "Keren! Pengetahuanmu cukup mendalam.";
+        else msg = "Ayo baca lagi fun fact Mauro Zijlstra!";
+
+        document.getElementById("result-message").innerText = msg;
+      }
+
+      function shareResult() {
+        const text = `Saya baru saja menyelesaikan Kuis Mauro Zijlstra dengan skor ${Math.round((score / quizData.length) * 100)}! Berani coba?`;
+        const dummy = document.createElement("textarea");
+        document.body.appendChild(dummy);
+        dummy.value = text;
+        dummy.select();
+        document.execCommand("copy");
+        document.body.removeChild(dummy);
+        alert("Hasil disalin ke clipboard! Bagikan ke temanmu.");
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

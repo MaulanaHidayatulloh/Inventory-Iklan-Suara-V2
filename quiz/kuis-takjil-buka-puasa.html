@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>KUIS: Kamu Paling Cocok Jadi Takjil Apa?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Amiri:wght@400;700&family=Playfair+Display:wght@700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ramadan-green: #1b4332;
+        --ramadan-gold: #d4af37;
+        --ramadan-cream: #f9f7f2;
+        --ramadan-accent: #bc6c25;
+      }
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background-color: var(--ramadan-green);
+        background-image: url("https://www.transparenttextures.com/patterns/islamic-art.png");
+        color: #333;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+      }
+
+      .arabic-font {
+        font-family: "Amiri", serif;
+      }
+
+      .title-font {
+        font-family: "Playfair Display", serif;
+      }
+
+      /* Container khusus untuk Mobile First */
+      .quiz-container {
+        background-color: var(--ramadan-cream);
+        width: 100%;
+        height: 100vh; /* Full screen on mobile */
+        max-width: 500px;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      @media (min-height: 700px) and (min-width: 600px) {
+        .quiz-container {
+          height: auto;
+          min-height: 600px;
+          border-radius: 32px;
+          border: 4px solid var(--ramadan-gold);
+          box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+          margin: 20px;
+        }
+      }
+
+      .progress-bar {
+        height: 6px;
+        background-color: #e2e8f0;
+        width: 100%;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          var(--ramadan-gold),
+          var(--ramadan-accent)
+        );
+        width: 0%;
+        transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .btn-option {
+        width: 100%;
+        text-align: left;
+        padding: 18px 20px;
+        margin-bottom: 12px;
+        border: 2px solid #e2e8f0;
+        border-radius: 16px;
+        transition: all 0.2s ease;
+        background: white;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        font-weight: 500;
+        font-size: 0.95rem;
+        line-height: 1.4;
+        color: #4a5568;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .btn-option:active {
+        background-color: #fffdf5;
+        border-color: var(--ramadan-gold);
+        transform: scale(0.97);
+      }
+
+      /* Desktop Hover */
+      @media (padding-bottom: 20px) {
+        .btn-option:hover {
+          border-color: var(--ramadan-gold);
+          background-color: #fffdf5;
+          transform: translateX(4px);
+        }
+      }
+
+      .hero-banner,
+      .result-image {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+        border-bottom: 4px solid var(--ramadan-gold);
+      }
+
+      .fade-in {
+        animation: fadeIn 0.4s ease-out forwards;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Layouting untuk hasil agar pas di layar kecil */
+      .result-content {
+        flex: 1;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="quiz-container">
+      <!-- Progress Bar (Hanya tampil saat kuis jalan) -->
+      <div id="progress-container" class="hidden">
+        <div class="progress-bar">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Start Screen -->
+      <div id="start-screen" class="flex flex-col h-full">
+        <img
+          src="https://media.suara.com/pictures/1600x840/2026/02/18/18736-ilustrasi-buka-puasa-bersama.jpg"
+          alt="Buka Puasa Bersama"
+          class="hero-banner"
+        />
+
+        <div
+          class="p-8 flex-1 flex flex-col justify-center items-center text-center"
+        >
+          <h2 class="arabic-font text-3xl text-green-900 mb-1 font-bold">
+            Ramadan Kareem
+          </h2>
+          <h1
+            class="title-font text-3xl font-black text-gray-800 leading-tight mb-4"
+          >
+            KUIS: <br />
+            <span class="text-yellow-600"
+              >Kamu Paling Cocok Jadi Takjil Apa?</span
+            >
+          </h1>
+          <p class="text-gray-600 text-sm mb-8 leading-relaxed">
+            Cari tahu kepribadian "manis" kamu lewat 10 pertanyaan seru sebelum
+            waktu berbuka tiba!
+          </p>
+          <button
+            onclick="startQuiz()"
+            class="w-full max-w-xs bg-yellow-600 text-white font-bold py-4 rounded-2xl shadow-lg active:bg-yellow-700 transition-all"
+          >
+            Mulai Kuis
+          </button>
+        </div>
+      </div>
+
+      <!-- Question Screen -->
+      <div id="quiz-screen" class="p-6 hidden">
+        <div class="mb-4">
+          <span
+            id="question-number"
+            class="text-[10px] font-bold text-yellow-700 uppercase tracking-widest bg-yellow-100 px-3 py-1 rounded-full"
+            >Pertanyaan 1/10</span
+          >
+        </div>
+        <h2
+          id="question-text"
+          class="text-xl font-bold text-gray-800 mb-6 leading-snug"
+        >
+          Memuat pertanyaan...
+        </h2>
+        <div id="options-container">
+          <!-- Opsi akan muncul di sini -->
+        </div>
+      </div>
+
+      <!-- Result Screen -->
+      <div id="result-screen" class="hidden flex flex-col h-full fade-in">
+        <img id="result-img" src="" alt="Hasil" class="result-image" />
+        <div class="result-content">
+          <p
+            class="text-[10px] text-yellow-600 font-bold uppercase tracking-widest mb-1"
+          >
+            Hasil Kamu Adalah...
+          </p>
+          <h2
+            id="result-title"
+            class="title-font text-2xl font-bold text-green-900 mb-4 text-center"
+          >
+            Judul Takjil
+          </h2>
+
+          <div
+            class="bg-white p-5 rounded-2xl border-l-4 border-yellow-500 shadow-sm mb-6 text-sm text-gray-700 leading-relaxed italic"
+          >
+            <p id="result-desc"></p>
+          </div>
+
+          <div class="w-full flex flex-col gap-3">
+            <button
+              onclick="location.reload()"
+              class="w-full bg-green-800 text-white font-bold py-3.5 rounded-xl text-sm"
+            >
+              🔄 Ulangi Kuis
+            </button>
+            <button
+              onclick="shareQuiz()"
+              class="w-full bg-white border-2 border-green-800 text-green-800 font-bold py-3.5 rounded-xl text-sm"
+            >
+              📤 Bagikan Hasil
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          q: "Gimana biasanya caramu bangun untuk sahur?",
+          options: [
+            { t: "Bangun pelan-pelan, menikmati ketenangan.", v: "A" },
+            { t: "Langsung tegak begitu alarm bunyi!", v: "B" },
+            { t: "Bangun tepat waktu, sudah terjadwal.", v: "C" },
+            { t: "Seringnya bangun mepet imsak.", v: "D" },
+            { t: "Bangun tenang, siapkan air untuk keluarga.", v: "E" },
+          ],
+        },
+        {
+          q: "Apa kegiatan 'ngabuburit' favoritmu?",
+          options: [
+            { t: "Masak bareng keluarga di dapur.", v: "A" },
+            { t: "Jalan-jalan cari tempat hits.", v: "B" },
+            { t: "Tadarus atau ikut kajian singkat.", v: "C" },
+            { t: "Scrolling sosmed atau main game.", v: "D" },
+            { t: "Duduk santai menikmati udara sore.", v: "E" },
+          ],
+        },
+        {
+          q: "Saat belanja takjil di pasar Ramadan, kamu tipe yang mana?",
+          options: [
+            { t: "Cari yang pasti, rasa autentik.", v: "A" },
+            { t: "Borong banyak karena lapar mata!", v: "B" },
+            { t: "Hanya beli yang sehat & dibutuhkan.", v: "C" },
+            { t: "Beli yang paling cepat disajikan.", v: "D" },
+            { t: "Sabar mengantre meski ramai.", v: "E" },
+          ],
+        },
+        {
+          q: "Apa yang kamu rasakan kalau diajak bukber dadakan?",
+          options: [
+            { t: "Boleh, asal tempatnya nyaman.", v: "A" },
+            { t: "Gas! Langsung share lokasi!", v: "B" },
+            { t: "Cek jadwal dulu, takut ada janji.", v: "C" },
+            { t: "Oke, yang penting makanannya enak.", v: "D" },
+            { t: "Ikut suara terbanyak saja.", v: "E" },
+          ],
+        },
+        {
+          q: "Gimana caramu menghadapi haus di siang hari?",
+          options: [
+            { t: "Membayangkan menu buka di rumah.", v: "A" },
+            { t: "Cari kesibukan biar nggak kepikiran.", v: "B" },
+            { t: "Berpikir positif, ini bagian ibadah.", v: "C" },
+            { t: "Mengeluh dikit, yang penting lanjut!", v: "D" },
+            { t: "Tarik napas dalam dan tetap tenang.", v: "E" },
+          ],
+        },
+        {
+          q: "Apa gaya berpakaianmu saat Tarawih?",
+          options: [
+            { t: "Sopan, rapi, dan terlihat klasik.", v: "A" },
+            { t: "Pakai outfit yang lagi tren & ceria.", v: "B" },
+            { t: "Fungsional, simpel, dan bersih.", v: "C" },
+            { t: "Apa saja yang ada & nyaman.", v: "D" },
+            { t: "Warna-warna pastel yang lembut.", v: "E" },
+          ],
+        },
+        {
+          q: "Saat ada sisa takjil di piring, kamu memilih...",
+          options: [
+            { t: "Menawarkan ke orang tua/kerabat.", v: "A" },
+            { t: "Membagikannya secara merata.", v: "B" },
+            { t: "Menyimpannya untuk sahur nanti.", v: "C" },
+            { t: "Menghabiskannya agar tak mubazir.", v: "D" },
+            { t: "Diam saja menunggu yang lebih butuh.", v: "E" },
+          ],
+        },
+        {
+          q: "Apa hal pertama saat mendengar bedug Maghrib?",
+          options: [
+            { t: "Berdoa khusyuk sebelum makan.", v: "A" },
+            { t: "Langsung cari minuman dingin segar.", v: "B" },
+            { t: "Makan sesuai sunnah (manis alami).", v: "C" },
+            { t: "Langsung ambil gorengan renyah.", v: "D" },
+            { t: "Minum air hangat pelan-pelan.", v: "E" },
+          ],
+        },
+        {
+          q: "Bagaimana caramu mengatur keuangan Ramadan?",
+          options: [
+            { t: "Tetap hemat sesuai anggaran.", v: "A" },
+            { t: "Khilaf kalau lihat promo makanan.", v: "B" },
+            { t: "Dahulukan sedekah dan kebutuhan pokok.", v: "C" },
+            { t: "Santai, dinikmati setahun sekali.", v: "D" },
+            { t: "Hati-hati, tidak suka berlebihan.", v: "E" },
+          ],
+        },
+        {
+          q: "Apa harapan terbesarmu setelah Ramadan?",
+          options: [
+            { t: "Hubungan keluarga tetap terjaga.", v: "A" },
+            { t: "Punya semangat baru yang meledak.", v: "B" },
+            { t: "Menjadi pribadi lebih bijak & disiplin.", v: "C" },
+            { t: "Merayakan kemenangan dengan seru.", v: "D" },
+            { t: "Merasa lebih damai dan tenang.", v: "E" },
+          ],
+        },
+      ];
+
+      const results = {
+        A: {
+          img: "https://media.suara.com/pictures/653x366/2025/03/17/42468-ilustrasi-kolak-pisang-dan-ubi-untuk-berbuka-puasa-freepikikarahma.jpg",
+          title: "Kolak Pisang — Si Hangat",
+          desc: "Kamu adalah tipe yang membuat suasana jadi nyaman. Seperti kolak yang hangat dan manis, kamu gampang bikin orang lain merasa tenang dan 'at home'.",
+        },
+        B: {
+          img: "https://media.suara.com/pictures/653x366/2023/02/26/27468-sajian-es-buah-minuman-khas-ramadhan-freepik.jpg",
+          title: "Es Buah — Si Fresh & Enerjik",
+          desc: "Energi kamu memancarkan semangat positif! Kehadiranmu memberi kesegaran bagi orang sekitar. Kamu suka hal yang ceria dan tak takut tampil beda.",
+        },
+        C: {
+          img: "https://media.suara.com/pictures/653x366/2026/02/19/18267-ilustrasi-buah-kurma.jpg",
+          title: "Kurma — Si Sunnah & Bijak",
+          desc: "Kamu tipe yang bijak dan penuh makna. Kamu selalu siap memberikan dukungan praktis dan penting ketika orang lain benar-benar membutuhkannya.",
+        },
+        D: {
+          img: "https://media.suara.com/pictures/653x366/2026/02/20/46634-ilustrasi-aneka-gorengan-unik-untuk-dijual-1000-saat-ramadan.jpg",
+          title: "Gorengan — Si Santai & Spontan",
+          desc: "Kamu itu easy-going! Seperti gorengan yang gurih, kamu suka hal spontan. Kamu tahu bagaimana menikmati momen tanpa perlu banyak drama.",
+        },
+        E: {
+          img: "https://media.suara.com/pictures/653x366/2019/11/13/90787-bubur-sumsum-instagramatcake-mbekasi.jpg",
+          title: "Bubur Sumsum — Si Lembut",
+          desc: "Kamu punya pendekatan yang tenang. Kamu memiliki ketenangan batin yang luar biasa dan mampu membawa rasa damai bagi orang di sekitarmu.",
+        },
+      };
+
+      let currentQuestion = 0;
+      let scores = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+
+      function startQuiz() {
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        document
+          .getElementById("progress-container")
+          .classList.remove("hidden");
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const qData = questions[currentQuestion];
+        document.getElementById("question-number").innerText =
+          `Pertanyaan ${currentQuestion + 1}/${questions.length}`;
+        document.getElementById("question-text").innerText = qData.q;
+
+        const optionsContainer = document.getElementById("options-container");
+        optionsContainer.innerHTML = "";
+
+        qData.options.forEach((opt, index) => {
+          const button = document.createElement("button");
+          button.className = "btn-option fade-in";
+          button.style.animationDelay = `${index * 0.05}s`;
+          button.innerHTML = `<span>${opt.t}</span>`;
+          button.onclick = () => selectOption(opt.v);
+          optionsContainer.appendChild(button);
+        });
+
+        const progress = (currentQuestion / questions.length) * 100;
+        document.getElementById("progress-fill").style.width = `${progress}%`;
+      }
+
+      function selectOption(val) {
+        scores[val]++;
+        currentQuestion++;
+        if (currentQuestion < questions.length) {
+          showQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("progress-container").classList.add("hidden");
+        const resultScreen = document.getElementById("result-screen");
+        resultScreen.classList.remove("hidden");
+
+        let maxScore = -1;
+        let resultKey = "A";
+        for (let key in scores) {
+          if (scores[key] > maxScore) {
+            maxScore = scores[key];
+            resultKey = key;
+          }
+        }
+
+        const resultData = results[resultKey];
+        document.getElementById("result-img").src = resultData.img;
+        document.getElementById("result-title").innerText = resultData.title;
+        document.getElementById("result-desc").innerText = resultData.desc;
+      }
+
+      function shareQuiz() {
+        const title = document.getElementById("result-title").innerText;
+        const text = `Aku baru saja ikut kuis Takjil! Ternyata aku itu ${title}. Cek yuk kamu jadi apa!`;
+        const dummy = document.createElement("textarea");
+        document.body.appendChild(dummy);
+        dummy.value = text;
+        dummy.select();
+        document.execCommand("copy");
+        document.body.removeChild(dummy);
+        alert(
+          "Hasil kuis disalin ke clipboard! Bagikan ke teman-temanmu di WhatsApp atau IG.",
+        );
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

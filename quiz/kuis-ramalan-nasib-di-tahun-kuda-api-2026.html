@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Ramalan Peruntungan Tahun Kuda Api 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;700&family=Inter:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --fire-color: #ff4d00;
+        --gold-color: #eab308;
+        --dark-red: #2d0a0a;
+      }
+
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #0c0c0c;
+        color: #f3f4f6;
+        overflow-x: hidden;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      /* Latar Belakang Partikel Api Statis/Animasi */
+      .fire-bg {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        background: radial-gradient(
+          circle at bottom,
+          var(--dark-red) 0%,
+          #0c0c0c 100%
+        );
+      }
+
+      .particle {
+        position: absolute;
+        bottom: -10px;
+        background: var(--fire-color);
+        border-radius: 50%;
+        opacity: 0.3;
+        filter: blur(4px);
+        animation: rise 6s infinite ease-in;
+      }
+
+      @keyframes rise {
+        0% {
+          transform: translateY(0) scale(1);
+          opacity: 0.3;
+        }
+        100% {
+          transform: translateY(-110vh) scale(0.4);
+          opacity: 0;
+        }
+      }
+
+      .chinese-font {
+        font-family: "Crimson Pro", serif;
+      }
+
+      .gold-text {
+        background: linear-gradient(to bottom, #fef08a, #eab308, #a16207);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      /* Glassmorphism & Ornamen */
+      .card-ornate {
+        background: rgba(26, 6, 6, 0.7);
+        border: 1px solid rgba(255, 77, 0, 0.2);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+
+      .btn-action {
+        background: linear-gradient(135deg, #b91c1c 0%, #7f1d1d 100%);
+        border: 1px solid var(--gold-color);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .btn-action:active {
+        transform: scale(0.95);
+        opacity: 0.9;
+      }
+
+      /* Responsivitas Tinggi */
+      @media (max-width: 640px) {
+        .text-responsive-h1 {
+          font-size: 2.25rem;
+          line-height: 2.5rem;
+        }
+        .container-padding {
+          padding: 1.25rem;
+        }
+      }
+
+      .shio-display-box {
+        background: rgba(0, 0, 0, 0.4);
+        border: 1px solid rgba(234, 179, 8, 0.2);
+        transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        transform: translateY(10px);
+        opacity: 0;
+      }
+
+      .shio-display-box.visible {
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      .horse-anim {
+        animation: gallop 4s infinite ease-in-out;
+      }
+
+      @keyframes gallop {
+        0%,
+        100% {
+          transform: translateY(0) rotate(-1deg);
+        }
+        50% {
+          transform: translateY(-8px) rotate(1deg);
+        }
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      /* Custom scrollbar for desktop */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #0c0c0c;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #3d0e0e;
+        border-radius: 10px;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col items-center">
+    <div class="fire-bg" id="fireBg"></div>
+
+    <div class="w-full max-w-xl z-10 px-4 py-8 md:py-12">
+      <!-- Header Section -->
+      <header class="text-center mb-8">
+        <div class="horse-anim mb-4 inline-block">
+          <svg
+            width="64"
+            height="64"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            class="mx-auto"
+          >
+            <path
+              d="M19 7C17.34 7 16 8.34 16 10V13H13V10C13 8.34 11.66 7 10 7H4V17H6V21H10V17H14V21H18V17H20V10C20 8.34 18.66 7 17 7H19ZM10 12H7V9H10V12Z"
+              fill="url(#goldGrad)"
+            />
+            <path
+              d="M12 2C12 2 11 4 9 4C7 4 6 2 6 2C6 2 5 6 2 7C5 8 6 12 6 12C6 12 7 10 9 10C11 10 12 12 12 12C12 12 13 8 16 7C13 6 12 2 12 2Z"
+              fill="#ff4d00"
+            >
+              <animate
+                attributeName="opacity"
+                values="0.4;1;0.4"
+                dur="2s"
+                repeatCount="indefinite"
+              />
+            </path>
+            <defs>
+              <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color: #fef08a" />
+                <stop offset="100%" style="stop-color: #a16207" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <h1
+          class="chinese-font text-responsive-h1 text-4xl font-bold gold-text uppercase tracking-tight"
+        >
+          Takdir Shio di Tahun Kuda Api 2026
+        </h1>
+      </header>
+
+      <!-- Form Input -->
+      <main
+        id="setup-box"
+        class="card-ornate rounded-3xl container-padding p-6 transition-all duration-500"
+      >
+        <div class="space-y-6">
+          <div class="group">
+            <label
+              class="text-yellow-500 text-[10px] font-bold uppercase mb-1.5 block tracking-widest opacity-80"
+              >Nama Lengkap</label
+            >
+            <input
+              type="text"
+              id="nameInput"
+              placeholder="Siapa nama Anda?"
+              class="w-full bg-black/30 border-b-2 border-red-900/50 focus:border-yellow-500/80 p-3 text-lg outline-none transition-all placeholder:text-gray-600 rounded-t-lg"
+            />
+          </div>
+
+          <div class="group">
+            <label
+              class="text-yellow-500 text-[10px] font-bold uppercase mb-1.5 block tracking-widest opacity-80"
+              >Tanggal Lahir</label
+            >
+            <input
+              type="date"
+              id="dateInput"
+              onchange="autoDetectShio()"
+              class="w-full bg-black/30 border-b-2 border-red-900/50 focus:border-yellow-500/80 p-3 outline-none text-white cursor-pointer rounded-t-lg appearance-none"
+            />
+          </div>
+
+          <!-- Box Analisis Shio Otomatis -->
+          <div id="shio-analysis-container" class="hidden">
+            <div
+              id="shio-box"
+              class="shio-display-box rounded-2xl p-4 text-center"
+            >
+              <p
+                class="text-[9px] text-yellow-600 uppercase font-black mb-1 tracking-tighter"
+              >
+                Energi Terdeteksi
+              </p>
+              <div class="flex items-center justify-center gap-3">
+                <span id="shio-emoji" class="text-3xl"></span>
+                <p
+                  id="shio-name"
+                  class="text-2xl font-bold gold-text uppercase tracking-widest"
+                ></p>
+              </div>
+            </div>
+          </div>
+
+          <button
+            onclick="calculateFortune()"
+            class="w-full btn-action py-4 rounded-2xl text-yellow-100 font-bold text-base uppercase tracking-widest hover:brightness-110 active:scale-95 shadow-lg shadow-red-900/20"
+          >
+            Buka Ramalan Nasib
+          </button>
+        </div>
+        <p
+          class="text-center text-[9px] text-gray-500 mt-6 uppercase tracking-widest"
+        >
+          Berdasarkan perhitungan elemen metafisika kuno
+        </p>
+      </main>
+
+      <!-- Loader -->
+      <div id="loader" class="hidden text-center py-20 animate-pulse">
+        <div class="inline-block relative mb-6">
+          <div class="w-16 h-16 border-4 border-red-900/30 rounded-full"></div>
+          <div
+            class="absolute top-0 left-0 w-16 h-16 border-4 border-yellow-500 border-t-transparent rounded-full animate-spin"
+          ></div>
+        </div>
+        <p
+          class="chinese-font text-xl text-yellow-500 uppercase tracking-widest"
+        >
+          Menyusun Garis Takdir...
+        </p>
+      </div>
+
+      <!-- Result Section -->
+      <div id="result-box" class="hidden space-y-4 pb-12">
+        <div class="card-ornate rounded-3xl p-5 md:p-8">
+          <div class="text-center mb-6 border-b border-red-900/30 pb-4">
+            <h2
+              id="res-name"
+              class="text-2xl font-bold gold-text mb-1 uppercase tracking-tight"
+            ></h2>
+            <p
+              id="res-shio-display"
+              class="text-yellow-500/80 font-semibold text-[10px] uppercase tracking-widest"
+            ></p>
+          </div>
+
+          <div class="space-y-4">
+            <!-- Grid Results -->
+            <div class="grid grid-cols-1 gap-3">
+              <div class="bg-black/20 p-4 rounded-2xl border border-red-900/20">
+                <h3
+                  class="text-yellow-500 font-bold text-[9px] uppercase mb-1.5 flex items-center gap-2"
+                >
+                  <span>📜</span> Ramalan Nasib
+                </h3>
+                <p
+                  id="res-nasib"
+                  class="text-sm text-gray-300 leading-relaxed"
+                ></p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div
+                  class="bg-black/20 p-4 rounded-2xl border border-red-900/20"
+                >
+                  <h3
+                    class="text-yellow-500 font-bold text-[9px] uppercase mb-1.5 flex items-center gap-2"
+                  >
+                    <span>🦅</span> Karier
+                  </h3>
+                  <p
+                    id="res-karier"
+                    class="text-[11px] text-gray-300 leading-tight"
+                  ></p>
+                </div>
+                <div
+                  class="bg-black/20 p-4 rounded-2xl border border-red-900/20"
+                >
+                  <h3
+                    class="text-yellow-500 font-bold text-[9px] uppercase mb-1.5 flex items-center gap-2"
+                  >
+                    <span>💰</span> Rezeki
+                  </h3>
+                  <p
+                    id="res-rezeki"
+                    class="text-[11px] text-gray-300 leading-tight"
+                  ></p>
+                </div>
+              </div>
+
+              <div class="bg-black/20 p-4 rounded-2xl border border-red-900/20">
+                <h3
+                  class="text-yellow-500 font-bold text-[9px] uppercase mb-1.5 flex items-center gap-2"
+                >
+                  <span>❤️</span> Jalinan Asmara
+                </h3>
+                <p
+                  id="res-jodoh"
+                  class="text-sm text-gray-300 leading-relaxed"
+                ></p>
+              </div>
+            </div>
+
+            <div
+              class="bg-yellow-600/5 p-4 rounded-2xl border-l-2 border-yellow-600"
+            >
+              <h3
+                class="text-yellow-500 font-bold text-[9px] uppercase mb-1 flex items-center gap-2"
+              >
+                <span>🔥</span> Strategi Kuda Api
+              </h3>
+              <p
+                id="res-strategi"
+                class="text-[12px] italic text-gray-300 leading-snug"
+              ></p>
+            </div>
+
+            <!-- Mini Badges -->
+            <div class="grid grid-cols-3 gap-2">
+              <div
+                class="p-2 bg-black/40 rounded-xl border border-red-900/30 text-center"
+              >
+                <span class="block text-[7px] text-gray-500 uppercase mb-1"
+                  >Hari Hoki</span
+                >
+                <span id="res-hari" class="text-xs font-bold text-white"></span>
+              </div>
+              <div
+                class="p-2 bg-black/40 rounded-xl border border-red-900/30 text-center"
+              >
+                <span class="block text-[7px] text-gray-500 uppercase mb-1"
+                  >Aura</span
+                >
+                <span
+                  id="res-warna"
+                  class="text-xs font-bold text-white"
+                ></span>
+              </div>
+              <div
+                class="p-2 bg-black/40 rounded-xl border border-red-900/30 text-center"
+              >
+                <span class="block text-[7px] text-gray-500 uppercase mb-1"
+                  >Puncak</span
+                >
+                <span
+                  id="res-nikah"
+                  class="text-xs font-bold text-white uppercase"
+                ></span>
+              </div>
+            </div>
+          </div>
+
+          <button
+            onclick="window.location.reload()"
+            class="w-full mt-8 py-3 bg-red-900/10 border border-red-900/40 rounded-xl text-[10px] font-bold uppercase text-yellow-600/80 hover:bg-red-900/20 transition-all"
+          >
+            Cek Nama Lain
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Generate Partikel Dinamis
+      const fireBg = document.getElementById("fireBg");
+      const particleCount = window.innerWidth < 640 ? 15 : 30;
+      for (let i = 0; i < particleCount; i++) {
+        const p = document.createElement("div");
+        p.className = "particle";
+        p.style.left = Math.random() * 100 + "%";
+        p.style.width = p.style.height = Math.random() * 6 + 3 + "px";
+        p.style.animationDelay = Math.random() * 6 + "s";
+        p.style.animationDuration = Math.random() * 5 + 3 + "s";
+        fireBg.appendChild(p);
+      }
+
+      const shioData = [
+        { name: "Monyet", emoji: "🐒" },
+        { name: "Ayam", emoji: "🐓" },
+        { name: "Anjing", emoji: "🐕" },
+        { name: "Babi", emoji: "🐖" },
+        { name: "Tikus", emoji: "🐀" },
+        { name: "Kerbau", emoji: "🐂" },
+        { name: "Macan", emoji: "🐅" },
+        { name: "Kelinci", emoji: "🐇" },
+        { name: "Naga", emoji: "🐉" },
+        { name: "Ular", emoji: "🐍" },
+        { name: "Kuda", emoji: "🐎" },
+        { name: "Kambing", emoji: "🐐" },
+      ];
+
+      const content = {
+        nasib: [
+          "Tahun Kuda Api akan membawa lonjakan energi yang sangat kuat bagi Anda. Segala hambatan di masa lalu akan mulai terurai tahun ini.",
+          "Takdir Anda di 2026 didominasi oleh peluang besar. Namun, waspadai impulsivitas dalam mengambil keputusan krusial.",
+          "Stabilitas adalah kunci nasib Anda tahun ini. Meskipun situasi luar bergejolak, Anda akan tetap menemukan titik aman.",
+          "Tahun ini adalah masa transformasi. Apa yang Anda tanam sejak awal tahun akan membuahkan hasil besar di akhir tahun.",
+        ],
+        karier: [
+          "Peluang baru akan muncul melalui jaringan lama. Tunjukkan kepemimpinan.",
+          "Berani keluar dari zona nyaman akan membawa promosi yang tak terduga.",
+          "Fokuslah pada peningkatan keahlian. Ada tawaran menarik menanti Anda.",
+          "Waspadai persaingan tersembunyi. Bertindaklah dengan presisi tinggi.",
+        ],
+        rezeki: [
+          "Kemakmuran datang tak terduga. Investasi lama akan membuahkan hasil.",
+          "Aliran uang lancar, namun alokasikan dana cadangan untuk pertengahan tahun.",
+          "Tahun keberuntungan finansial. Rezeki besar mendekat di kuartal kedua.",
+          "Keberhasilan materi bergantung pada cara Anda mengelola kolaborasi bisnis.",
+        ],
+        jodoh: [
+          "Aura Anda sangat memikat. Bagi yang lajang, pertemuan bermakna menanti Anda di acara sosial.",
+          "Hubungan akan semakin kokoh jika Anda meluangkan waktu lebih untuk komunikasi yang jujur.",
+          "Ujian kesabaran mungkin muncul. Atasi konflik dengan kepala dingin untuk hasil yang lebih baik.",
+          "Tahun yang hangat. Keharmonisan keluarga akan menjadi sumber inspirasi terbesar bagi Anda.",
+        ],
+        strategi: [
+          "Gunakan kecepatan Kuda tapi tetap pegang kendali. Jangan biarkan emosi sesaat merusak rencana matang.",
+          "Analisis setiap peluang dengan tajam. Tahun ini tentang bertindak cerdas, bukan hanya bekerja keras.",
+          "Kesehatan mental prioritas utama. Meditasi akan membantu menyeimbangkan energi Api yang meluap.",
+          "Fokuskan energi pada satu target besar. Jangan memecah konsentrasi pada hal-hal kecil yang tidak produktif.",
+        ],
+      };
+
+      function autoDetectShio() {
+        const dateInput = document.getElementById("dateInput").value;
+        if (!dateInput) return;
+
+        const year = new Date(dateInput).getFullYear();
+        const container = document.getElementById("shio-analysis-container");
+        const shioBox = document.getElementById("shio-box");
+
+        const index = year % 12;
+
+        container.classList.remove("hidden");
+        setTimeout(() => shioBox.classList.add("visible"), 50);
+
+        document.getElementById("shio-name").innerText = shioData[index].name;
+        document.getElementById("shio-emoji").innerText = shioData[index].emoji;
+      }
+
+      function calculateFortune() {
+        const name = document.getElementById("nameInput").value.trim();
+        const date = document.getElementById("dateInput").value;
+
+        if (!name || !date) {
+          const btn = document.querySelector(".btn-action");
+          btn.classList.add("bg-yellow-900");
+          setTimeout(() => btn.classList.remove("bg-yellow-900"), 500);
+          return;
+        }
+
+        document.getElementById("setup-box").classList.add("hidden");
+        document.getElementById("loader").classList.remove("hidden");
+
+        setTimeout(() => {
+          const nameSum = name.length + name.charCodeAt(0);
+          const birthDate = new Date(date);
+          const year = birthDate.getFullYear();
+          const day = birthDate.getDate();
+          const month = birthDate.getMonth();
+
+          const baseIdx = (nameSum + day) % 4;
+          const userShio = shioData[year % 12].name;
+          const days = [
+            "Senin",
+            "Selasa",
+            "Rabu",
+            "Kamis",
+            "Jumat",
+            "Sabtu",
+            "Minggu",
+          ];
+          const colors = ["Emas", "Merah Bara", "Ungu", "Hijau", "Biru"];
+          const peaks = ["April", "Juni", "Agustus", "Oktober", "Desember"];
+
+          document.getElementById("res-name").innerText = name;
+          document.getElementById("res-shio-display").innerText =
+            `Shio ${userShio} • Takdir 2026`;
+
+          document.getElementById("res-nasib").innerText =
+            content.nasib[baseIdx];
+          document.getElementById("res-karier").innerText =
+            content.karier[(nameSum + month) % 4];
+          document.getElementById("res-rezeki").innerText =
+            content.rezeki[(year + day) % 4];
+          document.getElementById("res-jodoh").innerText =
+            content.jodoh[(day + month) % 4];
+          document.getElementById("res-strategi").innerText =
+            content.strategi[nameSum % 4];
+
+          document.getElementById("res-hari").innerText =
+            days[(nameSum + day) % 7];
+          document.getElementById("res-warna").innerText = colors[nameSum % 5];
+          document.getElementById("res-nikah").innerText = peaks[day % 5];
+
+          document.getElementById("loader").classList.add("hidden");
+          document.getElementById("result-box").classList.remove("hidden");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }, 2200);
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

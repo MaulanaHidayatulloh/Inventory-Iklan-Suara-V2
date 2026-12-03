@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Seberapa Sehat Jam Tidurmu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --night-bg: linear-gradient(135deg, #020617 0%, #0f172a 100%);
+        --accent-gold: #fbbf24; /* Warna kuning keemasan */
+        --star-color: #f8fafc;
+      }
+
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background: var(--night-bg);
+        color: #f8fafc;
+        min-height: 100vh;
+        margin: 0;
+        overflow-x: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      /* Star Animation */
+      .stars-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .star {
+        position: absolute;
+        background: var(--star-color);
+        border-radius: 50%;
+        opacity: 0.5;
+        animation: twinkle var(--duration) infinite ease-in-out;
+      }
+
+      @keyframes twinkle {
+        0%,
+        100% {
+          opacity: 0.3;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.2);
+        }
+      }
+
+      .moon {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        width: 70px;
+        height: 70px;
+        background: radial-gradient(circle at 30% 30%, #fef3c7, #fbbf24);
+        border-radius: 50%;
+        box-shadow: 0 0 40px rgba(251, 191, 36, 0.4);
+        z-index: 1;
+      }
+
+      /* UI Components */
+      .quiz-container {
+        width: 90%;
+        max-width: 450px;
+        background: rgba(15, 23, 42, 0.85);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(251, 191, 36, 0.2);
+        border-radius: 24px;
+        padding: 2rem;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        z-index: 10;
+        transition: all 0.3s ease;
+      }
+
+      .option-btn {
+        width: 100%;
+        text-align: left;
+        padding: 1rem 1.25rem;
+        margin-bottom: 0.75rem;
+        background: rgba(30, 41, 59, 0.5);
+        border: 1px solid rgba(251, 191, 36, 0.1);
+        border-radius: 12px;
+        transition: all 0.2s;
+        cursor: pointer;
+        line-height: 1.4;
+      }
+
+      .option-btn:hover {
+        background: rgba(251, 191, 36, 0.1);
+        border-color: var(--accent-gold);
+        transform: translateX(5px);
+      }
+
+      .progress-bar {
+        height: 6px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 3px;
+        margin-bottom: 2rem;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: var(--accent-gold);
+        transition: width 0.4s ease;
+      }
+
+      .fade-in {
+        animation: fadeIn 0.5s ease-out;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .btn-primary {
+        background: var(--accent-gold);
+        color: #1e1b4b;
+        font-weight: 800;
+        padding: 1rem 2rem;
+        border-radius: 12px;
+        transition: all 0.2s;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .btn-primary:hover {
+        transform: scale(1.05);
+        box-shadow: 0 0 25px rgba(251, 191, 36, 0.5);
+        background: #fcd34d;
+      }
+
+      .text-accent {
+        color: var(--accent-gold);
+      }
+
+      .emoji-glow {
+        font-size: 4.5rem;
+        filter: drop-shadow(0 0 15px rgba(251, 191, 36, 0.5));
+        display: inline-block;
+        animation: float 3s infinite ease-in-out;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stars-container" id="stars"></div>
+    <div class="moon"></div>
+
+    <div id="app" class="quiz-container">
+      <!-- Home Screen -->
+      <div id="home-screen" class="text-center fade-in">
+        <div class="mb-6 inline-block p-4 bg-amber-900/20 rounded-full">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="48"
+            height="48"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#fbbf24"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </div>
+        <h1 class="text-3xl font-extrabold mb-4 leading-tight">
+          Cek Seberapa Sehat Jam Tidurmu Selama Puasa
+        </h1>
+        <p class="text-slate-400 mb-8">
+          Bulan Ramadan penuh berkah, tapi jangan sampai jam tidurmu jadi
+          'musibah'. Cari tahu statusmu di sini!
+        </p>
+        <button onclick="startQuiz()" class="btn-primary w-full">
+          Mulai Kuis
+        </button>
+      </div>
+
+      <!-- Quiz Screen -->
+      <div id="quiz-screen" class="hidden fade-in">
+        <div class="progress-bar">
+          <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <p id="question-number" class="text-accent text-sm font-bold mb-2">
+          PERTANYAAN 1/8
+        </p>
+        <h2 id="question-text" class="text-xl font-bold mb-6">
+          Memuat pertanyaan...
+        </h2>
+        <div id="options-container">
+          <!-- Options injected here -->
+        </div>
+      </div>
+
+      <!-- Result Screen -->
+      <div id="result-screen" class="hidden text-center fade-in">
+        <div id="result-icon" class="mb-6 flex justify-center"></div>
+        <h3 class="text-accent font-bold mb-1">HASIL KAMU:</h3>
+        <h2 id="result-title" class="text-2xl font-extrabold mb-4">
+          Menganalisis...
+        </h2>
+        <p id="result-desc" class="text-slate-400 mb-8"></p>
+        <button onclick="resetQuiz()" class="btn-primary w-full">
+          Coba Lagi
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          q: "Jam berapa biasanya kamu sudah 'tumbang' (tidur) setelah tarawih?",
+          options: [
+            {
+              text: "Maksimal jam 10 malam, biar dapet deep sleep.",
+              points: 3,
+            },
+            {
+              text: "Jam 11 - 12 malam, tanggung nunggu scrolling.",
+              points: 2,
+            },
+            {
+              text: "Di atas jam 1 pagi atau baru tidur setelah sahur.",
+              points: 1,
+            },
+          ],
+        },
+        {
+          q: "Berapa total jam tidur yang kamu dapatkan SEBELUM waktu sahur tiba?",
+          options: [
+            { text: "5-6 jam. Cukup banget buat modal energi.", points: 3 },
+            { text: "3-4 jam. Masih agak ngantuk tapi aman.", points: 2 },
+            {
+              text: "Di bawah 2 jam atau malah nggak tidur sama sekali.",
+              points: 1,
+            },
+          ],
+        },
+        {
+          q: "Apa ritual 'healing' kamu setelah selesai Salat Subuh?",
+          options: [
+            {
+              text: "Tetap bangun, lanjut zikir atau olahraga tipis.",
+              points: 3,
+            },
+            {
+              text: "Power nap sebentar (30–60 menit) biar nggak lemas.",
+              points: 2,
+            },
+            { text: "Langsung 'balas dendam' tidur sampai siang.", points: 1 },
+          ],
+        },
+        {
+          q: "Gimana cara kamu menyiasati rasa ngantuk di jam siang?",
+          options: [
+            { text: "Power nap maksimal 20 menit saat istirahat.", points: 3 },
+            { text: "Cuci muka berkali-kali dan nunggu buka.", points: 2 },
+            { text: "Scrolling TikTok biar mata tetap melek.", points: 1 },
+          ],
+        },
+        {
+          q: "Apa yang biasanya kamu lakukan 30 menit sebelum tidur malam?",
+          options: [
+            { text: "Skincare-an dan jauhkan HP dari jangkauan.", points: 3 },
+            { text: "Cek notifikasi sebentar, tapi keterusan.", points: 2 },
+            { text: "Doom scrolling sampai HP jatuh ke muka.", points: 1 },
+          ],
+        },
+        {
+          q: "Seberapa sering kamu mengonsumsi kafein setelah tarawih?",
+          options: [
+            { text: "Jarang banget, lebih pilih air putih.", points: 3 },
+            { text: "Kadang-kadang kalau lagi nongkrong.", points: 2 },
+            { text: "Wajib banget kopi susu biar kuat begadang.", points: 1 },
+          ],
+        },
+        {
+          q: "Saat bangun sahur, gimana perasaan yang paling sering dialami?",
+          options: [
+            { text: "Segar dan langsung konek masak/makan.", points: 3 },
+            {
+              text: "Butuh waktu ngumpulin nyawa di pinggir kasur.",
+              points: 2,
+            },
+            { text: "Pusing, kaget, dan hampir telat imsak.", points: 1 },
+          ],
+        },
+        {
+          q: "Seberapa konsisten jam tidurmu sejauh ini?",
+          options: [
+            { text: "Sangat konsisten, jadwal sudah tertata.", points: 3 },
+            {
+              text: "Kadang teratur, kalau banyak tugas ya berantakan.",
+              points: 2,
+            },
+            { text: "Random banget, tergantung ajakan main teman.", points: 1 },
+          ],
+        },
+      ];
+
+      let currentQuestion = 0;
+      let totalScore = 0;
+
+      function createStars() {
+        const container = document.getElementById("stars");
+        for (let i = 0; i < 100; i++) {
+          const star = document.createElement("div");
+          star.className = "star";
+          const size = Math.random() * 3 + "px";
+          star.style.width = size;
+          star.style.height = size;
+          star.style.top = Math.random() * 100 + "%";
+          star.style.left = Math.random() * 100 + "%";
+          star.style.setProperty("--duration", Math.random() * 3 + 2 + "s");
+          container.appendChild(star);
+        }
+      }
+
+      function startQuiz() {
+        document.getElementById("home-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        loadQuestion();
+      }
+
+      function loadQuestion() {
+        const q = questions[currentQuestion];
+        document.getElementById("question-number").innerText =
+          `PERTANYAAN ${currentQuestion + 1}/8`;
+        document.getElementById("question-text").innerText = q.q;
+        document.getElementById("progress-fill").style.width =
+          (currentQuestion / questions.length) * 100 + "%";
+
+        const container = document.getElementById("options-container");
+        container.innerHTML = "";
+
+        q.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.className = "option-btn fade-in";
+          btn.innerText = opt.text;
+          btn.onclick = () => selectOption(opt.points);
+          container.appendChild(btn);
+        });
+      }
+
+      function selectOption(points) {
+        totalScore += points;
+        currentQuestion++;
+
+        if (currentQuestion < questions.length) {
+          loadQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+        document.getElementById("progress-fill").style.width = "100%";
+
+        let title = "";
+        let desc = "";
+        let icon = "";
+
+        if (totalScore >= 20) {
+          title = "The Ramadan Sleep Master";
+          desc =
+            "Kamu adalah legenda! Meskipun puasa, jam tidurmu tetap berkualitas. Tubuhmu punya manajemen energi yang luar biasa. Pertahankan!";
+          icon = `<div class="emoji-glow">😴</div>`;
+        } else if (totalScore >= 14) {
+          title = "The Sleep Struggler";
+          desc =
+            "Pola tidurmu lumayan oke, tapi masih sering tergoda scrolling atau begadang nggak jelas. Cobalah untuk lebih konsisten agar badan nggak gampang lemas.";
+          icon = `<div class="emoji-glow">🥱</div>`;
+        } else {
+          title = "Zombie Mode Activated";
+          desc =
+            "Aduh, jam tidurmu butuh pertolongan pertama! Pola begadangmu bisa bikin imun turun selama puasa. Yuk, mulai cicil tidur lebih awal malam ini!";
+          icon = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="m19.07 19.07-1.41-1.41"/><path d="M12 22v-2"/><path d="m6.34 17.66-1.41 1.41"/><path d="M2 12h2"/><path d="m7.76 7.76-1.41-1.41"/><path d="M12 7a5 5 0 0 1 5 5v9H7v-9a5 5 0 0 1 5-5z"/></svg>`;
+        }
+
+        document.getElementById("result-title").innerText = title;
+        document.getElementById("result-desc").innerText = desc;
+        document.getElementById("result-icon").innerHTML = icon;
+      }
+
+      function resetQuiz() {
+        currentQuestion = 0;
+        totalScore = 0;
+        document.getElementById("result-screen").classList.add("hidden");
+        document.getElementById("home-screen").classList.remove("hidden");
+      }
+
+      window.onload = createStars;
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

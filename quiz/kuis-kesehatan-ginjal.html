@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Kesehatan Ginjal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap");
+
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f0f9ff;
+      }
+
+      .quiz-container {
+        max-width: 600px;
+        margin: 2rem auto;
+        background: white;
+        border-radius: 1.5rem;
+        box-shadow:
+          0 10px 25px -5px rgba(0, 0, 0, 0.1),
+          0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        transition: all 0.3s ease;
+      }
+
+      /* Update Header Color to Medical Blue */
+      .medical-header {
+        background-color: #1e40af; /* Deep Blue (Trust) */
+        background: linear-gradient(135deg, #1e40af 0%, #0369a1 100%);
+      }
+
+      .progress-bar {
+        height: 6px;
+        background-color: #e2e8f0;
+        width: 100%;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #38bdf8, #10b981);
+        width: 0%;
+        transition: width 0.4s ease;
+      }
+
+      .option-card {
+        border: 2px solid #e2e8f0;
+        transition: all 0.2s ease;
+        cursor: pointer;
+      }
+
+      .option-card:hover {
+        border-color: #0ea5e9;
+        background-color: #f0f9ff;
+      }
+
+      .option-card.selected {
+        border-color: #0ea5e9;
+        background-color: #e0f2fe;
+        transform: scale(1.02);
+      }
+
+      .btn-gradient {
+        background: linear-gradient(135deg, #1e40af, #10b981);
+        transition: opacity 0.2s;
+      }
+
+      .btn-gradient:hover {
+        opacity: 0.9;
+      }
+
+      .fade-in {
+        animation: fadeIn 0.5s ease-in;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .scientific-note {
+        background-color: #f8fafc;
+        border-left: 4px solid #0ea5e9;
+      }
+
+      .disclaimer-box {
+        background-color: #fff7ed;
+        border: 1px solid #ffedd5;
+        color: #9a3412;
+      }
+    </style>
+  </head>
+  <body class="p-4">
+    <div class="quiz-container" id="quiz-box">
+      <!-- Header with Medical Blue Theme -->
+      <div
+        class="medical-header p-6 text-center border-b border-blue-800 shadow-sm"
+      >
+        <h1 class="text-2xl font-bold text-white">Kuis Kesehatan Ginjal</h1>
+        <p class="text-sm text-blue-100 mt-2 opacity-90">
+          Kenali Kondisi Ginjalmu dari Kebiasaan Sehari-hari
+        </p>
+      </div>
+
+      <div class="progress-bar">
+        <div id="progress" class="progress-fill"></div>
+      </div>
+
+      <!-- Start Screen -->
+      <div id="start-screen" class="p-8 text-center fade-in">
+        <div class="mb-6 flex justify-center">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-16 w-16 text-blue-600"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+            />
+          </svg>
+        </div>
+
+        <div class="mb-6">
+          <h3 class="font-bold text-slate-800 mb-2">Petunjuk:</h3>
+          <p class="text-slate-600 text-sm">
+            Pilih jawaban yang paling sesuai dengan kondisi kamu dalam
+            <span class="font-semibold text-blue-600">1–2 minggu terakhir</span
+            >.
+          </p>
+        </div>
+
+        <div class="disclaimer-box p-4 rounded-xl text-left text-xs mb-8">
+          <div class="flex items-start">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-5 w-5 mr-2 flex-shrink-0"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+            <div>
+              <strong class="block mb-1">Disclaimer:</strong>
+              Kuis ini disusun sebagai alat edukasi dan skrining mandiri
+              berbasis kebiasaan harian, bukan sebagai alat diagnosis medis.
+              Hasil kuis tidak dapat menggantikan pemeriksaan, diagnosis, maupun
+              saran tenaga medis profesional.
+            </div>
+          </div>
+        </div>
+
+        <button
+          onclick="startQuiz()"
+          class="btn-gradient text-white px-10 py-3 rounded-full font-semibold shadow-lg text-lg"
+        >
+          Mulai Kuis
+        </button>
+      </div>
+
+      <!-- Question Screen -->
+      <div id="question-screen" class="hidden p-8">
+        <div class="mb-4">
+          <span
+            id="question-number"
+            class="text-blue-700 font-bold text-sm tracking-wider uppercase"
+            >SOAL 1 DARI 10</span
+          >
+          <h2
+            id="question-text"
+            class="text-xl font-bold text-slate-800 mt-2 leading-tight"
+          >
+            Pertanyaan akan muncul di sini?
+          </h2>
+        </div>
+
+        <div id="options-container" class="space-y-3">
+          <!-- Options injected by JS -->
+        </div>
+
+        <div
+          id="explanation-box"
+          class="hidden mt-6 p-4 scientific-note text-sm text-slate-700 fade-in"
+        >
+          <strong>Mengapa ini penting?</strong><br />
+          <span id="explanation-text"></span>
+        </div>
+
+        <div class="mt-8 flex justify-end">
+          <button
+            id="next-btn"
+            onclick="nextQuestion()"
+            class="hidden btn-gradient text-white px-6 py-2 rounded-lg font-semibold shadow-md"
+          >
+            Lanjut
+          </button>
+        </div>
+      </div>
+
+      <!-- Result Screen -->
+      <div id="result-screen" class="hidden p-8 text-center fade-in">
+        <h2 class="text-3xl font-bold text-slate-800 mb-2">Hasil Kamu</h2>
+        <div
+          id="score-badge"
+          class="inline-block px-6 py-2 rounded-full text-white font-bold text-lg mb-6"
+        >
+          Kategori
+        </div>
+
+        <div
+          class="bg-slate-50 p-6 rounded-2xl text-left mb-6 border border-slate-100"
+        >
+          <h3 class="font-bold text-slate-800 mb-3">Rekomendasi Kami:</h3>
+          <div id="result-description" class="text-slate-600 space-y-2">
+            <!-- Recommendations injected by JS -->
+          </div>
+        </div>
+
+        <button
+          onclick="location.reload()"
+          class="text-blue-700 font-semibold hover:underline"
+        >
+          Ulangi Kuis
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          q: "Seberapa banyak air putih yang kamu minum setiap hari?",
+          options: [
+            { text: "Kurang dari 5 gelas", score: 2 },
+            { text: "Sekitar 6–7 gelas", score: 1 },
+            { text: "8 gelas atau lebih", score: 0 },
+          ],
+          explanation:
+            "Asupan cairan cukup membantu ginjal menyaring sisa metabolisme dan mencegah pembentukan batu ginjal.",
+        },
+        {
+          q: "Warna urin kamu paling sering terlihat seperti apa?",
+          options: [
+            { text: "Kuning tua atau keruh", score: 2 },
+            { text: "Kuning pekat", score: 1 },
+            { text: "Kuning pucat hingga bening", score: 0 },
+          ],
+          explanation:
+            "Urin gelap menandakan dehidrasi. Urin pucat menunjukkan hidrasi yang baik dan fungsi ginjal optimal.",
+        },
+        {
+          q: "Seberapa sering kamu menahan buang air kecil?",
+          options: [
+            { text: "Sering (karena sibuk, kerja, atau malas)", score: 2 },
+            { text: "Kadang-kadang", score: 1 },
+            { text: "Hampir tidak pernah", score: 0 },
+          ],
+          explanation:
+            "Menahan kencing meningkatkan risiko infeksi saluran kemih yang dapat menjalar ke ginjal.",
+        },
+        {
+          q: "Dalam seminggu, seberapa sering kamu minum kopi, teh manis, atau minuman kemasan?",
+          options: [
+            { text: "Hampir setiap hari (≥1 kali/hari)", score: 2 },
+            { text: "3–4 kali seminggu", score: 1 },
+            { text: "Jarang atau hampir tidak pernah", score: 0 },
+          ],
+          explanation:
+            "Minuman manis dan berkafein berlebihan meningkatkan risiko dehidrasi, diabetes, dan gangguan ginjal.",
+        },
+        {
+          q: "Seberapa sering kamu mengonsumsi makanan tinggi garam (mie instan, snack asin)?",
+          options: [
+            { text: "Hampir setiap hari", score: 2 },
+            { text: "2–3 kali seminggu", score: 1 },
+            { text: "Jarang", score: 0 },
+          ],
+          explanation:
+            "Asupan garam berlebih meningkatkan tekanan darah, yang merupakan faktor risiko utama penyakit ginjal kronis.",
+        },
+        {
+          q: "Apakah kamu sering mengonsumsi obat pereda nyeri tanpa resep dokter?",
+          options: [
+            { text: "Sering atau rutin", score: 2 },
+            { text: "Kadang-kadang", score: 1 },
+            { text: "Hampir tidak pernah", score: 0 },
+          ],
+          explanation:
+            "Obat golongan NSAID dapat menghambat aliran darah ke ginjal bila digunakan jangka panjang.",
+        },
+        {
+          q: "Seberapa sering merasa bengkak di kaki, pergelangan, atau wajah saat bangun tidur?",
+          options: [
+            { text: "Sering", score: 2 },
+            { text: "Kadang-kadang", score: 1 },
+            { text: "Tidak pernah", score: 0 },
+          ],
+          explanation:
+            "Pembengkakan dapat menandakan gangguan keseimbangan cairan akibat penurunan fungsi ginjal.",
+        },
+        {
+          q: "Seberapa sering kamu terbangun di malam hari untuk buang air kecil?",
+          options: [
+            { text: "Hampir setiap malam (>2 kali)", score: 2 },
+            { text: "Kadang-kadang", score: 1 },
+            { text: "Jarang atau tidak pernah", score: 0 },
+          ],
+          explanation:
+            "Sering kencing malam (nokturia) bisa menjadi tanda awal gangguan ginjal atau metabolik.",
+        },
+        {
+          q: "Bagaimana pola aktivitas fisik kamu?",
+          options: [
+            { text: "Hampir tidak pernah olahraga", score: 2 },
+            { text: "Olahraga ringan sesekali", score: 1 },
+            { text: "Rutin minimal 150 menit/minggu", score: 0 },
+          ],
+          explanation:
+            "Aktivitas fisik membantu mengontrol berat badan, tekanan darah, dan gula darah—penting untuk kesehatan ginjal.",
+        },
+        {
+          q: "Apakah kamu rutin melakukan pemeriksaan kesehatan (tensi, gula darah, urin)?",
+          options: [
+            { text: "Tidak pernah", score: 2 },
+            { text: "Hanya jika sakit", score: 1 },
+            { text: "Rutin atau pernah skrining", score: 0 },
+          ],
+          explanation:
+            "Penyakit ginjal sering tidak bergejala di awal, sehingga skrining dini sangat penting.",
+        },
+      ];
+
+      let currentIdx = 0;
+      let totalScore = 0;
+
+      function startQuiz() {
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("question-screen").classList.remove("hidden");
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const q = questions[currentIdx];
+        document.getElementById("question-number").innerText =
+          `SOAL ${currentIdx + 1} DARI ${questions.length}`;
+        document.getElementById("question-text").innerText = q.q;
+        document.getElementById("explanation-box").classList.add("hidden");
+        document.getElementById("next-btn").classList.add("hidden");
+
+        const container = document.getElementById("options-container");
+        container.innerHTML = "";
+
+        q.options.forEach((opt, i) => {
+          const div = document.createElement("div");
+          div.className =
+            "option-card p-4 rounded-xl font-medium text-slate-700 flex justify-between items-center";
+          div.innerHTML = `<span>${opt.text}</span>`;
+          div.onclick = () => selectOption(div, opt.score, q.explanation);
+          container.appendChild(div);
+        });
+
+        const progress = (currentIdx / questions.length) * 100;
+        document.getElementById("progress").style.width = `${progress}%`;
+      }
+
+      function selectOption(el, score, explanation) {
+        const all = document.querySelectorAll(".option-card");
+        all.forEach((card) => {
+          card.onclick = null;
+          card.style.opacity = "0.6";
+          card.style.cursor = "default";
+        });
+
+        el.classList.add("selected");
+        el.style.opacity = "1";
+
+        totalScore += score;
+
+        document.getElementById("explanation-text").innerText = explanation;
+        document.getElementById("explanation-box").classList.remove("hidden");
+        document.getElementById("next-btn").classList.remove("hidden");
+      }
+
+      function nextQuestion() {
+        currentIdx++;
+        if (currentIdx < questions.length) {
+          showQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("progress").style.width = `100%`;
+        document.getElementById("question-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+
+        const badge = document.getElementById("score-badge");
+        const desc = document.getElementById("result-description");
+
+        if (totalScore <= 5) {
+          badge.innerText = "Risiko Rendah (Skor: " + totalScore + ")";
+          badge.style.backgroundColor = "#10b981"; // Green
+          desc.innerHTML = `
+                <p>🟢 Ginjal dalam kondisi baik.</p>
+                <ul class="list-disc ml-5 mt-2">
+                    <li>Pertahankan pola minum, makan, dan aktivitas fisik sehat.</li>
+                    <li>Lakukan skrining kesehatan rutin setahun sekali.</li>
+                </ul>`;
+        } else if (totalScore <= 11) {
+          badge.innerText = "Risiko Sedang (Skor: " + totalScore + ")";
+          badge.style.backgroundColor = "#f59e0b"; // Orange
+          desc.innerHTML = `
+                <p>🟡 Perlu Perbaikan Kebiasaan.</p>
+                <p class="mt-2 text-sm">Beberapa kebiasaan harian berpotensi membebani ginjal. Disarankan:</p>
+                <ul class="list-disc ml-5 mt-2">
+                    <li>Perbaiki asupan cairan dan pola makan.</li>
+                    <li>Kurangi garam, gula, dan obat tanpa resep.</li>
+                    <li>Periksa tekanan darah dan urin di puskesmas/klinik.</li>
+                </ul>`;
+        } else {
+          badge.innerText = "Risiko Tinggi (Skor: " + totalScore + ")";
+          badge.style.backgroundColor = "#ef4444"; // Red
+          desc.innerHTML = `
+                <p>🔴 Perlu Evaluasi Medis Segera.</p>
+                <p class="mt-2 text-sm">Kebiasaan harian menunjukkan risiko gangguan fungsi ginjal. Sangat dianjurkan:</p>
+                <ul class="list-disc ml-5 mt-2 font-semibold">
+                    <li>Segera konsultasi ke fasilitas layanan kesehatan.</li>
+                    <li>Lakukan pemeriksaan urin lengkap, kreatinin, dan eGFR.</li>
+                    <li>Jangan menunda, meski belum ada keluhan serius.</li>
+                </ul>`;
+        }
+      }
+    </script>
+
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

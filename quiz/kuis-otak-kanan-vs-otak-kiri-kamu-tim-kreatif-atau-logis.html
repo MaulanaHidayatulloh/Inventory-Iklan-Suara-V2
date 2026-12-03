@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis: Otak Kanan vs Otak Kiri</title>
+    <style>
+      :root {
+        /* Palette: Black, Purple, White */
+        --bg-color: #050505; /* Hitam pekat untuk background luar */
+        --card-bg: #141414; /* Hitam abu untuk kartu */
+        --text-color: #ffffff; /* Putih untuk teks utama */
+        --text-secondary: #b3b3b3; /* Abu-abu untuk teks pendukung */
+
+        /* Aksen Ungu untuk Identitas Utama */
+        --primary-purple: #8e2de2;
+        --dark-purple: #4a00e0;
+
+        /* Warna Pembeda Otak Kanan/Kiri (disesuaikan agar masuk tema) */
+        --logic-color: #6c5ce7; /* Ungu Kebiruan (Logis) */
+        --creative-color: #e056fd; /* Ungu Pink/Neon (Kreatif) */
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        min-height: 100vh;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 600px;
+        background-color: var(--card-bg);
+        /* Ubah shadow jadi glow ungu tipis */
+        box-shadow: 0 0 20px rgba(142, 45, 226, 0.15);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        overflow: hidden;
+        border-left: 1px solid #222;
+        border-right: 1px solid #222;
+      }
+
+      /* --- Start Screen --- */
+      .screen {
+        padding: 2rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        transition:
+          transform 0.3s ease-in-out,
+          opacity 0.3s ease-in-out;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .hero-image {
+        width: 100%;
+        max-width: 400px;
+        border-radius: 15px;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        border: 2px solid #333;
+      }
+
+      h1 {
+        font-size: 1.8rem;
+        margin-bottom: 0.5rem;
+        color: var(--text-color);
+      }
+
+      p.subtitle {
+        font-size: 1rem;
+        color: var(--text-secondary);
+        margin-bottom: 2rem;
+        line-height: 1.6;
+      }
+
+      .btn {
+        background: linear-gradient(
+          135deg,
+          var(--primary-purple),
+          var(--dark-purple)
+        );
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 15px 40px;
+        font-size: 1.1rem;
+        border-radius: 50px;
+        cursor: pointer;
+        font-weight: bold;
+        box-shadow: 0 4px 15px rgba(142, 45, 226, 0.4);
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+
+      .btn:hover {
+        box-shadow: 0 6px 20px rgba(142, 45, 226, 0.6);
+      }
+
+      .btn:active {
+        transform: scale(0.95);
+      }
+
+      /* --- Quiz Screen --- */
+      .quiz-header {
+        width: 100%;
+        margin-bottom: 1rem;
+      }
+
+      .progress-bar-bg {
+        width: 100%;
+        height: 8px;
+        background-color: #333; /* Darker bg for bar */
+        border-radius: 10px;
+        overflow: hidden;
+      }
+
+      .progress-bar-fill {
+        height: 100%;
+        /* Gradient Ungu ke Putih/Terang */
+        background: linear-gradient(
+          90deg,
+          var(--dark-purple),
+          var(--creative-color)
+        );
+        width: 0%;
+        transition: width 0.3s ease;
+        box-shadow: 0 0 10px var(--primary-purple);
+      }
+
+      .question-counter {
+        text-align: right;
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        margin-top: 8px;
+      }
+
+      .question-text {
+        font-size: 1.3rem;
+        font-weight: 600;
+        margin-bottom: 2rem;
+        color: var(--text-color);
+        text-align: left;
+        width: 100%;
+      }
+
+      .options-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 15px;
+        width: 100%;
+      }
+
+      .option-card {
+        background-color: #1e1e1e; /* Kartu opsi gelap */
+        border: 1px solid #333;
+        border-radius: 12px;
+        padding: 15px 20px;
+        text-align: left;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        font-size: 1rem;
+        color: var(--text-color);
+      }
+
+      .option-card:hover {
+        border-color: var(--primary-purple);
+        background-color: #252525;
+        box-shadow: 0 0 10px rgba(142, 45, 226, 0.2);
+      }
+
+      .option-card:active {
+        transform: scale(0.98);
+        background-color: #2a2a2a;
+      }
+
+      .option-letter {
+        font-weight: bold;
+        color: white;
+        /* Default ungu, nanti di override spesifik kalau mau */
+        background: linear-gradient(
+          135deg,
+          var(--primary-purple),
+          var(--dark-purple)
+        );
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        flex-shrink: 0;
+        font-size: 0.9rem;
+      }
+
+      /* Kita samakan warna huruf opsi agar minimalis sesuai tema */
+      .option-card:nth-child(1) .option-letter {
+        background: #333;
+        color: #fff;
+        border: 1px solid #555;
+      }
+      .option-card:nth-child(2) .option-letter {
+        background: #333;
+        color: #fff;
+        border: 1px solid #555;
+      }
+      .option-card:nth-child(3) .option-letter {
+        background: #333;
+        color: #fff;
+        border: 1px solid #555;
+      }
+      .option-card:nth-child(4) .option-letter {
+        background: #333;
+        color: #fff;
+        border: 1px solid #555;
+      }
+
+      /* Highlight saat hover */
+      .option-card:hover .option-letter {
+        background: var(--primary-purple);
+        border-color: var(--primary-purple);
+      }
+
+      /* --- Result Screen --- */
+      .result-card {
+        background: #1e1e1e;
+        border: 1px solid #333;
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        width: 100%;
+        max-width: 500px;
+      }
+
+      .result-icon {
+        font-size: 4rem;
+        margin-bottom: 10px;
+        /* Text shadow/glow */
+        text-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+      }
+
+      .result-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin-bottom: 5px;
+        /* Warna title akan di-set via JS, tapi default putih */
+        color: white;
+      }
+
+      .result-percentage {
+        font-size: 1.1rem;
+        color: var(--text-secondary);
+        margin-bottom: 1.5rem;
+        font-weight: 600;
+      }
+
+      .traits-list {
+        text-align: left;
+        background-color: #252525;
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 1.5rem;
+        border: 1px solid #333;
+      }
+
+      .traits-list ul {
+        margin: 0;
+        padding-left: 20px;
+      }
+
+      .traits-list li {
+        margin-bottom: 5px;
+        color: #ddd;
+      }
+
+      .career-suggestion {
+        font-size: 0.95rem;
+        color: var(--text-color);
+        margin-bottom: 2rem;
+      }
+
+      .btn-restart {
+        background: #333;
+        border: 1px solid #555;
+        color: white;
+        box-shadow: none;
+      }
+
+      .btn-restart:hover {
+        background: #444;
+        border-color: #666;
+      }
+
+      /* Responsive */
+      @media (min-width: 601px) {
+        .container {
+          border-radius: 20px;
+          margin: 20px auto;
+          min-height: calc(100vh - 40px);
+          height: auto;
+          border: 1px solid #333;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- HALAMAN DEPAN -->
+      <div id="start-screen" class="screen">
+        <img
+          src="https://media.suara.com/pictures/653x366/2026/02/04/74376-ilustrasi-otak-kanan-vs-otak-kiri.jpg"
+          alt="Ilustrasi Otak"
+          class="hero-image"
+        />
+        <h1>Otak Kanan vs Otak Kiri</h1>
+        <p class="subtitle">
+          Kamu Tim Kreatif atau Logis? Jawab 15 pertanyaan ini dengan jujur
+          untuk mengetahui dominasi otakmu!
+        </p>
+        <button class="btn" onclick="startQuiz()">Mulai Kuis 🚀</button>
+      </div>
+
+      <!-- HALAMAN KUIS -->
+      <div
+        id="quiz-screen"
+        class="screen hidden"
+        style="justify-content: flex-start; padding-top: 2rem"
+      >
+        <div class="quiz-header">
+          <div class="progress-bar-bg">
+            <div id="progress-bar" class="progress-bar-fill"></div>
+          </div>
+          <div class="question-counter">
+            Soal <span id="current-question-num">1</span> dari 15
+          </div>
+        </div>
+
+        <div id="question-text" class="question-text">Loading soal...</div>
+
+        <div id="options-container" class="options-grid">
+          <!-- Pilihan jawaban akan muncul di sini -->
+        </div>
+      </div>
+
+      <!-- HALAMAN HASIL -->
+      <div id="result-screen" class="screen hidden">
+        <div class="result-card">
+          <div id="result-icon" class="result-icon">🧠</div>
+          <h2 id="result-title" class="result-title">Hasil Kamu</h2>
+          <div id="result-desc" class="result-percentage">Analisis...</div>
+
+          <div class="traits-list">
+            <strong style="color: white">Ciri-ciri kamu:</strong>
+            <ul id="traits-list-items">
+              <!-- List ciri-ciri -->
+            </ul>
+          </div>
+
+          <div class="career-suggestion">
+            <strong>Cocok jadi:</strong><br />
+            <span id="career-text" style="color: #a29bfe; font-weight: bold"
+              >...</span
+            >
+          </div>
+
+          <button class="btn btn-restart" onclick="restartQuiz()">
+            Coba Lagi 🔄
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // --- DATA KUIS ---
+      const questions = [
+        {
+          q: "Saat dapat tugas baru, kamu biasanya…",
+          options: [
+            { text: "Langsung mikir ide unik ✨", type: "R" }, // A
+            { text: "Bikin jadwal & rencana 📝", type: "L" }, // B
+            { text: "Cari inspirasi dulu 🎨", type: "R" }, // C
+            { text: "Baca aturan dengan teliti 📖", type: "L" }, // D
+          ],
+        },
+        {
+          q: "Meja belajar kamu biasanya…",
+          options: [
+            { text: "Penuh dekor lucu 🧸", type: "R" },
+            { text: "Rapi & minimalis 📂", type: "L" },
+            { text: "Banyak warna-warni 🌈", type: "R" },
+            { text: "Disusun sesuai fungsi 📏", type: "L" },
+          ],
+        },
+        {
+          q: "Waktu denger lagu, kamu fokus ke…",
+          options: [
+            { text: "Perasaan lagunya 💕", type: "R" },
+            { text: "Lirik & makna 📜", type: "L" },
+            { text: "Beat & vibes 🎧", type: "R" },
+            { text: "Struktur musik 🎼", type: "L" },
+          ],
+        },
+        {
+          q: "Kalau liburan, kamu lebih suka…",
+          options: [
+            { text: "Jalan spontan 🚶‍♀️", type: "R" },
+            { text: "Rencana detail 📍", type: "L" },
+            { text: "Ikut mood 🎭", type: "R" },
+            { text: "Sesuai itinerary 🗺️", type: "L" },
+          ],
+        },
+        {
+          q: "Saat punya masalah…",
+          options: [
+            { text: "Curhat dulu 😭", type: "R" },
+            { text: "Analisis solusi 🤔", type: "L" },
+            { text: "Nulis perasaan ✍️", type: "R" },
+            { text: "Cari data 📊", type: "L" },
+          ],
+        },
+        {
+          q: "Kamu lebih tertarik sama…",
+          options: [
+            { text: "Seni & desain 🎨", type: "R" },
+            { text: "Matematika 📐", type: "L" },
+            { text: "Musik & film 🎬", type: "R" },
+            { text: "Sains & logika 🔬", type: "L" },
+          ],
+        },
+        {
+          q: "Dalam kerja kelompok, kamu jadi…",
+          options: [
+            { text: "Pencetus ide 💡", type: "R" },
+            { text: "Pengatur sistem 📋", type: "L" },
+            { text: "Motivator ✨", type: "R" },
+            { text: "Pengawas waktu ⏱️", type: "L" },
+          ],
+        },
+        {
+          q: "Kalau disuruh presentasi…",
+          options: [
+            { text: "Pakai visual keren 🎥", type: "R" },
+            { text: "Fokus data 📊", type: "L" },
+            { text: "Storytelling 📖", type: "R" },
+            { text: "Grafik & tabel 📈", type: "L" },
+          ],
+        },
+        {
+          q: "Cara kamu menghafal pelajaran…",
+          options: [
+            { text: "Pakai gambar 🎨", type: "R" },
+            { text: "Pakai rumus 📘", type: "L" },
+            { text: "Pakai lagu 🎵", type: "R" },
+            { text: "Pakai catatan 📝", type: "L" },
+          ],
+        },
+        {
+          q: "Pilih hobi favorit:",
+          options: [
+            { text: "Melukis ✏️", type: "R" },
+            { text: "Main puzzle 🧩", type: "L" },
+            { text: "Menulis cerita 📚", type: "R" },
+            { text: "Coding 💻", type: "L" },
+          ],
+        },
+        {
+          q: "Kalau nonton film, kamu suka genre…",
+          options: [
+            { text: "Romance 💗", type: "R" },
+            { text: "Dokumenter 🎥", type: "L" },
+            { text: "Fantasi 🧙", type: "R" },
+            { text: "Thriller 🕵️", type: "L" },
+          ],
+        },
+        {
+          q: "Saat belanja…",
+          options: [
+            { text: "Ikut selera 😍", type: "R" },
+            { text: "Bandingin harga 💸", type: "L" },
+            { text: "Lihat desain 🎀", type: "R" },
+            { text: "Cek kualitas 🔍", type: "L" },
+          ],
+        },
+        {
+          q: "Kamu paling nyaman belajar dengan…",
+          options: [
+            { text: "Video 🎬", type: "R" },
+            { text: "Buku 📚", type: "L" },
+            { text: "Gambar 🎨", type: "R" },
+            { text: "Diagram 📊", type: "L" },
+          ],
+        },
+        {
+          q: "Teman-teman bilang kamu itu…",
+          options: [
+            { text: "Imajinatif 🌈", type: "R" },
+            { text: "Realistis 🧱", type: "L" },
+            { text: "Sensitif 💖", type: "R" },
+            { text: "Rasional 🧠", type: "L" },
+          ],
+        },
+        {
+          q: "Kalau punya ide, kamu…",
+          options: [
+            { text: "Langsung eksekusi 🚀", type: "R" },
+            { text: "Evaluasi dulu ⚙️", type: "L" },
+            { text: "Kembangin kreatif 🎨", type: "R" },
+            { text: "Susun sistem 📑", type: "L" },
+          ],
+        },
+      ];
+
+      // --- STATE MANAGEMENT ---
+      let currentQuestionIndex = 0;
+      let rightBrainScore = 0; // A & C
+      let leftBrainScore = 0; // B & D
+
+      // --- DOM ELEMENTS ---
+      const startScreen = document.getElementById("start-screen");
+      const quizScreen = document.getElementById("quiz-screen");
+      const resultScreen = document.getElementById("result-screen");
+
+      const questionText = document.getElementById("question-text");
+      const optionsContainer = document.getElementById("options-container");
+      const progressBar = document.getElementById("progress-bar");
+      const currentQuestionNum = document.getElementById(
+        "current-question-num",
+      );
+
+      // --- FUNCTIONS ---
+
+      function startQuiz() {
+        startScreen.classList.add("hidden");
+        quizScreen.classList.remove("hidden");
+        currentQuestionIndex = 0;
+        rightBrainScore = 0;
+        leftBrainScore = 0;
+        loadQuestion();
+      }
+
+      function loadQuestion() {
+        const currentQuestion = questions[currentQuestionIndex];
+
+        // Update Text
+        questionText.textContent = `${currentQuestionIndex + 1}. ${currentQuestion.q}`;
+        currentQuestionNum.textContent = currentQuestionIndex + 1;
+
+        // Update Progress Bar
+        const progress = (currentQuestionIndex / questions.length) * 100;
+        progressBar.style.width = `${progress}%`;
+
+        // Clear Options
+        optionsContainer.innerHTML = "";
+
+        // Generate Options
+        const letters = ["A", "B", "C", "D"];
+        currentQuestion.options.forEach((opt, index) => {
+          const btn = document.createElement("div");
+          btn.className = "option-card";
+          btn.innerHTML = `<div class="option-letter">${letters[index]}</div> ${opt.text}`;
+          btn.onclick = () => selectOption(opt.type);
+          optionsContainer.appendChild(btn);
+        });
+      }
+
+      function selectOption(type) {
+        if (type === "R") {
+          rightBrainScore++;
+        } else {
+          leftBrainScore++;
+        }
+
+        currentQuestionIndex++;
+
+        if (currentQuestionIndex < questions.length) {
+          loadQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        quizScreen.classList.add("hidden");
+        resultScreen.classList.remove("hidden");
+
+        // Logic Perhitungan
+        let result = {};
+        const diff = Math.abs(rightBrainScore - leftBrainScore);
+
+        // Cek Seimbang dulu (Selisih <= 2)
+        if (diff <= 2) {
+          result = {
+            title: "OTAK SEIMBANG (KANAN + KIRI)",
+            icon: "⚖️🌟",
+            desc: "45%–55% Seimbang",
+            traits: ["Kreatif + Logis 💡", "Fleksibel 🔄", "Cepat adaptasi 🌍"],
+            career: "Multitalenta 😎🔥",
+            color: "#e056fd", // Neon Purple for Balance
+          };
+        }
+        // Cek Dominan Kanan
+        else if (rightBrainScore > leftBrainScore) {
+          result = {
+            title: "DOMINAN OTAK KANAN (Kreatif)",
+            icon: "🧠✨",
+            desc: "70%–100% Kreatif",
+            traits: [
+              "Imajinatif 🎨",
+              "Peka perasaan 💗",
+              "Suka seni & ide bebas",
+              "Out of the box 🚀",
+            ],
+            career: "Kreator, Desainer, Penulis, Content Creator",
+            color: "#e056fd", // Lighter Neon Purple
+          };
+        }
+        // Cek Dominan Kiri
+        else {
+          result = {
+            title: "DOMINAN OTAK KIRI (Logis)",
+            icon: "📐📊",
+            desc: "70%–100% Logis",
+            traits: [
+              "Sistematis 🧩",
+              "Suka data 📈",
+              "Teliti 🔍",
+              "Realistis 💼",
+            ],
+            career: "Programmer, Akuntan, Peneliti, Analis",
+            color: "#6c5ce7", // Deeper Purple
+          };
+        }
+
+        // Render Result
+        document.getElementById("result-icon").textContent = result.icon;
+        const titleEl = document.getElementById("result-title");
+        titleEl.textContent = result.title;
+        titleEl.style.color = result.color;
+
+        document.getElementById("result-desc").textContent = result.desc;
+
+        const traitsList = document.getElementById("traits-list-items");
+        traitsList.innerHTML = result.traits
+          .map((t) => `<li>${t}</li>`)
+          .join("");
+
+        document.getElementById("career-text").textContent = result.career;
+      }
+
+      function restartQuiz() {
+        resultScreen.classList.add("hidden");
+        startScreen.classList.remove("hidden");
+      }
+    </script>
+
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis: Merk HP yang Sesuai dengan Kepribadian</title>
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary: #6366f1;
+        --secondary: #4f46e5;
+        --bg: #0f172a;
+        --phone-frame: #1e293b;
+        --screen-bg: #f1f5f9;
+        --text: #1e293b;
+        --accent: #f43f5e;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Poppins", sans-serif;
+      }
+
+      body {
+        background-color: var(--bg);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 20px;
+        color: var(--text);
+      }
+
+      /* Phone Frame Wrapper */
+      .smartphone {
+        position: relative;
+        width: 360px;
+        height: 740px;
+        background: var(--phone-frame);
+        border-radius: 45px;
+        border: 8px solid #334155;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Dynamic Island / Notch */
+      .notch {
+        position: absolute;
+        top: 15px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100px;
+        height: 25px;
+        background: #000;
+        border-radius: 20px;
+        z-index: 10;
+      }
+
+      .screen {
+        flex: 1;
+        background: var(--screen-bg);
+        margin: 5px;
+        border-radius: 35px;
+        overflow-y: auto;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        -ms-overflow-style: none; /* IE and Edge */
+        scrollbar-width: none; /* Firefox */
+      }
+
+      .screen::-webkit-scrollbar {
+        display: none; /* Chrome, Safari, Opera */
+      }
+
+      .status-bar {
+        height: 40px;
+        padding: 0 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: #64748b;
+      }
+
+      .content {
+        padding: 20px;
+        flex: 1;
+      }
+
+      .progress-container {
+        width: 100%;
+        height: 4px;
+        background: #e2e8f0;
+        margin-bottom: 20px;
+        border-radius: 2px;
+        overflow: hidden;
+      }
+
+      .progress-bar {
+        height: 100%;
+        background: var(--primary);
+        width: 0%;
+        transition: width 0.3s ease;
+      }
+
+      h1 {
+        font-size: 1.3rem;
+        margin-bottom: 20px;
+        text-align: center;
+        color: var(--primary);
+        font-weight: 800;
+        line-height: 1.2;
+      }
+
+      .question {
+        display: none;
+        animation: fadeIn 0.4s ease-out;
+      }
+
+      .question.active {
+        display: block;
+      }
+
+      .question-text {
+        font-weight: 600;
+        font-size: 1rem;
+        margin-bottom: 20px;
+        color: #334155;
+      }
+
+      .options-container {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .option {
+        padding: 14px 18px;
+        background: white;
+        border-radius: 16px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-size: 0.85rem;
+        border: 1px solid transparent;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+      }
+
+      .option:active {
+        transform: scale(0.97);
+        background: #f1f5f9;
+      }
+
+      .option:hover {
+        border-color: var(--primary);
+      }
+
+      #result-container {
+        display: none;
+        text-align: center;
+        animation: slideUp 0.6s ease;
+      }
+
+      .result-image-wrapper {
+        width: 100%;
+        height: 180px;
+        margin-bottom: 20px;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        background: #e2e8f0;
+      }
+
+      .result-image-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .result-card {
+        background: white;
+        border-radius: 24px;
+        padding: 20px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+      }
+
+      .result-title {
+        font-weight: 800;
+        font-size: 1.4rem;
+        margin-bottom: 10px;
+        color: var(--primary);
+      }
+
+      .result-desc {
+        font-size: 0.85rem;
+        line-height: 1.5;
+        color: #475569;
+        text-align: left;
+      }
+
+      .motto {
+        font-style: italic;
+        font-weight: 600;
+        color: var(--accent);
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px dashed #e2e8f0;
+      }
+
+      .btn {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 14px 25px;
+        border-radius: 18px;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+        transition: background 0.2s;
+      }
+
+      .btn-outline {
+        background: transparent;
+        border: 2px solid var(--primary);
+        color: var(--primary);
+      }
+
+      /* Decorative Bottom Bar */
+      .bottom-nav {
+        height: 25px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .home-indicator {
+        width: 120px;
+        height: 5px;
+        background: #cbd5e1;
+        border-radius: 10px;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(40px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Make it fit on actual small screens */
+      @media (max-width: 400px) {
+        .smartphone {
+          width: 100%;
+          height: 100vh;
+          border-radius: 0;
+          border: none;
+        }
+        .notch {
+          display: none;
+        }
+        .screen {
+          margin: 0;
+          border-radius: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="smartphone">
+      <div class="notch"></div>
+      <div class="screen">
+        <div class="status-bar">
+          <span id="current-time">09:41</span>
+          <span>📶 🔋</span>
+        </div>
+
+        <div class="content">
+          <div id="welcome-screen" style="text-align: center; margin-top: 40px">
+            <div style="font-size: 4rem; margin-bottom: 20px">📱</div>
+            <h1>Apa Merk HP yang Sesuai Kepribadianmu?</h1>
+            <p style="color: #64748b; margin-bottom: 30px; font-size: 0.9rem">
+              Cari tahu gadget mana yang mencerminkan dirimu sebenarnya!
+            </p>
+            <button class="btn" onclick="startQuiz()">Mulai Sekarang</button>
+          </div>
+
+          <div id="quiz-ui" style="display: none">
+            <div class="progress-container">
+              <div class="progress-bar" id="progress"></div>
+            </div>
+            <div id="questions-wrapper"></div>
+          </div>
+
+          <div id="result-container">
+            <p
+              style="
+                font-size: 0.7rem;
+                color: #64748b;
+                margin-bottom: 10px;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+              "
+            >
+              Hasil Analisis
+            </p>
+
+            <div class="result-image-wrapper" id="result-img-box">
+              <!-- Gambar akan dimasukkan di sini oleh JS -->
+            </div>
+
+            <div class="result-card">
+              <div class="result-title" id="result-title"></div>
+              <div class="result-desc" id="result-desc"></div>
+            </div>
+            <button class="btn btn-outline" onclick="location.reload()">
+              Ulangi Kuis
+            </button>
+          </div>
+        </div>
+
+        <div class="bottom-nav">
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          q: "Pilih kegiatan akhir pekan idealmu:",
+          o: [
+            {
+              t: "Cafe hopping di tempat hits sambil hunting foto estetik.",
+              p: 100,
+            },
+            {
+              t: "Menjelajahi fitur gadget terbaru atau nonton dokumenter teknologi.",
+              p: 10,
+            },
+            { t: "Push rank game berat sepanjang hari tanpa gangguan.", p: 1 },
+            {
+              t: "Bikin konten TikTok/Reels yang lagi tren atau vlogging.",
+              p: 1000,
+            },
+            {
+              t: "Mabar bareng teman-teman di tempat tongkrongan sambil jajan santai.",
+              p: 10000,
+            },
+          ],
+        },
+        {
+          q: "Apa hal paling krusial saat kamu memilih barang elektronik?",
+          o: [
+            {
+              t: "Nama besar merk dan desain yang terlihat mewah saat dipegang.",
+              p: 100,
+            },
+            {
+              t: "Fitur futuristik dan kemudahan ekosistem (bisa konek ke tab/laptop).",
+              p: 10,
+            },
+            { t: "Angka spesifikasi (prosesor tercepat, RAM terbesar).", p: 1 },
+            { t: "Kualitas kamera depan dan fitur percantik instan.", p: 1000 },
+            {
+              t: "Harga yang murah tapi spesifikasinya tidak memalukan.",
+              p: 10000,
+            },
+          ],
+        },
+        {
+          q: "Bagaimana gaya berpakaianmu sehari-hari?",
+          o: [
+            {
+              t: "Klasik, rapi, dan cenderung memakai warna monokrom yang elegan.",
+              p: 100,
+            },
+            {
+              t: "Modern, fungsional, dan sering memakai smartwatch atau earbuds.",
+              p: 10,
+            },
+            { t: "Casual atau gaya gamer yang simpel dan praktis.", p: 1 },
+            {
+              t: "Modis, penuh warna, dan selalu mengikuti tren fashion terbaru.",
+              p: 1000,
+            },
+            {
+              t: "Santai, apa adanya, dan lebih mementingkan kenyamanan.",
+              p: 10000,
+            },
+          ],
+        },
+        {
+          q: "Jika sedang kumpul bareng teman, peranmu biasanya...",
+          o: [
+            {
+              t: "Yang HP-nya dipinjam untuk foto grup karena 'hasilnya paling jujur'.",
+              p: 100,
+            },
+            {
+              t: "Yang menjelaskan fitur HP baru ke teman yang mau beli gadget.",
+              p: 10,
+            },
+            {
+              t: "Yang HP-nya paling kuat buat jadi hotspot atau mabar bareng.",
+              p: 1,
+            },
+            {
+              t: "Yang sibuk mengarahkan gaya dan mencari angle foto terbaik.",
+              p: 1000,
+            },
+            {
+              t: "Yang paling tahu toko mana yang lagi diskon besar-besaran.",
+              p: 10000,
+            },
+          ],
+        },
+        {
+          q: "Bagaimana pendapatmu tentang aksesori (case, charger, dll)?",
+          o: [
+            {
+              t: "Harus yang original atau merk ternama agar terlihat serasi.",
+              p: 100,
+            },
+            {
+              t: "Suka mencoba aksesori canggih seperti wireless charger atau stylus.",
+              p: 10,
+            },
+            {
+              t: "Cukup satu case yang sangat kokoh untuk melindungi dari benturan.",
+              p: 1,
+            },
+            {
+              t: "Suka gonta-ganti case lucu atau unik yang sedang viral.",
+              p: 1000,
+            },
+            {
+              t: "Yang penting charger bawaan sudah sangat cepat (fast charging) di dalam kotak.",
+              p: 10000,
+            },
+          ],
+        },
+        {
+          q: "Berapa lama kamu biasanya berencana menggunakan satu HP?",
+          o: [
+            {
+              t: "Sampai model terbaru keluar (biasanya setahun sekali).",
+              p: 100,
+            },
+            {
+              t: "3-4 tahun, selama dukungan update software-nya masih ada.",
+              p: 10,
+            },
+            {
+              t: "Sampai HP-nya benar-benar rusak atau tidak kuat lagi main game baru.",
+              p: 1,
+            },
+            {
+              t: "2 tahun sekali, saat tren desain dan kamera mulai berubah.",
+              p: 1000,
+            },
+            {
+              t: "1-2 tahun, lalu cari lagi yang speknya lebih tinggi dengan harga miring.",
+              p: 10000,
+            },
+          ],
+        },
+        {
+          q: "Apa reaksi kamu jika ada merk HP baru masuk ke Indonesia?",
+          o: [
+            {
+              t: "Tidak terlalu peduli selama merk favoritku masih yang terbaik.",
+              p: 100,
+            },
+            {
+              t: "Langsung baca artikel teknis tentang inovasi yang mereka bawa.",
+              p: 10,
+            },
+            {
+              t: "Cek skor benchmark-nya (AnTuTu) apakah bisa mengalahkan HP-ku.",
+              p: 1,
+            },
+            {
+              t: "Lihat apakah ada influencer favoritku yang memakainya.",
+              p: 1000,
+            },
+            {
+              t: "Langsung cek harganya, apakah 'merusak pasar' atau tidak.",
+              p: 10000,
+            },
+          ],
+        },
+      ];
+
+      // Objek Gambar Baru
+      const resultImages = {
+        A: "https://media.suara.com/pictures/653x366/2025/12/27/38557-iphone-air.jpg",
+        B: "https://media.suara.com/pictures/653x366/2025/12/27/37866-samsung-galaxy-s25-samsung.jpg",
+        C: "https://media.suara.com/pictures/653x366/2026/01/23/36052-redmi-note-15-xiaomi.jpg",
+        D: "https://media.suara.com/pictures/653x366/2026/01/16/67960-oppo-reno-15-series.jpg",
+        E: "https://media.suara.com/pictures/653x366/2026/01/20/49880-spesifikasi-infinix-note-edge.jpg",
+      };
+
+      const results = {
+        A: {
+          title: "iPhone (Apple)",
+          subtitle: "Si 'Elegans & Pemuja Gengsi'",
+          desc: "Hidupmu adalah tentang estetika. Kamu rela makan mie instan di akhir bulan asalkan pas nongkrong di cafe, logo apel kegigit itu nangkring di meja. Bagimu, HP Android itu 'ribet' padahal sebenarnya kamu cuma malas belajar fitur baru.<div class='motto'>Motto hidup: 'Gak apa-apa baterai cepat habis, yang penting kalau selfie di depan cermin, status sosial langsung naik.'</div>",
+        },
+        B: {
+          title: "Samsung / Pixel",
+          subtitle: "Si 'Tech Enthusiast & Si Paling Update'",
+          desc: "Kamu adalah orang yang bakal menjelaskan panjang lebar soal multitasking dan ekosistem ke temanmu yang bahkan nggak nanya. Kamu bangga banget punya fitur canggih yang ujung-ujungnya cuma dipakai buat buka WhatsApp juga.<div class='motto'>Motto hidup: 'HP-ku bisa jadi komputer, bisa jadi tablet, bisa jadi apa saja, kecuali jadi solusi buat jodoh yang tak kunjung datang.'</div>",
+        },
+        C: {
+          title: "Xiaomi / ASUS",
+          subtitle: "Si 'Pemuja Spek & Kaum Mending'",
+          desc: "Kata favoritmu adalah 'Mending ini'. Kamu bisa hafal semua seri prosesor tapi lupa kapan terakhir kali mandi karena asyik push rank. Bagimu, HP yang panasnya bisa buat goreng telur itu wajar, yang penting FPS stabil.<div class='motto'>Motto hidup: 'Gak butuh kamera cantik, yang penting skor AnTuTu-ku lebih tinggi dari nilai ujian matematikaku.'</div>",
+        },
+        D: {
+          title: "Oppo / Vivo",
+          subtitle: "Si 'Trendsetter & Korban Filter'",
+          desc: "Wajah asli itu opsional, yang penting hasil jepretan kamera depan terlihat seperti artis Korea. Kamu adalah alasan kenapa memori HP cepat penuh karena satu pose saja bisa difoto 50 kali. HP bagimu adalah cermin ajaib.<div class='motto'>Motto hidup: 'Cerahnya masa depanku gak kalah sama cerahnya filter AI di kamera depanku.'</div>",
+        },
+        E: {
+          title: "Infinix / Tecno",
+          subtitle: "Si 'Smart Budgeter & Pemburu Flash Sale'",
+          desc: "Kamu adalah musuh bebuyutan para salesman HP karena kamu tahu spek dewa dengan harga 'merusak pasar'. Kamu merasa paling menang kalau bisa dapet HP layar 120Hz di harga yang bikin merk lain malu.<div class='motto'>Motto hidup: 'Buat apa beli merk mahal kalau spek yang sama bisa didapat seharga setengah UMR'</div>",
+        },
+      };
+
+      let currentStep = 0;
+      let totalScore = 0;
+
+      function updateTime() {
+        const now = new Date();
+        const timeStr =
+          now.getHours().toString().padStart(2, "0") +
+          ":" +
+          now.getMinutes().toString().padStart(2, "0");
+        document.getElementById("current-time").innerText = timeStr;
+      }
+      setInterval(updateTime, 1000);
+      updateTime();
+
+      function initQuiz() {
+        const wrapper = document.getElementById("questions-wrapper");
+        questions.forEach((item, index) => {
+          const qDiv = document.createElement("div");
+          qDiv.className = `question`;
+          qDiv.id = `q-${index}`;
+
+          let optionsHtml = "";
+          item.o.forEach((opt) => {
+            optionsHtml += `<div class="option" onclick="handleSelect(${index}, ${opt.p})">${opt.t}</div>`;
+          });
+
+          qDiv.innerHTML = `
+                    <div class="question-text">${item.q}</div>
+                    <div class="options-container">${optionsHtml}</div>
+                `;
+          wrapper.appendChild(qDiv);
+        });
+      }
+
+      function startQuiz() {
+        document.getElementById("welcome-screen").style.display = "none";
+        document.getElementById("quiz-ui").style.display = "block";
+        showQuestion(0);
+      }
+
+      function showQuestion(index) {
+        document
+          .querySelectorAll(".question")
+          .forEach((q) => q.classList.remove("active"));
+        document.getElementById(`q-${index}`).classList.add("active");
+        updateProgress(index);
+      }
+
+      function updateProgress(index) {
+        const percent = (index / questions.length) * 100;
+        document.getElementById("progress").style.width = percent + "%";
+      }
+
+      function handleSelect(qIndex, points) {
+        totalScore += points;
+        if (qIndex < questions.length - 1) {
+          currentStep++;
+          setTimeout(() => showQuestion(currentStep), 250);
+        } else {
+          updateProgress(questions.length);
+          setTimeout(showResult, 500);
+        }
+      }
+
+      function showResult() {
+        document.getElementById("quiz-ui").style.display = "none";
+        const resultContainer = document.getElementById("result-container");
+
+        const scoreStr = totalScore.toString().padStart(5, "0");
+        const e = parseInt(scoreStr[scoreStr.length - 5]) || 0;
+        const d = parseInt(scoreStr[scoreStr.length - 4]) || 0;
+        const a = parseInt(scoreStr[scoreStr.length - 3]) || 0;
+        const b = parseInt(scoreStr[scoreStr.length - 2]) || 0;
+        const c = parseInt(scoreStr[scoreStr.length - 1]) || 0;
+
+        const counts = { E: e, D: d, A: a, B: b, C: c };
+        const winner = Object.keys(counts).reduce((prev, curr) =>
+          counts[curr] > counts[prev] ? curr : prev,
+        );
+
+        // Tampilkan Gambar (Mobile First Placeholder handling included)
+        const imgUrl = resultImages[winner];
+        document.getElementById("result-img-box").innerHTML =
+          `<img src="${imgUrl}" alt="Kepribadian ${winner}" onerror="this.parentElement.style.display='none'">`;
+
+        // Update Teks
+        document.getElementById("result-title").innerHTML =
+          `<span>${results[winner].title}</span><br><small style="font-size:0.8rem; font-weight:600; color:#64748b;">${results[winner].subtitle}</small>`;
+        document.getElementById("result-desc").innerHTML = results[winner].desc;
+
+        resultContainer.style.display = "block";
+      }
+
+      initQuiz();
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

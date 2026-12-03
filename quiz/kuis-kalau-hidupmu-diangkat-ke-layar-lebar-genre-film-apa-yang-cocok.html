@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KUIS: Genre Film Hidupmu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Poppins", sans-serif;
+        background-color: #0f172a;
+        color: #f8fafc;
+        overflow-x: hidden;
+        position: relative;
+      }
+      /* Ornamen Background Filmografi */
+      .bg-ornament {
+        position: fixed;
+        z-index: -1;
+        opacity: 0.05;
+        pointer-events: none;
+      }
+      /* Mengubah warna glass-card menjadi lebih terang dan cerah */
+      .glass-card {
+        background: rgba(
+          51,
+          65,
+          85,
+          0.9
+        ); /* Slate-700 dengan opasitas tinggi */
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 1.5rem;
+        position: relative;
+        z-index: 10;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      }
+      .option-btn {
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        text-align: left;
+      }
+      .option-btn:active {
+        transform: scale(0.98);
+      }
+      .progress-bar {
+        transition: width 0.4s ease;
+      }
+      .fade-in {
+        animation: fadeIn 0.5s ease forwards;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .hero-image {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        border-radius: 1rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex items-center justify-center p-4">
+    <!-- Ornamen Latar Belakang -->
+    <div class="bg-ornament top-10 left-10 scale-150">
+      <svg width="100" height="100" viewBox="0 0 24 24" fill="white">
+        <path
+          d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"
+        />
+      </svg>
+    </div>
+    <div class="bg-ornament bottom-10 right-10 scale-150">
+      <svg width="120" height="120" viewBox="0 0 24 24" fill="white">
+        <path
+          d="M4 6.47L5.76 10H20v8H4V6.47M22 4h-4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4z"
+        />
+      </svg>
+    </div>
+    <div class="bg-ornament top-1/2 left-[-50px] rotate-45">
+      <svg width="150" height="150" viewBox="0 0 24 24" fill="white">
+        <path
+          d="M10 8v8l5-4-5-4zm9-5H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14z"
+        />
+      </svg>
+    </div>
+
+    <!-- Container Utama -->
+    <div id="quiz-container" class="w-full max-w-md">
+      <!-- Welcome Screen -->
+      <div id="welcome-screen" class="glass-card p-6 text-center fade-in">
+        <!-- Menambahkan Gambar Ilustrasi Baru -->
+        <img
+          src="https://media.suara.com/pictures/653x366/2024/08/12/61336-ilustrasi-film.jpg"
+          alt="[Ilustrasi Film]"
+          class="hero-image"
+          onerror="this.style.display = 'none'"
+        />
+
+        <h1 class="text-2xl font-bold mb-4 leading-tight text-white">
+          Kalau Hidupmu Diangkat ke Layar Lebar, Genre Film Apa yang Cocok?
+        </h1>
+        <p class="text-slate-200 mb-8 text-sm">
+          Pernah terpikir ceritamu bakal jadi action, drama, komedi, atau bahkan
+          horor dan misteri yang penuh teka-teki? Yuk cek sekarang!
+        </p>
+        <button
+          onclick="startQuiz()"
+          class="w-full bg-indigo-500 hover:bg-indigo-400 text-white font-bold py-4 rounded-xl shadow-lg shadow-indigo-500/40 transition-all"
+        >
+          Mulai Kuis
+        </button>
+      </div>
+
+      <!-- Quiz Screen -->
+      <div id="quiz-content" class="hidden">
+        <div class="mb-6">
+          <div class="flex justify-between items-end mb-2">
+            <span id="question-number" class="text-indigo-300 font-bold"
+              >Pertanyaan 1/8</span
+            >
+            <span id="progress-text" class="text-xs text-slate-400"
+              >12% Selesai</span
+            >
+          </div>
+          <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+            <div
+              id="progress-bar"
+              class="progress-bar h-full bg-indigo-400"
+              style="width: 12.5%"
+            ></div>
+          </div>
+        </div>
+
+        <div id="question-card" class="glass-card p-6 fade-in">
+          <h2 id="question-text" class="text-lg font-semibold mb-6 text-white">
+            Pertanyaan akan muncul di sini?
+          </h2>
+          <div id="options-container" class="space-y-3">
+            <!-- Opsi akan di-render oleh JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Result Screen -->
+      <div id="result-screen" class="hidden glass-card p-8 text-center fade-in">
+        <div id="result-icon" class="mb-4 text-6xl">🎬</div>
+        <h3
+          class="text-slate-300 text-sm uppercase tracking-widest mb-2 font-semibold"
+        >
+          Genre Film Kamu Adalah...
+        </h3>
+        <h2 id="result-title" class="text-3xl font-bold text-indigo-300 mb-4">
+          Action / Adventure
+        </h2>
+        <div class="p-4 bg-slate-800/80 rounded-xl mb-8 border border-white/10">
+          <p id="result-desc" class="text-slate-100 text-sm leading-relaxed">
+            Deskripsi hasil akan muncul di sini.
+          </p>
+        </div>
+        <button
+          onclick="location.reload()"
+          class="text-indigo-300 font-semibold flex items-center justify-center w-full gap-2 hover:text-indigo-200"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-5 w-5"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z"
+              clip-rule="evenodd"
+            />
+          </svg>
+          Ulangi Kuis
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const quizData = [
+        {
+          q: "Bagaimana biasanya pagi harimu dimulai?",
+          options: {
+            A: "Langsung lompat dari kasur, mandi kilat, dan siap tempur lawan kemacetan.",
+            B: "Mematikan alarm, lalu bengong di pinggir kasur sambil mikirin 'Kenapa ya aku harus bangun?'.",
+            C: "Meraba-raba cari HP, lalu scroll sosmed sampai sadar sudah telat 30 menit.",
+            D: "Bangun pelan-pelan, cek semua notifikasi, dan menyusun strategi buat hari ini.",
+            E: "Bangun sambil senyum-senyum sendiri gara-gara semalam habis chatting atau mimpi indah.",
+          },
+        },
+        {
+          q: "Kalau tiba-tiba ada masalah gede datang, apa reaksi spontanmu?",
+          options: {
+            A: "Langsung cari cara buat nyelesaiin saat itu juga tanpa banyak tapi.",
+            B: "Cari tempat sepi buat merenung atau curhat panjang lebar ke sahabat.",
+            C: "Panik bentar, terus bikin lelucon atau meme tentang nasib burukmu itu.",
+            D: "Diam seribu bahasa, otak langsung kerja keras nyari tahu siapa pelakunya.",
+            E: "Yakin pasti ada jalan keluarnya, apalagi kalau dibantu sama orang tersayang.",
+          },
+        },
+        {
+          q: "Pilih 'kostum' atau gaya berpakaian yang paling mencerminkan dirimu:",
+          options: {
+            A: "Pakaian yang praktis, sporty, dan nyaman buat bergerak cepat ke mana saja.",
+            B: "Pakaian berwarna gelap atau earth tone yang simpel tapi terlihat 'dalam'.",
+            C: "Apa pun yang ada di tumpukan paling atas, yang penting nyaman dan nggak ribet.",
+            D: "Pakaian rapi, misterius (seperti pakai outer atau topi), dan fungsional.",
+            E: "Pakaian yang rapi, wangi, dan terlihat aesthetic kalau difoto.",
+          },
+        },
+        {
+          q: "Pilih tempat yang paling sering jadi 'latar' ceritamu:",
+          options: {
+            A: "Jalanan kota yang ramai, gym, atau tempat yang bikin adrenalin naik.",
+            B: "Jendela kamar saat hujan atau sudut kafe yang tenang sambil melamun.",
+            C: "Tempat nongkrong yang berisik atau malah kasur berantakan penuh camilan.",
+            D: "Ruang kerja/belajar yang lampunya remang-remang dengan banyak catatan.",
+            E: "Taman kota, toko buku estetik, atau tempat first date yang berkesan.",
+          },
+        },
+        {
+          q: "Tiba-tiba ada 'Plot Twist' dalam hidupmu. Bagaimana sikapmu?",
+          options: {
+            A: "Anggap itu tantangan baru dan langsung cari cara buat menumbangkan keadaan.",
+            B: "Menangis atau kecewa dulu karena rencana yang sudah disusun hancur berantakan.",
+            C: "Cuma bisa bilang 'Loh, kok bisa?' sambil ngetawain kebodohan situasi tersebut.",
+            D: "Langsung menghubungkan titik-titik kejadian untuk tahu siapa yang menjebakmu.",
+            E: "Berharap ada seseorang yang datang membantu atau menemani melewati masa sulit itu.",
+          },
+        },
+        {
+          q: "Kalau ada adegan slow-motion, momen apa yang paling mungkin terjadi?",
+          options: {
+            A: "Pas kamu lagi jalan keren keluar dari lift atau beres ngerjain tugas berat.",
+            B: "Pas kamu lagi jalan sendirian di keramaian dan merasa nggak ada yang paham.",
+            C: "Pas kamu lagi kepeleset atau nggak sengaja numpahin minuman di depan umum.",
+            D: "Pas kamu lagi dapet pencerahan tiba-tiba (momen 'Aha!') saat ngamatin sesuatu.",
+            E: "Pas kamu nggak sengaja tatap-tatapan sama orang asing di kereta atau bus.",
+          },
+        },
+        {
+          q: "Apa hal yang paling kamu benci kalau terjadi di hidupmu?",
+          options: {
+            A: "Menunggu lama tanpa melakukan apa-apa alias gabut parah.",
+            B: "Merasa kesepian atau nggak dipedulikan oleh orang terdekat.",
+            C: "Situasi yang terlalu kaku, serius, dan nggak bisa diajak bercanda.",
+            D: "Dibohongi atau ada orang yang menyembunyikan sesuatu darimu.",
+            E: "Pertengkaran hebat dengan orang yang kamu sayangi.",
+          },
+        },
+        {
+          q: "Lagu yang paling cocok jadi penutup film hidupmu:",
+          options: {
+            A: "Lagu rock atau EDM yang bikin penonton merasa 'Wah, dia hebat banget!'.",
+            B: "Lagu akustik sedih yang liriknya bikin orang satu bioskop ikut nangis.",
+            C: "Lagu pop yang asik buat joget tipis-tipis, bikin orang pulang dengan perasaan senang.",
+            D: "Musik instrumental yang agak gelap dan bikin orang mikir, 'Jangan-jangan ada sekuelnya?'.",
+            E: "Lagu cinta yang manis banget sampai bikin orang pengen cepat-cepat jatuh cinta.",
+          },
+        },
+      ];
+
+      const results = {
+        A: {
+          title: "Action / Adventure",
+          icon: "💥",
+          desc: "Hidupmu adalah misi besar yang penuh aksi! Kamu adalah karakter utama yang tangguh, sat-set, dan selalu siap menaklukkan tantangan apa pun yang ada di depan mata.",
+        },
+        B: {
+          title: "Drama",
+          icon: "🎭",
+          desc: "Hidupmu kaya akan emosi dan kedalaman batin. Kamu adalah sosok yang peka dan puitis. Setiap langkahmu adalah perjalanan bermakna yang menyentuh hati banyak orang.",
+        },
+        C: {
+          title: "Comedy / Sitcom",
+          icon: "😂",
+          desc: "Hidupmu adalah sumber kebahagiaan! Sesial apa pun kejadiannya, kamu selalu bisa menemukan sisi lucu dan menertawakannya. Dunia terasa lebih ringan karenamu.",
+        },
+        D: {
+          title: "Thriller / Mystery",
+          icon: "🔍",
+          desc: "Kamu sulit ditebak dan cerdas. Hidupmu penuh dengan rencana besar, strategi, dan plot twist yang bikin penonton (dan orang di sekitarmu) penasaran terus!",
+        },
+        E: {
+          title: "Romance",
+          icon: "💌",
+          desc: "Hidupmu penuh dengan kehangatan dan keindahan estetika. Kamu percaya pada keajaiban cinta dan momen-momen manis. Ceritamu adalah impian bagi para pecinta happy ending.",
+        },
+      };
+
+      let currentQuestion = 0;
+      let answers = [];
+
+      function startQuiz() {
+        document.getElementById("welcome-screen").classList.add("hidden");
+        document.getElementById("quiz-content").classList.remove("hidden");
+        showQuestion();
+      }
+
+      function showQuestion() {
+        const data = quizData[currentQuestion];
+        const container = document.getElementById("options-container");
+
+        // Update Text
+        document.getElementById("question-text").innerText = data.q;
+        document.getElementById("question-number").innerText =
+          `Pertanyaan ${currentQuestion + 1}/${quizData.length}`;
+
+        // Update Progress
+        const progress = ((currentQuestion + 1) / quizData.length) * 100;
+        document.getElementById("progress-bar").style.width = `${progress}%`;
+        document.getElementById("progress-text").innerText =
+          `${Math.round(progress)}% Selesai`;
+
+        // Render Options
+        container.innerHTML = "";
+        Object.entries(data.options).forEach(([key, value]) => {
+          const btn = document.createElement("button");
+          btn.className =
+            "option-btn w-full p-4 bg-white/10 hover:bg-indigo-500/40 border border-white/20 hover:border-indigo-400 rounded-xl text-sm flex items-start gap-3 text-white transition-all";
+          btn.innerHTML = `
+                    <span class="bg-indigo-600/50 px-2 py-0.5 rounded text-xs font-bold mt-0.5">${key}</span>
+                    <span>${value}</span>
+                `;
+          btn.onclick = () => selectOption(key);
+          container.appendChild(btn);
+        });
+
+        // Re-trigger animation
+        const card = document.getElementById("question-card");
+        card.classList.remove("fade-in");
+        void card.offsetWidth; // Trigger reflow
+        card.classList.add("fade-in");
+      }
+
+      function selectOption(key) {
+        answers.push(key);
+        if (currentQuestion < quizData.length - 1) {
+          currentQuestion++;
+          showQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("quiz-content").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+
+        // Cari yang paling banyak
+        const counts = {};
+        answers.forEach((x) => (counts[x] = (counts[x] || 0) + 1));
+
+        let winner = "A";
+        let maxCount = 0;
+
+        Object.entries(counts).forEach(([key, count]) => {
+          if (count > maxCount) {
+            maxCount = count;
+            winner = key;
+          }
+        });
+
+        const finalResult = results[winner];
+        document.getElementById("result-title").innerText = finalResult.title;
+        document.getElementById("result-desc").innerText = finalResult.desc;
+        document.getElementById("result-icon").innerText = finalResult.icon;
+      }
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>

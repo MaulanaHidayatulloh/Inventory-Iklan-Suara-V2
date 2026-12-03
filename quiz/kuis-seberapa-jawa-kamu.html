@@ -1,0 +1,1471 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Jajal Sepiro Jowomu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+    <style>
+      /* ==========================================================================
+           1. THE SETUP & RESET
+           ========================================================================== */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        /* Menambahkan gambar background dengan overlay gelap agar teks tetap terbaca */
+        background-image:
+          linear-gradient(rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.8)),
+          url("https://media.suara.com/pictures/653x366/2025/10/02/84687-kumpulan-prompt-gemini-ai-edit-foto-pasangan-prewedding-adat-jawa.jpg");
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        background-repeat: no-repeat;
+
+        font-family: "Nunito", sans-serif;
+        color: #475569;
+        overflow: hidden; /* Mencegah scrolling vertikal/horizontal bawaan browser */
+        width: 100vw;
+        height: 100vh;
+      }
+
+      /* ==========================================================================
+           2. SLIDER LAYOUT (HORIZONTAL)
+           ========================================================================== */
+      .slider-viewport {
+        width: 100vw;
+        height: 100vh;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .slider-track {
+        display: flex;
+        height: 100%;
+        transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1); /* Transisi mulus menyamping */
+        width: max-content;
+      }
+
+      .slide-wrapper {
+        width: 100vw;
+        height: 100vh;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        /* Padding bawah ekstra agar tidak tertutup tombol navigasi */
+        padding-bottom: 90px;
+      }
+
+      /* Menyembunyikan slide secara penuh dari layout slider */
+      .hidden-slide {
+        display: none !important;
+      }
+
+      .slide-container {
+        align-items: center;
+        background-color: rgba(
+          255,
+          255,
+          255,
+          0.97
+        ); /* Sedikit transparan untuk efek modern */
+        border-radius: 40px;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+        border: 6px solid rgba(255, 255, 255, 0.5);
+        backdrop-filter: blur(10px);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 50px;
+        position: relative;
+        width: 90%;
+        max-width: 1000px;
+        max-height: 85vh;
+        overflow-y: auto; /* Bisa scroll di dalam kotak jika layar terlalu kecil */
+      }
+
+      /* Styling Scrollbar kustom di dalam slide container */
+      .slide-container::-webkit-scrollbar {
+        width: 8px;
+      }
+      .slide-container::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .slide-container::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 10px;
+      }
+
+      /* ==========================================================================
+           3. NAVIGATION CONTROLS (FIXED BOTTOM)
+           ========================================================================== */
+      .nav-controls {
+        position: fixed;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 20px;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.95);
+        padding: 12px 25px;
+        border-radius: 50px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        z-index: 100;
+        backdrop-filter: blur(5px);
+        border: 2px solid #f1f5f9;
+      }
+
+      .nav-btn {
+        background: transparent;
+        border: none;
+        font-family: "Nunito", sans-serif;
+        font-weight: 800;
+        font-size: 18px;
+        color: #1e293b;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 15px;
+        border-radius: 30px;
+        transition: all 0.2s;
+      }
+
+      .nav-btn:hover:not(:disabled) {
+        background: #f1f5f9;
+        color: #ff5a5f;
+      }
+
+      .nav-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      #slide-indicator {
+        font-family: "Fredoka", sans-serif;
+        font-weight: 600;
+        font-size: 20px;
+        color: #64748b;
+        min-width: 70px;
+        text-align: center;
+      }
+
+      /* ==========================================================================
+           4. TYPOGRAPHY & LAYOUT INSIDE SLIDES
+           ========================================================================== */
+      .slide-container h1,
+      .slide-container h2,
+      .slide-container h3,
+      .slide-container .slide-title {
+        font-family: "Fredoka", sans-serif;
+        color: #1e293b;
+        font-weight: 600;
+      }
+
+      .slide-container p,
+      .slide-container li,
+      .slide-container .subtitle {
+        font-size: 18px;
+        line-height: 1.5;
+      }
+
+      .slide-container .slide-title {
+        font-size: 36px;
+        margin-bottom: 30px;
+        text-align: center;
+        width: 100%;
+        color: #64748b;
+      }
+
+      .slide-container h3 {
+        font-size: 26px;
+        margin-bottom: 15px;
+      }
+
+      .content-area {
+        align-items: center;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+        justify-content: center;
+        width: 100%;
+      }
+
+      /* Title Slide */
+      .title-layout {
+        text-align: center;
+      }
+      .title-layout h1 {
+        font-size: 70px;
+        color: #ff5a5f;
+        line-height: 1.1;
+      }
+      .title-layout .subtitle {
+        font-size: 22px;
+        font-weight: 700;
+        color: #64748b;
+        background: #f1f5f9;
+        padding: 12px 30px;
+        border-radius: 50px;
+        display: inline-block;
+        margin-top: 30px;
+      }
+
+      /* Two Column (Intro & Answers) */
+      .two-column {
+        align-items: center;
+        display: flex;
+        gap: 40px;
+        width: 100%;
+        flex-wrap: wrap;
+      }
+      .two-column > div {
+        flex: 1;
+        min-width: 300px;
+      }
+      .image-wrapper {
+        border-radius: 28px;
+        background: #f8fafc;
+        border: 6px solid #e2e8f0;
+        overflow: hidden;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .two-column .image-wrapper {
+        height: 350px;
+      }
+      .image-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .two-column .image-wrapper img {
+        object-fit: contain;
+        padding: 20px;
+      }
+      .two-column ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .two-column li {
+        font-size: 20px;
+        margin-bottom: 18px;
+        position: relative;
+        padding-left: 35px;
+        font-weight: 600;
+      }
+      .two-column li::before {
+        content: "\f058";
+        font-family: "Font Awesome 6 Free";
+        font-weight: 900;
+        color: #06d6a0;
+        position: absolute;
+        left: 0;
+        top: 2px;
+        font-size: 24px;
+      }
+
+      /* Question Tiles */
+      .tile {
+        background-color: #ffffff;
+        border-radius: 28px;
+        border: 4px solid transparent;
+        display: flex;
+        flex-direction: column;
+        padding: 40px;
+        text-align: center;
+        align-items: center;
+        width: 100%;
+        max-width: 800px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+      }
+
+      .theme-pink {
+        background-color: #fff0f2;
+        border-color: #ffe4e6;
+      }
+      .theme-pink .icon {
+        color: #fb7185;
+      }
+      .theme-blue {
+        background-color: #f0f9ff;
+        border-color: #e0f2fe;
+      }
+      .theme-blue .icon {
+        color: #38bdf8;
+      }
+      .theme-yellow {
+        background-color: #fefce8;
+        border-color: #fef08a;
+      }
+      .theme-yellow .icon {
+        color: #fbbf24;
+      }
+      .theme-green {
+        background-color: #ecfdf5;
+        border-color: #a7f3d0;
+      }
+      .theme-green .icon {
+        color: #10b981;
+      }
+      .theme-purple {
+        background-color: #faf5ff;
+        border-color: #e9d5ff;
+      }
+      .theme-purple .icon {
+        color: #a855f7;
+      }
+
+      .tile .icon {
+        font-size: 50px;
+        width: 100px;
+        height: 100px;
+        background: #ffffff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 25px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+      }
+      .tile h3 {
+        font-size: 32px;
+        margin-bottom: 15px;
+        color: #1e293b;
+      }
+      .tile p {
+        font-size: 22px;
+        font-weight: 600;
+        margin-bottom: 35px;
+        color: #475569;
+      }
+
+      /* The Fill-in-the-blank Quiz Boxes styling */
+      .clue-box {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: center;
+        width: 100%;
+      }
+      .letter {
+        width: 40px;
+        height: 55px;
+        background-color: #ffffff;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 26px;
+        color: #1e293b;
+        border: 2px solid #cbd5e1;
+        border-bottom-width: 5px;
+        font-family: "Fredoka", sans-serif;
+        text-transform: uppercase;
+      }
+
+      input.letter.blank {
+        background-color: #f8fafc;
+        border-color: #94a3b8;
+        border-bottom-width: 5px;
+        text-align: center;
+        outline: none;
+        transition: all 0.2s;
+        padding: 0;
+        cursor: text;
+      }
+      input.letter.blank:focus {
+        background-color: #ffffff;
+        border-color: #38bdf8;
+        box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.2);
+        transform: translateY(-2px);
+        border-bottom-width: 7px;
+      }
+      input.letter.correct {
+        background-color: #d1fae5 !important;
+        border-color: #10b981 !important;
+        color: #047857 !important;
+      }
+      input.letter.incorrect {
+        background-color: #fee2e2 !important;
+        border-color: #ef4444 !important;
+        color: #b91c1c !important;
+      }
+      .letter.space {
+        width: 15px;
+        border: none;
+        background: transparent;
+      }
+
+      /* Section Title (Submit Slide) */
+      .section-title-layout {
+        align-items: center;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        justify-content: center;
+        text-align: center;
+        width: 100%;
+      }
+      .section-title-layout h2 {
+        font-size: 60px;
+        color: #ff5a5f;
+        margin-bottom: 20px;
+      }
+      .section-title-layout hr {
+        background-color: #fbbf24;
+        height: 8px;
+        border: none;
+        border-radius: 10px;
+        margin: 20px auto;
+        width: 100px;
+      }
+
+      /* Action Button */
+      .btn-submit {
+        background-color: #ff5a5f;
+        color: #ffffff;
+        font-family: "Fredoka", sans-serif;
+        font-size: 26px;
+        font-weight: 700;
+        padding: 18px 45px;
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        box-shadow: 0 10px 25px rgba(255, 90, 95, 0.4);
+        transition: all 0.3s ease;
+        margin-top: 20px;
+      }
+      .btn-submit:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(255, 90, 95, 0.5);
+        background-color: #fc494f;
+      }
+
+      /* Tiled Content for scoring & answer keys */
+      .tiled-content {
+        display: flex;
+        gap: 20px;
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .two-column.tiled {
+        align-items: stretch;
+        gap: 30px;
+      }
+      .two-column.tiled > div {
+        background-color: #ffffff;
+        border-radius: 28px;
+        border: 3px solid #e2e8f0;
+        padding: 30px;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.02);
+        text-align: left;
+        flex: 1;
+        min-width: 300px;
+      }
+      .two-column.tiled h3 {
+        color: #ff5a5f;
+        text-align: center;
+        border-bottom: 3px dashed #e2e8f0;
+        padding-bottom: 15px;
+      }
+      .answer-list {
+        list-style: decimal;
+        padding-left: 20px;
+        margin-top: 20px;
+      }
+      .answer-list li {
+        font-size: 18px;
+        margin-bottom: 12px;
+        color: #475569;
+      }
+      .answer-list li strong {
+        color: #1e293b;
+        font-family: "Fredoka", sans-serif;
+        font-size: 20px;
+        letter-spacing: 0.5px;
+      }
+
+      /* Tiled Images (For Scoring System) */
+      .image-tile {
+        flex: 1;
+        min-width: 250px;
+        text-align: center;
+        background-color: #ffffff;
+        border-radius: 28px;
+        border: 3px solid transparent;
+        padding: 20px;
+        transition: all 0.5s ease;
+      }
+      .image-tile:nth-child(1) {
+        border-color: #ffe4e6;
+      }
+      .image-tile:nth-child(2) {
+        border-color: #e0f2fe;
+      }
+      .image-tile:nth-child(3) {
+        border-color: #fef08a;
+      }
+      .image-tile .image-wrapper {
+        height: 200px;
+        margin-bottom: 25px;
+        border-width: 3px;
+        border-color: #f1f5f9;
+      }
+      .image-tile h3 {
+        color: #0f172a;
+        font-size: 24px;
+      }
+      .image-tile p {
+        font-size: 16px;
+      }
+
+      /* Q&A / Outro */
+      .qa-layout {
+        margin: 0 auto;
+        text-align: center;
+        width: 100%;
+      }
+      .qa-layout h2 {
+        font-size: 70px;
+        color: #ff5a5f;
+        margin-bottom: 20px;
+      }
+      .qa-layout p {
+        font-size: 26px;
+        font-weight: 700;
+      }
+      .score-highlight {
+        font-size: 38px;
+        color: #ff5a5f;
+        background: #ffe4e6;
+        padding: 5px 20px;
+        border-radius: 15px;
+        margin: 0 10px;
+      }
+
+      /* Mobile Responsiveness */
+      @media (max-width: 768px) {
+        .clue-box {
+          gap: 4px;
+        }
+        .letter {
+          width: 32px;
+          height: 45px;
+          font-size: 20px;
+        }
+        .tile h3 {
+          font-size: 26px;
+        }
+        .tile p {
+          font-size: 18px;
+        }
+        .title-layout h1 {
+          font-size: 50px;
+        }
+        .slide-container {
+          padding: 30px;
+        }
+        .nav-controls {
+          width: 90%;
+          justify-content: space-between;
+          gap: 10px;
+        }
+        .nav-btn span {
+          display: none; /* Hide text on small screens, keep icon */
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Main Slider Track -->
+    <div class="slider-viewport">
+      <div class="slider-track" id="slider-track">
+        <!-- Slide 1: Title -->
+        <div class="slide-wrapper">
+          <div class="slide-container" id="slide1">
+            <div class="title-layout">
+              <h1>Jajal Sepiro Jowomu</h1>
+              <p class="subtitle">
+                Edisi Macem-macem Tiba (Jatuh) • Geser ke Kanan
+                <i class="fa-solid fa-arrow-right-long"></i>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 2: Intro -->
+        <div class="slide-wrapper">
+          <div class="slide-container" id="slide2">
+            <h2 class="slide-title">Jatuh di Jawa Itu Spesifik!</h2>
+            <div class="content-area">
+              <div class="two-column">
+                <div>
+                  <ul>
+                    <li>
+                      Dalam Bahasa Indonesia, semua jenis "terjatuh" biasanya
+                      hanya disebut "jatuh".
+                    </li>
+                    <li>
+                      Tapi bagi <i>Wong Jowo</i>, kata "jatuh" punya banyak
+                      istilah yang super detail!
+                    </li>
+                    <li>
+                      Istilah ini sangat bergantung pada arah jatuh, gaya jatuh,
+                      hingga apa yang menyentuh tanah duluan.
+                    </li>
+                    <li>
+                      Siap menguji medokmu? Isi kotak kosong pada slide-slide
+                      berikutnya!
+                    </li>
+                  </ul>
+                </div>
+                <div>
+                  <div class="image-wrapper">
+                    <img
+                      src="https://media.suara.com/pictures/653x366/2025/05/27/66961-makna-prosesi-pernikahan-adat-jawa.jpg"
+                      alt="Makna prosesi pernikahan adat jawa"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 3: Question 1 -->
+        <div class="slide-wrapper">
+          <div class="slide-container" id="slide3">
+            <h2 class="slide-title">Soal 1 dari 15</h2>
+            <div class="content-area">
+              <div class="tile theme-pink">
+                <div class="icon">
+                  <i class="fa-solid fa-face-frown-open"></i>
+                </div>
+                <h3>Pertanyaan 1</h3>
+                <p>Jatuh ke depan hingga terjerembab/mencium tanah.</p>
+                <div class="clue-box" data-answer="NYUNGSEP">
+                  <span class="letter">N</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >U</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >G</span
+                  ><input
+                    type="text"
+                    maxlength="1"
+                    class="letter blank"
+                  /><input
+                    type="text"
+                    maxlength="1"
+                    class="letter blank"
+                  /><span class="letter">P</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 4: Question 2 -->
+        <div class="slide-wrapper">
+          <div class="slide-container" id="slide4">
+            <h2 class="slide-title">Soal 2 dari 15</h2>
+            <div class="content-area">
+              <div class="tile theme-blue">
+                <div class="icon"><i class="fa-solid fa-user-injured"></i></div>
+                <h3>Pertanyaan 2</h3>
+                <p>Jatuh ke belakang, punggung atau kepala membentur lantai.</p>
+                <div class="clue-box" data-answer="NGGEBLAG">
+                  <span class="letter">N</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >G</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >B</span
+                  ><input
+                    type="text"
+                    maxlength="1"
+                    class="letter blank"
+                  /><input
+                    type="text"
+                    maxlength="1"
+                    class="letter blank"
+                  /><span class="letter">G</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 5: Question 3 -->
+        <div class="slide-wrapper">
+          <div class="slide-container" id="slide5">
+            <h2 class="slide-title">Soal 3 dari 15</h2>
+            <div class="content-area">
+              <div class="tile theme-yellow">
+                <div class="icon"><i class="fa-solid fa-shoe-prints"></i></div>
+                <h3>Pertanyaan 3</h3>
+                <p>Jalan buru-buru, eh kaki malah menabrak batu.</p>
+                <div class="clue-box" data-answer="KESANDUNG">
+                  <span class="letter">K</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >S</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >N</span
+                  ><input
+                    type="text"
+                    maxlength="1"
+                    class="letter blank"
+                  /><input
+                    type="text"
+                    maxlength="1"
+                    class="letter blank"
+                  /><input
+                    type="text"
+                    maxlength="1"
+                    class="letter blank"
+                  /><span class="letter">G</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 6: Question 4 -->
+        <div class="slide-wrapper">
+          <div class="slide-container" id="slide6">
+            <h2 class="slide-title">Soal 4 dari 15</h2>
+            <div class="content-area">
+              <div class="tile theme-green">
+                <div class="icon"><i class="fa-solid fa-soap"></i></div>
+                <h3>Pertanyaan 4</h3>
+                <p>Lantai baru dipel, kamu lewat lalu tergelincir jatuh.</p>
+                <div class="clue-box" data-answer="KEPLESET">
+                  <span class="letter">K</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >P</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >E</span
+                  ><input
+                    type="text"
+                    maxlength="1"
+                    class="letter blank"
+                  /><input
+                    type="text"
+                    maxlength="1"
+                    class="letter blank"
+                  /><span class="letter">T</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 7: Question 5 -->
+        <div class="slide-wrapper">
+          <div class="slide-container" id="slide7">
+            <h2 class="slide-title">Soal 5 dari 15</h2>
+            <div class="content-area">
+              <div class="tile theme-purple">
+                <div class="icon"><i class="fa-solid fa-stairs"></i></div>
+                <h3>Pertanyaan 5</h3>
+                <p>
+                  Jatuh dari tangga atau tebing, lalu berputar-putar ke bawah.
+                </p>
+                <div class="clue-box" data-answer="NGGLUNDUNG">
+                  <span class="letter">N</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >G</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >U</span
+                  ><input
+                    type="text"
+                    maxlength="1"
+                    class="letter blank"
+                  /><input
+                    type="text"
+                    maxlength="1"
+                    class="letter blank"
+                  /><input
+                    type="text"
+                    maxlength="1"
+                    class="letter blank"
+                  /><span class="letter">N</span><span class="letter">G</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 8: Question 6 -->
+        <div class="slide-wrapper">
+          <div class="slide-container" id="slide8">
+            <h2 class="slide-title">Soal 6 dari 15</h2>
+            <div class="content-area">
+              <div class="tile theme-pink">
+                <div class="icon"><i class="fa-solid fa-road-spikes"></i></div>
+                <h3>Pertanyaan 6</h3>
+                <p>
+                  Lagi asik jalan, kaki tiba-tiba masuk ke lubang di jalanan.
+                </p>
+                <div class="clue-box" data-answer="KEJEGLONG">
+                  <span class="letter">K</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >J</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >G</span
+                  ><input
+                    type="text"
+                    maxlength="1"
+                    class="letter blank"
+                  /><input
+                    type="text"
+                    maxlength="1"
+                    class="letter blank"
+                  /><input
+                    type="text"
+                    maxlength="1"
+                    class="letter blank"
+                  /><span class="letter">G</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 9: Question 7 -->
+        <div class="slide-wrapper">
+          <div class="slide-container" id="slide9">
+            <h2 class="slide-title">Soal 7 dari 15</h2>
+            <div class="content-area">
+              <div class="tile theme-blue">
+                <div class="icon"><i class="fa-solid fa-water"></i></div>
+                <h3>Pertanyaan 7</h3>
+                <p>
+                  Niat memancing, eh hilang keseimbangan dan jatuh masuk sungai.
+                </p>
+                <div class="clue-box" data-answer="KEJEGUR">
+                  <span class="letter">K</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >J</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >G</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >R</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 10: Question 8 -->
+        <div class="slide-wrapper">
+          <div class="slide-container" id="slide10">
+            <h2 class="slide-title">Soal 8 dari 15</h2>
+            <div class="content-area">
+              <div class="tile theme-yellow">
+                <div class="icon"><i class="fa-solid fa-motorcycle"></i></div>
+                <h3>Pertanyaan 8</h3>
+                <p>Jatuh dari motor, lalu terseret meluncur di atas aspal.</p>
+                <div class="clue-box" data-answer="NDLOSOR">
+                  <span class="letter">N</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >L</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >S</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >R</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 11: Question 9 -->
+        <div class="slide-wrapper">
+          <div class="slide-container" id="slide11">
+            <h2 class="slide-title">Soal 9 dari 15</h2>
+            <div class="content-area">
+              <div class="tile theme-green">
+                <div class="icon"><i class="fa-solid fa-socks"></i></div>
+                <h3>Pertanyaan 9</h3>
+                <p>
+                  Jatuh karena kakimu terbelit tali, sarung, atau kakimu
+                  sendiri.
+                </p>
+                <div class="clue-box" data-answer="KESERIMPET">
+                  <span class="letter">K</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >S</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >R</span
+                  ><input
+                    type="text"
+                    maxlength="1"
+                    class="letter blank"
+                  /><input
+                    type="text"
+                    maxlength="1"
+                    class="letter blank"
+                  /><span class="letter">P</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >T</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 12: Question 10 -->
+        <div class="slide-wrapper">
+          <div class="slide-container" id="slide12">
+            <h2 class="slide-title">Soal 10 dari 15</h2>
+            <div class="content-area">
+              <div class="tile theme-purple">
+                <div class="icon"><i class="fa-solid fa-apple-whole"></i></div>
+                <h3>Pertanyaan 10</h3>
+                <p>
+                  Jatuh lurus dari atas ke bawah (seperti mangga matang atau
+                  koin dari saku).
+                </p>
+                <div class="clue-box" data-answer="CEBLOK">
+                  <span class="letter">C</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >B</span
+                  ><input
+                    type="text"
+                    maxlength="1"
+                    class="letter blank"
+                  /><input
+                    type="text"
+                    maxlength="1"
+                    class="letter blank"
+                  /><span class="letter">K</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 13: Question 11 -->
+        <div class="slide-wrapper">
+          <div class="slide-container" id="slide13">
+            <h2 class="slide-title">Soal 11 dari 15</h2>
+            <div class="content-area">
+              <div class="tile theme-pink">
+                <div class="icon"><i class="fa-solid fa-truck-pickup"></i></div>
+                <h3>Pertanyaan 11</h3>
+                <p>
+                  Barang atau orang yang jatuh dengan posisi miring/terguling ke
+                  samping.
+                </p>
+                <div class="clue-box" data-answer="NGGLIMPANG">
+                  <span class="letter">N</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >G</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >I</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >P</span
+                  ><input
+                    type="text"
+                    maxlength="1"
+                    class="letter blank"
+                  /><input
+                    type="text"
+                    maxlength="1"
+                    class="letter blank"
+                  /><span class="letter">G</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 14: Question 12 -->
+        <div class="slide-wrapper">
+          <div class="slide-container" id="slide14">
+            <h2 class="slide-title">Soal 12 dari 15</h2>
+            <div class="content-area">
+              <div class="tile theme-blue">
+                <div class="icon"><i class="fa-solid fa-glass-water"></i></div>
+                <h3>Pertanyaan 12</h3>
+                <p>
+                  Benda licin yang tiba-tiba terlepas dari genggaman dan
+                  terjatuh.
+                </p>
+                <div class="clue-box" data-answer="MRUCUT">
+                  <span class="letter">M</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >U</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >U</span
+                  ><span class="letter">T</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 15: Question 13 -->
+        <div class="slide-wrapper">
+          <div class="slide-container" id="slide15">
+            <h2 class="slide-title">Soal 13 dari 15</h2>
+            <div class="content-area">
+              <div class="tile theme-yellow">
+                <div class="icon"><i class="fa-solid fa-leaf"></i></div>
+                <h3>Pertanyaan 13</h3>
+                <p>
+                  Bunga atau daun-daun kering yang jatuh berguguran dalam jumlah
+                  banyak.
+                </p>
+                <div class="clue-box" data-answer="GOGROK">
+                  <span class="letter">G</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >G</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >O</span
+                  ><span class="letter">K</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 16: Question 14 -->
+        <div class="slide-wrapper">
+          <div class="slide-container" id="slide16">
+            <h2 class="slide-title">Soal 14 dari 15</h2>
+            <div class="content-area">
+              <div class="tile theme-green">
+                <div class="icon"><i class="fa-solid fa-chair"></i></div>
+                <h3>Pertanyaan 14</h3>
+                <p>
+                  Jatuh dalam posisi langsung terduduk dengan pantat berbentur
+                  keras.
+                </p>
+                <div class="clue-box" data-answer="MAK JLEG">
+                  <span class="letter">M</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >K</span
+                  >
+                  <span class="letter space"></span>
+                  <span class="letter">J</span
+                  ><input
+                    type="text"
+                    maxlength="1"
+                    class="letter blank"
+                  /><input
+                    type="text"
+                    maxlength="1"
+                    class="letter blank"
+                  /><span class="letter">G</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 17: Question 15 -->
+        <div class="slide-wrapper">
+          <div class="slide-container" id="slide17">
+            <h2 class="slide-title">Soal 15 dari 15</h2>
+            <div class="content-area">
+              <div class="tile theme-purple">
+                <div class="icon"><i class="fa-solid fa-tree"></i></div>
+                <h3>Pertanyaan 15</h3>
+                <p>Apes banget, kamu jatuh gara-gara tertimpa pohon tumbang.</p>
+                <div class="clue-box" data-answer="KRUBUHAN">
+                  <span class="letter">K</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >U</span
+                  ><input type="text" maxlength="1" class="letter blank" /><span
+                    class="letter"
+                    >U</span
+                  ><input
+                    type="text"
+                    maxlength="1"
+                    class="letter blank"
+                  /><input
+                    type="text"
+                    maxlength="1"
+                    class="letter blank"
+                  /><span class="letter">N</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 18: Submit Action Slide -->
+        <div class="slide-wrapper">
+          <div class="slide-container" id="slide18">
+            <div class="section-title-layout">
+              <hr />
+              <h2>Udah Diisi Semua?</h2>
+              <p style="margin-bottom: 30px">
+                Yuk kita koreksi jawabanmu dan lihat seberapa tinggi tingkat
+                <i>medok</i>-mu!
+              </p>
+              <button id="btn-cek-skor" class="btn-submit">
+                <i class="fa-solid fa-check-double"></i> Cek Skor & Kunci
+                Jawaban
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==========================================
+                 HIDDEN RESULTS SECTION: Added dynamically to track 
+                 ========================================== -->
+
+        <!-- Slide 19: Answer Key (Hidden Initially) -->
+        <div class="slide-wrapper result-slide hidden-slide">
+          <div class="slide-container" id="slide19">
+            <h2 class="slide-title">Kunci Jawaban</h2>
+            <div class="content-area">
+              <div class="two-column tiled">
+                <div>
+                  <h3>Jawaban 1 - 8</h3>
+                  <ol class="answer-list">
+                    <li><strong>NYUNGSEP</strong> (ke depan)</li>
+                    <li><strong>NGGEBLAG</strong> (ke belakang)</li>
+                    <li><strong>KESANDUNG</strong> (menabrak batu)</li>
+                    <li><strong>KEPLESET</strong> (tergelincir)</li>
+                    <li><strong>NGGLUNDUNG</strong> (berguling ke bawah)</li>
+                    <li><strong>KEJEGLONG</strong> (masuk lubang)</li>
+                    <li><strong>KEJEGUR</strong> (masuk air)</li>
+                    <li><strong>NDLOSOR</strong> (meluncur di aspal)</li>
+                  </ol>
+                </div>
+                <div>
+                  <h3>Jawaban 9 - 15</h3>
+                  <ol class="answer-list" start="9">
+                    <li><strong>KESERIMPET</strong> (terbelit kaki/sarung)</li>
+                    <li><strong>CEBLOK</strong> (jatuh dari atas)</li>
+                    <li><strong>NGGLIMPANG</strong> (terguling ke samping)</li>
+                    <li><strong>MRUCUT</strong> (terlepas dari tangan)</li>
+                    <li><strong>GOGROK</strong> (berguguran massal)</li>
+                    <li><strong>MAK JLEG</strong> (terduduk keras)</li>
+                    <li><strong>KRUBUHAN</strong> (tertimpa)</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 20: Scoring System (Hidden Initially) -->
+        <div class="slide-wrapper result-slide hidden-slide">
+          <div class="slide-container" id="slide20">
+            <h2 class="slide-title">Hasil Klasifikasi Skormu</h2>
+            <div class="content-area">
+              <div class="tiled-content" id="tier-cards">
+                <div class="image-tile" id="tier-bule">
+                  <div class="image-wrapper">
+                    <img
+                      src="https://media.suara.com/pictures/653x366/2026/02/21/90339-ilustrasi-bule-kesasar.jpg"
+                      alt="Turis Bule Kesasar"
+                    />
+                  </div>
+                  <h3>Bule Kesasar</h3>
+                  <p>
+                    <strong>Betul 1 - 5</strong><br />Wah, kamu pasti sering
+                    bingung dengerin istilah ini. Gapapa, pelan-pelan belajar
+                    ya!
+                  </p>
+                </div>
+                <div class="image-tile" id="tier-blasteran">
+                  <div class="image-wrapper">
+                    <img
+                      src="https://media.suara.com/pictures/653x366/2026/02/21/32006-ilustrasi-blasteran-jawa.jpg"
+                      alt="Blasteran Jawa"
+                    />
+                  </div>
+                  <h3>Blasteran Jawa</h3>
+                  <p>
+                    <strong>Betul 6 - 10</strong><br />Lumayan paham lah ya!
+                    Walau kadang masih suka ketuker antara kejeglong dan
+                    kejegur.
+                  </p>
+                </div>
+                <div class="image-tile" id="tier-jowo">
+                  <div class="image-wrapper">
+                    <img
+                      src="https://media.suara.com/pictures/653x366/2025/09/17/19766-ilustrasi-foto-prewedding-dengan-adat-jawa.jpg"
+                      alt="Pria Jawa memakai blangkon"
+                    />
+                  </div>
+                  <h3>Wong Jowo Tulen</h3>
+                  <p>
+                    <strong>Betul 11 - 15</strong><br />Medok pol! Kamu pasti
+                    udah hafal betul pedihnya mrucut sampe nggeblag!
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 21: Outro (Hidden Initially) -->
+        <div class="slide-wrapper result-slide hidden-slide">
+          <div class="slide-container" id="slide21">
+            <div class="qa-layout">
+              <h2>Skor Akhirmu:</h2>
+              <p>
+                Kamu berhasil menjawab dengan benar
+                <span class="score-highlight" id="final-score-display">0</span>
+                dari 15 pertanyaan!
+              </p>
+              <p style="margin-top: 20px; color: #64748b; font-size: 20px">
+                Terima kasih sudah ikut bermain melestarikan istilah bahasa
+                daerah!
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- End of Slider Track -->
+    </div>
+    <!-- End of Slider Viewport -->
+
+    <!-- Navigation Bar Floating di Bawah -->
+    <div class="nav-controls">
+      <button id="btn-prev" class="nav-btn">
+        <i class="fa-solid fa-chevron-left"></i> <span>Sebelumnya</span>
+      </button>
+      <span id="slide-indicator">1 / 18</span>
+      <button id="btn-next" class="nav-btn">
+        <span>Selanjutnya</span> <i class="fa-solid fa-chevron-right"></i>
+      </button>
+    </div>
+
+    <!-- JavaScript for Interactivity & Slider -->
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        // --- 1. SLIDER LOGIC ---
+        let currentSlideIndex = 0;
+        const track = document.getElementById("slider-track");
+        const btnPrev = document.getElementById("btn-prev");
+        const btnNext = document.getElementById("btn-next");
+        const indicator = document.getElementById("slide-indicator");
+
+        function updateSlider() {
+          // Hanya hitung slide yang tidak disembunyikan
+          const activeSlides = document.querySelectorAll(
+            ".slide-wrapper:not(.hidden-slide)",
+          );
+
+          if (currentSlideIndex >= activeSlides.length) {
+            currentSlideIndex = activeSlides.length - 1;
+          }
+
+          track.style.transform = `translateX(-${currentSlideIndex * 100}vw)`;
+          indicator.innerText = `${currentSlideIndex + 1} / ${activeSlides.length}`;
+
+          btnPrev.disabled = currentSlideIndex === 0;
+          btnNext.disabled = currentSlideIndex === activeSlides.length - 1;
+        }
+
+        btnPrev.addEventListener("click", () => {
+          if (currentSlideIndex > 0) {
+            currentSlideIndex--;
+            updateSlider();
+          }
+        });
+
+        btnNext.addEventListener("click", () => {
+          const activeSlides = document.querySelectorAll(
+            ".slide-wrapper:not(.hidden-slide)",
+          );
+          if (currentSlideIndex < activeSlides.length - 1) {
+            currentSlideIndex++;
+            updateSlider();
+          }
+        });
+
+        // Navigasi menggunakan tombol keyboard (Kanan/Kiri)
+        document.addEventListener("keydown", (e) => {
+          // Nonaktifkan slide saat sedang mengetik di dalam kotak input
+          if (e.target.tagName === "INPUT") return;
+          if (e.key === "ArrowLeft") btnPrev.click();
+          if (e.key === "ArrowRight") btnNext.click();
+        });
+
+        // Inisialisasi awal
+        updateSlider();
+
+        // --- 2. INPUT KOTAK KOSONG LOGIC ---
+        const clueBoxes = document.querySelectorAll(".clue-box");
+
+        clueBoxes.forEach((box) => {
+          const inputs = box.querySelectorAll("input.letter");
+
+          inputs.forEach((input, index) => {
+            input.addEventListener("input", (e) => {
+              // Paksa huruf besar
+              input.value = input.value.toUpperCase();
+              // Pindah otomatis ke kotak selanjutnya
+              if (input.value && index < inputs.length - 1) {
+                inputs[index + 1].focus();
+              }
+            });
+
+            input.addEventListener("keydown", (e) => {
+              // Pindah kembali otomatis jika menekan backspace
+              if (e.key === "Backspace" && !input.value && index > 0) {
+                inputs[index - 1].focus();
+              }
+            });
+          });
+        });
+
+        // --- 3. SUBMIT & SCORING LOGIC ---
+        const btnSubmit = document.getElementById("btn-cek-skor");
+
+        btnSubmit.addEventListener("click", () => {
+          let totalScore = 0;
+          const allClueBoxes = document.querySelectorAll(".clue-box");
+
+          allClueBoxes.forEach((box) => {
+            const expectedWord = box.getAttribute("data-answer");
+            let userWord = "";
+            const children = box.children;
+
+            // Baca isi setiap kotak
+            for (let i = 0; i < children.length; i++) {
+              let el = children[i];
+              if (
+                el.tagName === "SPAN" &&
+                el.classList.contains("letter") &&
+                !el.classList.contains("space")
+              ) {
+                userWord += el.innerText.trim();
+              } else if (el.tagName === "INPUT") {
+                userWord += (el.value || " ").toUpperCase();
+              } else if (el.classList.contains("space")) {
+                userWord += " ";
+              }
+            }
+
+            // Validasi Jawaban
+            const isCorrect = userWord === expectedWord;
+            if (isCorrect) totalScore++;
+
+            // Beri warna Hijau (benar) / Merah (salah)
+            for (let i = 0; i < children.length; i++) {
+              let el = children[i];
+              if (el.tagName === "INPUT") {
+                el.disabled = true; // Kunci input
+                if (isCorrect) el.classList.add("correct");
+                else el.classList.add("incorrect");
+              }
+            }
+          });
+
+          // Tampilkan hasil skor di slide ke-21
+          document.getElementById("final-score-display").innerText = totalScore;
+
+          // Memunculkan efek visual pada tier (Bule/Blasteran/Jowo)
+          const tierBule = document.getElementById("tier-bule");
+          const tierBlasteran = document.getElementById("tier-blasteran");
+          const tierJowo = document.getElementById("tier-jowo");
+
+          [tierBule, tierBlasteran, tierJowo].forEach((el) => {
+            el.style.opacity = "0.4";
+            el.style.transform = "scale(0.95)";
+          });
+
+          if (totalScore >= 11) {
+            tierJowo.style.opacity = "1";
+            tierJowo.style.transform = "scale(1.05)";
+            tierJowo.style.borderColor = "#10B981";
+          } else if (totalScore >= 6) {
+            tierBlasteran.style.opacity = "1";
+            tierBlasteran.style.transform = "scale(1.05)";
+            tierBlasteran.style.borderColor = "#38BDF8";
+          } else {
+            tierBule.style.opacity = "1";
+            tierBule.style.transform = "scale(1.05)";
+            tierBule.style.borderColor = "#FB7185";
+          }
+
+          // 1. Munculkan Slide Hasil yang awalnya tersembunyi
+          document.querySelectorAll(".result-slide").forEach((el) => {
+            el.classList.remove("hidden-slide");
+          });
+
+          // 2. Ubah Teks Tombol di Slide 18
+          btnSubmit.style.display = "none";
+          document.querySelector("#slide18 h2").innerText = "Kuis Selesai!";
+          document.querySelector("#slide18 p").innerText =
+            "Silakan geser terus ke kanan untuk melihat hasilmu.";
+
+          // 3. Otomatis pindahkan layar ke Slide Kunci Jawaban (Slide 19)
+          currentSlideIndex++;
+          updateSlider();
+        });
+      });
+    </script>
+    <script
+      type="module"
+      src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+      integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
+      data-cf-beacon='{"version":"2024.11.0","token":"c619f1f9647b4599be7ee5691cf8a72f","spa":2}'
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>
