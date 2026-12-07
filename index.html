@@ -530,20 +530,21 @@
         <div id="navPlaceholder"></div>
 
         <div
-          class="flex flex-col gap-2 sm:flex-row items-start justify-between w-full mt-16 md:mt-8 lg:px-10 xl:px-24"
+          class="flex gap-5 flex-row items-start justify-between w-full mt-16 md:mt-8 lg:px-10 xl:px-24"
         >
-          <div>
-            <h1 class="text-lg font-semibold text-white mb-1 leading-tight">
-              Suara.com Ad Banner Inventory
-            </h1>
+          <div class="w-1/2">
+            <p class="text-base font-semibold text-white mb-1 leading-tight">
+              Periode Data
+            </p>
 
             <p class="text-sm text-white/80">
-              Periode Data <span id="period-range"></span>
+              <span id="period-range"></span> (<span id="period-days" class="text-sm text-white/80"></span>)
             </p>
-            <span id="period-days" class="text-sm text-white/80"></span>
+           
           </div>
 
-          <div class="sm:text-right">
+          <div class="text-right w-1/2 ">
+
             <p id="updated" class="text-sm text-white/80"></p>
           </div>
         </div>
@@ -5554,14 +5555,14 @@
       <div class="fixed lg:hidden z-50 right-4 bottom-4">
         <div
           id="floatingMenuDropdown"
-          class="hidden absolute bottom-full right-0 mb-3 w-[280px] rounded-4xl p-1 bg-white/70 backdrop-blur-xl shadow-xl border border-white overflow-hidden"
+          class="hidden absolute bottom-full right-0 mb-3 w-[280px] rounded-3xl p-1 bg-white/70 backdrop-blur-xl shadow-xl border border-white overflow-hidden"
         >
-          <ul class="flex flex-col items-center">
+          <ul class="flex flex-col gap-2 items-center">
             <li class="w-full">
               <a
                 href="#desktop"
                 data-target="desktop"
-                class="mobile-nav-link flex text-center justify-center w-full rounded-4xl gap-3 items-center px-5 py-4 text-item transition-colors mobile-active-nav:bg-gradient-to-r mobile-active-nav:from-merah mobile-active-nav:to-biru mobile-active-nav:shadow-sm mobile-active-nav:text-white"
+                class="mobile-nav-link flex text-center justify-center w-full rounded-4xl gap-3 items-center px-5 py-2.5 text-item transition-colors mobile-active-nav:bg-gradient-to-r mobile-active-nav:from-merah mobile-active-nav:to-biru mobile-active-nav:shadow-sm mobile-active-nav:text-white"
                 ><svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="18"
@@ -5581,7 +5582,7 @@
               <a
                 href="#mobile"
                 data-target="mobile"
-                class="mobile-nav-link flex text-center justify-center w-full rounded-4xl gap-3 items-center px-5 py-4 text-item transition-colors mobile-active-nav:bg-gradient-to-r mobile-active-nav:from-merah mobile-active-nav:to-biru mobile-active-nav:shadow-sm mobile-active-nav:text-white"
+                class="mobile-nav-link flex text-center justify-center w-full rounded-4xl gap-3 items-center px-5  py-2.5 text-item transition-colors mobile-active-nav:bg-gradient-to-r mobile-active-nav:from-merah mobile-active-nav:to-biru mobile-active-nav:shadow-sm mobile-active-nav:text-white"
                 ><svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="18"
@@ -5602,7 +5603,7 @@
               <a
                 href="#article"
                 data-target="article"
-                class="mobile-nav-link flex text-center justify-center w-full rounded-4xl gap-3 items-center px-5 py-4 text-item transition-colors mobile-active-nav:bg-gradient-to-r mobile-active-nav:from-merah mobile-active-nav:to-biru mobile-active-nav:shadow-sm mobile-active-nav:text-white"
+                class="mobile-nav-link flex text-center justify-center w-full rounded-4xl gap-3 items-center px-5  py-2.5 text-item transition-colors mobile-active-nav:bg-gradient-to-r mobile-active-nav:from-merah mobile-active-nav:to-biru mobile-active-nav:shadow-sm mobile-active-nav:text-white"
                 ><svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="18"
@@ -5626,7 +5627,7 @@
               <a
                 href="#premium"
                 data-target="premium"
-                class="mobile-nav-link flex text-center justify-center w-full rounded-4xl gap-3 items-center px-5 py-4 text-item transition-colors mobile-active-nav:bg-gradient-to-r mobile-active-nav:from-merah mobile-active-nav:to-biru mobile-active-nav:shadow-sm mobile-active-nav:text-white"
+                class="mobile-nav-link flex text-center justify-center w-full rounded-4xl gap-3 items-center px-5  py-2.5 text-item transition-colors mobile-active-nav:bg-gradient-to-r mobile-active-nav:from-merah mobile-active-nav:to-biru mobile-active-nav:shadow-sm mobile-active-nav:text-white"
                 ><svg
                   xmlns="http://www.w3.org/2000/svg"
                   viewBox="0 0 576 512"
@@ -5646,7 +5647,7 @@
               <a
                 href="#sosmed"
                 data-target="sosmed"
-                class="mobile-nav-link flex text-center justify-center w-full rounded-4xl gap-3 items-center px-5 py-4 text-item transition-colors mobile-active-nav:bg-gradient-to-r mobile-active-nav:from-merah mobile-active-nav:to-biru mobile-active-nav:shadow-sm mobile-active-nav:text-white"
+                class="mobile-nav-link flex text-center justify-center w-full rounded-4xl gap-3 items-center px-5  py-2.5 text-item transition-colors mobile-active-nav:bg-gradient-to-r mobile-active-nav:from-merah mobile-active-nav:to-biru mobile-active-nav:shadow-sm mobile-active-nav:text-white"
                 ><svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="18"
@@ -5676,7 +5677,7 @@
                 type="button"
                 id="mobileCreativeBtn"
                 aria-expanded="false"
-                class="flex justify-center w-full rounded-4xl gap-3 items-center px-5 py-4 text-item transition-colors"
+                class="flex justify-center w-full rounded-4xl gap-3 items-center px-5  py-2.5 text-item transition-colors"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -5713,7 +5714,7 @@
                   <a
                     href="#creative-quiz"
                     data-target="creative-quiz"
-                    class="mobile-nav-link flex justify-center items-center gap-2 w-full rounded-3xl px-5 py-3 text-item transition-colors"
+                    class="mobile-nav-link flex justify-center items-center gap-2 w-full rounded-3xl px-5  py-2.5 text-item transition-colors"
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
@@ -5733,7 +5734,7 @@
                   <a
                     href="#creative-polling"
                     data-target="creative-polling"
-                    class="mobile-nav-link flex justify-center items-center gap-2 w-full rounded-3xl px-5 py-3 text-item transition-colors"
+                    class="mobile-nav-link flex justify-center items-center gap-2 w-full rounded-3xl px-5 py-2.5 text-item transition-colors"
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
@@ -5753,7 +5754,7 @@
                   <a
                     href="#creative-game"
                     data-target="creative-game"
-                    class="mobile-nav-link flex justify-center items-center gap-2 w-full rounded-3xl px-5 py-3 text-item transition-colors"
+                    class="mobile-nav-link flex justify-center items-center gap-2 w-full rounded-3xl px-5  py-2.5 text-item transition-colors"
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
