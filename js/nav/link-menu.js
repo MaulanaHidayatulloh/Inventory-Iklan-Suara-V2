@@ -2,35 +2,33 @@ const navLinks = document.querySelectorAll(".nav-link");
 const mobileNavLinks = document.querySelectorAll(".mobile-nav-link");
 const sections = document.querySelectorAll("main section[id]");
 
+function goToSection(id) {
+  const wasSearching = typeof resetSearch === "function" && resetSearch();
+
+  const scroll = () =>
+    document
+      .getElementById(id)
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  // kalau baru reset, tunggu DOM selesai tampil dulu
+  if (wasSearching) {
+    requestAnimationFrame(() => requestAnimationFrame(scroll));
+  } else {
+    scroll();
+  }
+}
+
 navLinks.forEach((link) => {
   link.addEventListener("click", (e) => {
     e.preventDefault();
-
-    const targetId = link.getAttribute("data-target");
-    const targetSection = document.getElementById(targetId);
-
-    if (targetSection) {
-      targetSection.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-    }
+    goToSection(link.getAttribute("data-target"));
   });
 });
 
 mobileNavLinks.forEach((link) => {
   link.addEventListener("click", (e) => {
     e.preventDefault();
-
-    const targetId = link.getAttribute("data-target");
-    const targetSection = document.getElementById(targetId);
-
-    if (targetSection) {
-      targetSection.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-    }
+    goToSection(link.getAttribute("data-target"));
   });
 });
 
@@ -64,9 +62,6 @@ const observer = new IntersectionObserver(
   },
   {
     threshold: 0,
-    // Garis pemicu "aktif" ditaruh di sekitar tengah layar,
-    // jadi gak kepengaruh setinggi apapun section-nya
-    // (penting buat section panjang & buat layar mobile yg pendek).
     rootMargin: "-45% 0px -50% 0px",
   },
 );
@@ -133,9 +128,7 @@ document.addEventListener("keydown", (e) => {
 menu.querySelectorAll("a").forEach((a) =>
   a.addEventListener("click", (e) => {
     e.preventDefault();
-    document
-      .getElementById(a.dataset.target)
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    goToSection(a.dataset.target);
     toggleDropdown(false);
   }),
 );
@@ -155,13 +148,21 @@ const sectionsDropdown = dropdownIds
 
 const visible = new Set();
 
+const mobileCreativeBtn = document.getElementById("mobileCreativeBtn");
+const mobileCreativeList = document.getElementById("mobileCreativeList");
+const mobileCreativeArrow = document.getElementById("mobileCreativeArrow");
+const mobileCreativeLinks = mobileCreativeList.querySelectorAll("a");
+
 function updateParentActive() {
   btn.classList.toggle("is-active", visible.size > 0);
-  mobileCreativeBtn.classList.toggle("is-active", visible.size > 0); // <- tambah ini
+  mobileCreativeBtn.classList.toggle("is-active", visible.size > 0);
 
   menu.querySelectorAll("a").forEach((a) => {
-    const on = visible.has(a.dataset.target);
-    a.classList.toggle("is-active-item", on);
+    a.classList.toggle("is-active-item", visible.has(a.dataset.target));
+  });
+
+  mobileCreativeLinks.forEach((a) => {
+    a.classList.toggle("is-active-item", visible.has(a.dataset.target));
   });
 }
 
@@ -173,17 +174,12 @@ const spy = new IntersectionObserver(
     });
     updateParentActive();
   },
-  { rootMargin: "-40% 0px -50% 0px" }, // aktif saat section ada di sekitar tengah layar
+  { rootMargin: "-40% 0px -50% 0px" },
 );
 
 sectionsDropdown.forEach((s) => spy.observe(s));
 
-// dropdown mobile
-
-const mobileCreativeBtn = document.getElementById("mobileCreativeBtn");
-const mobileCreativeList = document.getElementById("mobileCreativeList");
-const mobileCreativeArrow = document.getElementById("mobileCreativeArrow");
-
+// accordion mobile
 function toggleMobileCreative(open) {
   mobileCreativeList.classList.toggle("hidden", !open);
   mobileCreativeList.classList.toggle("flex", open);
@@ -194,3 +190,12 @@ function toggleMobileCreative(open) {
 mobileCreativeBtn.addEventListener("click", () => {
   toggleMobileCreative(mobileCreativeList.classList.contains("hidden"));
 });
+
+// aktifkan item langsung saat diklik (mobile)
+mobileCreativeLinks.forEach((a) =>
+  a.addEventListener("click", () => {
+    visible.clear();
+    visible.add(a.dataset.target);
+    updateParentActive();
+  }),
+);

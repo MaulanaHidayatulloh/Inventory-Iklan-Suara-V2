@@ -13,6 +13,10 @@ function filterCards(keyword) {
   let firstMatch = null;
   let matchCount = 0;
 
+  const creativeCount = window.creativeSearch
+    ? window.creativeSearch.filter(keyword)
+    : 0;
+
   cards.forEach((card) => {
     const title = card.querySelector("h2")?.textContent.toLowerCase() || "";
     const isMatch = title.includes(keyword);
@@ -28,18 +32,17 @@ function filterCards(keyword) {
     card.classList.remove("highlight-animate");
   });
 
-  const isEmptyResult = keyword !== "" && matchCount === 0;
-
-  // sembunyiin SEMUA section produk + tampilin pesan kalau hasil kosong total
+  const isEmptyResult =
+    keyword !== "" && matchCount === 0 && creativeCount === 0;
   productSections.forEach((section) => {
+    if (section.id.startsWith("creative-")) return; // diatur creativeSearch
     section.classList.toggle("hidden", isEmptyResult);
   });
   noResultsMessage.classList.toggle("hidden", !isEmptyResult);
 
-  // kalau nggak kosong total, cek per-section: sembunyiin section yang
-  // nggak punya card match sama sekali (misal keyword cuma nyangkut di Desktop)
   if (keyword && !isEmptyResult) {
     productSections.forEach((section) => {
+      if (section.id.startsWith("creative-")) return;
       const hasMatchInSection = Array.from(
         section.querySelectorAll(".product-card"),
       ).some((card) => !card.classList.contains("hidden"));
@@ -64,18 +67,33 @@ function filterCards(keyword) {
 
     observer.observe(firstMatch);
     firstMatch.scrollIntoView({ behavior: "smooth", block: "center" });
+  } else if (keyword && creativeCount > 0) {
+    // hanya creative yang cocok: scroll ke section creative pertama yang tampil
+    document
+      .querySelector('section[id^="creative-"]:not(.hidden)')
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 }
-
 function showAllCards() {
+  window.creativeSearch?.filter("");
+
   cards.forEach((card) => {
     card.classList.remove("hidden");
     card.classList.remove("highlight-animate");
   });
   productSections.forEach((section) => {
+    if (section.id.startsWith("creative-")) return;
     section.classList.remove("hidden");
   });
   noResultsMessage.classList.add("hidden");
+}
+
+function resetSearch() {
+  if (!searchInputEl.value && !searchScrollInput.value) return false;
+  searchInputEl.value = "";
+  searchScrollInput.value = "";
+  showAllCards();
+  return true; // true = tadi memang sedang mencari
 }
 
 searchSubmitBtn.addEventListener("click", (e) => {

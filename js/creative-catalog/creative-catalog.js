@@ -235,8 +235,10 @@
       { path: "game/ramadan-trivia/index.html" },
     ],
   };
+  const CREATIVE_CATEGORIES = ["quiz", "polling", "game"];
   const CREATIVE_PAGE_SIZE = 6;
   const creativePages = { quiz: 1 };
+  let creativeKeyword = "";
 
   function creativeTitle(path) {
     const parts = path.split("/").filter(Boolean);
@@ -255,6 +257,17 @@
       .trim();
   }
 
+  function getCreativeItems(category) {
+    const items = CREATIVE_ITEMS[category] || [];
+    if (!creativeKeyword) return items;
+    return items.filter((item) => {
+      const title = creativeTitle(item.path).toLowerCase();
+      return (
+        title.includes(creativeKeyword) || category.includes(creativeKeyword)
+      );
+    });
+  }
+
   function creativeCard(item, index, category) {
     const url = CREATIVE_BUCKET_URL + "/" + item.path;
     const title = creativeTitle(item.path);
@@ -270,28 +283,46 @@
         })[char],
     );
     return `
-            <article class="creative-card">
-              <div class="creative-card-head">
-                <span class="creative-number">${String(index + 1).padStart(2, "0")}</span>
-                <h4 class="creative-title">${safeTitle}</h4>
-              </div>
-              <div class="creative-frame-wrap">
-                <iframe
-                  class="creative-frame creative-frame--${category}"
-                  src="${url}"
-                  title="${safeTitle}"
-                  loading="lazy"
-                  referrerpolicy="strict-origin-when-cross-origin"
-                  allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write"
-                ></iframe>
-              </div>
-            </article>`;
+      <article class="creative-card">
+        <div class="creative-card-head">
+          <span class="creative-number">${String(index + 1).padStart(2, "0")}</span>
+          <h4 class="creative-title">${safeTitle}</h4>
+        </div>
+        <div class="creative-frame-wrap">
+          <iframe
+            class="creative-frame creative-frame--${category}"
+            src="${url}"
+            title="${safeTitle}"
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write"
+          ></iframe>
+        </div>
+      </article>`;
   }
 
   function renderCreativeCategory(category) {
-    const items = CREATIVE_ITEMS[category] || [];
-    const currentPage = creativePages[category] || 1;
+    const items = getCreativeItems(category);
 
+    const cards = document.getElementById(`creative-${category}-cards`);
+    const count = document.getElementById(`creative-${category}-count`);
+    const pagination = document.getElementById(
+      `creative-${category}-pagination`,
+    );
+    const section = document.getElementById(`creative-${category}`);
+
+    if (!cards || !count) {
+      console.warn(`Creative ${category}: container tidak ditemukan.`);
+      return;
+    }
+
+    // page tidak boleh melebihi total setelah difilter
+    const totalPages = Math.max(
+      1,
+      Math.ceil(items.length / CREATIVE_PAGE_SIZE),
+    );
+    const currentPage = Math.min(creativePages[category] || 1, totalPages);
+    creativePages[category] = currentPage;
     const start = (currentPage - 1) * CREATIVE_PAGE_SIZE;
 
     const visibleItems =
@@ -299,20 +330,15 @@
         ? items.slice(start, start + CREATIVE_PAGE_SIZE)
         : items;
 
-    const cards = document.getElementById(`creative-${category}-cards`);
-
-    const count = document.getElementById(`creative-${category}-count`);
-
-    const pagination = document.getElementById(
-      `creative-${category}-pagination`,
-    );
-
-    if (!cards || !count) {
-      console.warn(`Creative ${category}: container tidak ditemukan.`);
-      return;
-    }
-
     count.textContent = `${items.length} Content`;
+
+    // sembunyikan section kalau hasil pencarian kosong
+    if (section) {
+      section.classList.toggle(
+        "hidden",
+        Boolean(creativeKeyword) && items.length === 0,
+      );
+    }
 
     cards.innerHTML = visibleItems
       .map((item, index) => creativeCard(item, start + index, category))
@@ -326,31 +352,29 @@
       return;
     }
 
-    const totalPages = Math.ceil(items.length / CREATIVE_PAGE_SIZE);
-
     pagination.innerHTML = `
-    <button
-      class="creative-page-btn"
-      type="button"
-      data-page="${currentPage - 1}"
-      ${currentPage === 1 ? "disabled" : ""}
-    >
-      ← Sebelumnya
-    </button>
+      <button
+        class="creative-page-btn"
+        type="button"
+        data-page="${currentPage - 1}"
+        ${currentPage === 1 ? "disabled" : ""}
+      >
+        ← Sebelumnya
+      </button>
 
-    <span class="creative-page-info">
-      Halaman ${currentPage} dari ${totalPages}
-    </span>
+      <span class="creative-page-info">
+        Halaman ${currentPage} dari ${totalPages}
+      </span>
 
-    <button
-      class="creative-page-btn"
-      type="button"
-      data-page="${currentPage + 1}"
-      ${currentPage === totalPages ? "disabled" : ""}
-    >
-      Selanjutnya →
-    </button>
-  `;
+      <button
+        class="creative-page-btn"
+        type="button"
+        data-page="${currentPage + 1}"
+        ${currentPage === totalPages ? "disabled" : ""}
+      >
+        Selanjutnya →
+      </button>
+    `;
 
     pagination.querySelectorAll("[data-page]").forEach((button) => {
       button.addEventListener("click", () => {
@@ -359,6 +383,22 @@
       });
     });
   }
+  function renderAllCreative() {
+    CREATIVE_CATEGORIES.forEach(renderCreativeCategory);
+  }
 
-  ["quiz", "polling", "game"].forEach(renderCreativeCategory);
+  // API untuk script search (karena kode ini di dalam IIFE)
+  window.creativeSearch = {
+    filter(keyword) {
+      creativeKeyword = keyword.trim().toLowerCase();
+      CREATIVE_CATEGORIES.forEach((c) => (creativePages[c] = 1));
+      renderAllCreative();
+      return CREATIVE_CATEGORIES.reduce(
+        (sum, c) => sum + getCreativeItems(c).length,
+        0,
+      );
+    },
+  };
+
+  renderAllCreative();
 })();

@@ -48,3 +48,9 @@
     var(--color-biru)
   );
 }
+
+#mobileCreativeList a.is-active-item {
+  color: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+  background-image: linear-gradient(to right, var(--color-merah), var(--color-biru));
+}
