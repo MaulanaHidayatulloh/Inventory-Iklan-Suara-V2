@@ -1,16 +1,22 @@
 const modal = document.getElementById("modal-performance");
 const titleEl = document.getElementById("modal-title");
 const bodyEl = document.getElementById("modal-body");
+// const periodEl = document.getElementById("modal-period");
+// const updatedEl = document.getElementById("modal-updated");
 
 function openModal(id) {
   const data = specs[id];
   if (!data) return;
 
   titleEl.textContent = `Performance ${data.title}`;
+  // const { date_range, generated_at } = inventoryDummy;
+  // periodEl.textContent = formatPeriod(date_range);
+  // updatedEl.textContent = formatUpdated(generated_at);
+  // updatedEl.title = generated_at;
   bodyEl.replaceChildren();
 
   for (const [key, cfg] of Object.entries(fieldConfig)) {
-    if (!(key in data.items)) continue; // lewati jika data tidak ada
+    if (!(key in data.items)) continue;
 
     const row = document.createElement("div");
     row.className = "flex justify-between py-2";

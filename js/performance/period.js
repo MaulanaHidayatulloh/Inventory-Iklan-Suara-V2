@@ -1,6 +1,6 @@
 const inventoryDummy = {
-  generated_at: "2026-12-01T17:47:56.049495+07:00",
-  date_range: { start: "2026-11-24", end: "2026-11-30", days: 7 },
+  generated_at: "2026-12-07T06:00:38.066961+07:00",
+  date_range: { start: "2026-11-30", end: "2026-12-06", days: 7 },
 };
 
 const fmtDate = new Intl.DateTimeFormat("id-ID", {
@@ -28,6 +28,15 @@ function renderHeader(data) {
   const updatedEl = document.getElementById("updated");
   updatedEl.textContent = `Diperbarui ${fmtFull.format(new Date(data.generated_at))} WIB`;
   updatedEl.title = data.generated_at;
+}
+
+function formatPeriod({ start, end }) {
+  const year = new Date(`${end}T00:00:00`).getFullYear();
+  return `${fmtDate.format(new Date(`${start}T00:00:00`))} – ${fmtDate.format(new Date(`${end}T00:00:00`))} ${year}`;
+}
+
+function formatUpdated(iso) {
+  return `Diperbarui ${fmtFull.format(new Date(iso))} WIB`;
 }
 
 renderHeader(inventoryDummy);
