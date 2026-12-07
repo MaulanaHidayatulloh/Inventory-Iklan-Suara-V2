@@ -164,8 +164,18 @@ const specs = {
   },
 
   // ARTICLE
+   "article-leaderboard-desktop": {
+    title: "Leaderboard - Desktop",
+    items: {
+      avg_daily_impressions: "14449",
+      avg_daily_clicks: "6",
+      total_impressions_7d: "101141",
+      total_clicks_7d: "42",
+      viewability_pct: "47.03",
+    },
+  },
   "article-center-belt-desktop": {
-    title: "Center Belt Desktop",
+    title: "Center Belt - Desktop",
     items: {
       avg_daily_impressions: "8169",
       avg_daily_clicks: "1",
@@ -174,8 +184,111 @@ const specs = {
       viewability_pct: "45.38",
     },
   },
+
+   "article-right-1-desktop": {
+    title: "Right 1 - Desktop",
+    items: {
+      avg_daily_impressions: "15083",
+      avg_daily_clicks: "9",
+      total_impressions_7d: "105584",
+      total_clicks_7d: "62",
+      viewability_pct: "49.72",
+    },
+  },
+
+     "article-right-2-desktop": {
+    title: "Right 2 - Desktop",
+    items: {
+      avg_daily_impressions: "14307",
+      avg_daily_clicks: "3",
+      total_impressions_7d: "100151",
+      total_clicks_7d: "23",
+      viewability_pct: "34.71",
+    },
+  },
+
+     "article-right-3-desktop": {
+    title: "Right 3 - Desktop",
+    items: {
+      avg_daily_impressions: "11513",
+      avg_daily_clicks: "2",
+      total_impressions_7d: "80590",
+      total_clicks_7d: "12",
+      viewability_pct: "28.27",
+    },
+  },
+
+     "article-right-4-desktop": {
+    title: "Right 4 - Desktop",
+    items: {
+      avg_daily_impressions: "10470",
+      avg_daily_clicks: "2",
+      total_impressions_7d: "73289",
+      total_clicks_7d: "12",
+      viewability_pct: "30.91",
+    },
+  },
+
+       "article-bottom-desktop": {
+    title: "Bottom - Desktop",
+    items: {
+      avg_daily_impressions: "12056",
+      avg_daily_clicks: "1",
+      total_impressions_7d: "84392",
+      total_clicks_7d: "8",
+      viewability_pct: "77.83",
+    },
+  },
+
+  
+       "article-skin-right-desktop": {
+    title: "Skin Right - Desktop",
+    items: {
+      avg_daily_impressions: "27727",
+      avg_daily_clicks: "3",
+      total_impressions_7d: "194088",
+      total_clicks_7d: "23",
+      viewability_pct: "73.01",
+    },
+  },
+
+       "article-skin-left-desktop": {
+    title: "Skin Left - Desktop",
+    items: {
+      avg_daily_impressions: "27903",
+      avg_daily_clicks: "2",
+      total_impressions_7d: "195323",
+      total_clicks_7d: "17",
+      viewability_pct: "73.69",
+    },
+  },
+
+
+ "article-leaderboard-mobile": {
+    title: "Leaderboard - Mobile",
+    items: {
+      avg_daily_impressions: "45688",
+      avg_daily_clicks: "273",
+      total_impressions_7d: "319818",
+      total_clicks_7d: "1911",
+      viewability_pct: "23.29",
+    },
+  },
+
+
+   "article-bottom-mobile": {
+    title: "Bottom - Mobile",
+    items: {
+      avg_daily_impressions: "42010",
+      avg_daily_clicks: "128",
+      total_impressions_7d: "294073",
+      total_clicks_7d: "895",
+      viewability_pct: "77.15",
+    },
+  },
+
   "article-center-belt-mobile": {
-    title: "Center Belt Mobile",
+    title: "Center Belt - Mobile",
     items: {
       avg_daily_impressions: "26313",
       avg_daily_clicks: "17",
@@ -185,7 +298,7 @@ const specs = {
     },
   },
   "article-medium-rectangle-1-mobile": {
-    title: "Medium Rectangle 1 Mobile",
+    title: "Medium Rectangle 1 - Mobile",
     items: {
       avg_daily_impressions: "38019",
       avg_daily_clicks: "8",
@@ -195,7 +308,7 @@ const specs = {
     },
   },
   "article-medium-rectangle-2-mobile": {
-    title: "Medium Rectangle 2 Mobile",
+    title: "Medium Rectangle 2 - Mobile",
     items: {
       avg_daily_impressions: "33432",
       avg_daily_clicks: "4",
@@ -205,7 +318,7 @@ const specs = {
     },
   },
   "article-medium-rectangle-3-mobile": {
-    title: "Medium Rectangle 3 Mobile",
+    title: "Medium Rectangle 3 - Mobile",
     items: {
       avg_daily_impressions: "29273",
       avg_daily_clicks: "1",
@@ -215,7 +328,7 @@ const specs = {
     },
   },
   "article-read-body-1-desktop": {
-    title: "Read Body 1 Desktop",
+    title: "Read Body 1 - Desktop",
     items: {
       avg_daily_impressions: "11205",
       avg_daily_clicks: "0",
@@ -225,7 +338,7 @@ const specs = {
     },
   },
   "article-read-body-1-mobile": {
-    title: "Read Body 1 Mobile",
+    title: "Read Body 1 - Mobile",
     items: {
       avg_daily_impressions: "39932",
       avg_daily_clicks: "25",
@@ -235,7 +348,7 @@ const specs = {
     },
   },
   "article-read-body-2-desktop": {
-    title: "Read Body 2 Desktop",
+    title: "Read Body 2 - Desktop",
     items: {
       avg_daily_impressions: "9671",
       avg_daily_clicks: "2",
@@ -245,7 +358,7 @@ const specs = {
     },
   },
   "article-read-body-2-mobile": {
-    title: "Read Body 2 Mobile",
+    title: "Read Body 2 - Mobile",
     items: {
       avg_daily_impressions: "37222",
       avg_daily_clicks: "43",
@@ -255,7 +368,7 @@ const specs = {
     },
   },
   "article-read-body-3-desktop": {
-    title: "Read Body 3 Desktop",
+    title: "Read Body 3 - Desktop",
     items: {
       avg_daily_impressions: "7679",
       avg_daily_clicks: "1",
@@ -265,7 +378,7 @@ const specs = {
     },
   },
   "article-read-body-3-mobile": {
-    title: "Read Body 3 Mobile",
+    title: "Read Body 3 - Mobile",
     items: {
       avg_daily_impressions: "26759",
       avg_daily_clicks: "7",
