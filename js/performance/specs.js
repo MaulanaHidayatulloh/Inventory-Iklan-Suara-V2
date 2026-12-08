@@ -164,7 +164,7 @@ const specs = {
   },
 
   // ARTICLE
-   "article-leaderboard-desktop": {
+  "article-leaderboard-desktop": {
     title: "Leaderboard - Desktop",
     items: {
       avg_daily_impressions: "14449",
@@ -185,7 +185,7 @@ const specs = {
     },
   },
 
-   "article-right-1-desktop": {
+  "article-right-1-desktop": {
     title: "Right 1 - Desktop",
     items: {
       avg_daily_impressions: "15083",
@@ -196,7 +196,7 @@ const specs = {
     },
   },
 
-     "article-right-2-desktop": {
+  "article-right-2-desktop": {
     title: "Right 2 - Desktop",
     items: {
       avg_daily_impressions: "14307",
@@ -207,7 +207,7 @@ const specs = {
     },
   },
 
-     "article-right-3-desktop": {
+  "article-right-3-desktop": {
     title: "Right 3 - Desktop",
     items: {
       avg_daily_impressions: "11513",
@@ -218,7 +218,7 @@ const specs = {
     },
   },
 
-     "article-right-4-desktop": {
+  "article-right-4-desktop": {
     title: "Right 4 - Desktop",
     items: {
       avg_daily_impressions: "10470",
@@ -229,7 +229,7 @@ const specs = {
     },
   },
 
-       "article-bottom-desktop": {
+  "article-bottom-desktop": {
     title: "Bottom - Desktop",
     items: {
       avg_daily_impressions: "12056",
@@ -240,8 +240,7 @@ const specs = {
     },
   },
 
-  
-       "article-skin-right-desktop": {
+  "article-skin-right-desktop": {
     title: "Skin Right - Desktop",
     items: {
       avg_daily_impressions: "27727",
@@ -252,7 +251,7 @@ const specs = {
     },
   },
 
-       "article-skin-left-desktop": {
+  "article-skin-left-desktop": {
     title: "Skin Left - Desktop",
     items: {
       avg_daily_impressions: "27903",
@@ -263,8 +262,7 @@ const specs = {
     },
   },
 
-
- "article-leaderboard-mobile": {
+  "article-leaderboard-mobile": {
     title: "Leaderboard - Mobile",
     items: {
       avg_daily_impressions: "45688",
@@ -275,8 +273,7 @@ const specs = {
     },
   },
 
-
-   "article-bottom-mobile": {
+  "article-bottom-mobile": {
     title: "Bottom - Mobile",
     items: {
       avg_daily_impressions: "42010",
@@ -723,6 +720,47 @@ const specs = {
       total_posts_week: "0",
       total_views_week: "0",
       avg_views_per_post: "0",
+    },
+  },
+  // Premium
+  "premium-video-on-banner": {
+    title: "Video on Banner",
+    items: {
+      avg_daily_impressions: "0",
+      avg_daily_clicks: "0",
+      total_impressions_7d: "0",
+      total_clicks_7d: "0",
+      viewability_pct: "0",
+    },
+  },
+  "premium-inslider-top": {
+    title: "Inslider Top",
+    items: {
+      avg_daily_impressions: "0",
+      avg_daily_clicks: "0",
+      total_impressions_7d: "0",
+      total_clicks_7d: "0",
+      viewability_pct: "0",
+    },
+  },
+  "premium-countdown": {
+    title: "Countdown",
+    items: {
+      avg_daily_impressions: "0",
+      avg_daily_clicks: "0",
+      total_impressions_7d: "0",
+      total_clicks_7d: "0",
+      viewability_pct: "0",
+    },
+  },
+  "premium-roll-up": {
+    title: "Roll Up",
+    items: {
+      avg_daily_impressions: "0",
+      avg_daily_clicks: "0",
+      total_impressions_7d: "0",
+      total_clicks_7d: "0",
+      viewability_pct: "0",
     },
   },
 };
