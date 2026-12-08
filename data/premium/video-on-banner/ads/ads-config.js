@@ -38,12 +38,10 @@ googletag.cmd.push(function () {
     "div-ad-leaderboard",
   );
   slot_ADdfpLeaderboard.setTargeting("pos", ["leaderboard"]);
-  slot_ADdfpLeaderboard.setTargeting("page", ["article"]);
-  slot_ADdfpLeaderboard.setTargeting("flag", ["kasih-paham"]);
-  slot_ADdfpLeaderboard.setTargeting("subtopic", ["badak jawa"]);
-  slot_ADdfpLeaderboard.setTargeting("section", ["news"]);
-  slot_ADdfpLeaderboard.setTargeting("subsection", ["nasional"]);
-
+  slot_ADdfpLeaderboard.setTargeting("page", ["demo"]);
+  slot_ADdfpLeaderboard.setTargeting("subtopic", ["nilai tukar rupiah"]);
+  slot_ADdfpLeaderboard.setTargeting("section", ["bisnis"]);
+  slot_ADdfpLeaderboard.setTargeting("subsection", ["keuangan"]);
   slot_ADdfpLeaderboard.addService(googletag.pubads());
 
   var slot_ADdfpCenterBelt = googletag.defineSlot(
