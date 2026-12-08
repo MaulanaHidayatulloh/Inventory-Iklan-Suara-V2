@@ -1,20 +1,19 @@
-// Urutan di sini = urutan tampil di pop up
 const fieldConfig = {
   // AD SLOTS
   avg_daily_impressions: {
-    label: "Rata-rata Impresi Harian",
+    label: "Average Daily Impressions",
     format: "number",
   },
   avg_daily_clicks: {
-    label: "Rata-rata Klik Harian",
+    label: "Average Daily Clicks",
     format: "number",
   },
   total_impressions_7d: {
-    label: "Total Impresi (7 Hari)",
+    label: "Total Impressions (7 Days)",
     format: "number",
   },
   total_clicks_7d: {
-    label: "Total Klik (7 Hari)",
+    label: "Total Clicks (7 Days)",
     format: "number",
   },
   viewability_pct: {
@@ -24,19 +23,19 @@ const fieldConfig = {
 
   // SOCIAL MEDIA
   followers_count: {
-    label: "Jumlah Followers",
+    label: "Total Followers",
     format: "number",
   },
   total_posts_week: {
-    label: "Total Postingan (Mingguan)",
+    label: "Total Posts (Weekly)",
     format: "number",
   },
   total_views_week: {
-    label: "Total Views (Mingguan)",
+    label: "Total Views (Weekly)",
     format: "number",
   },
   avg_views_per_post: {
-    label: "Rata-rata Views per Post",
+    label: "Average Views per Post",
     format: "number",
   },
 };
