@@ -26,6 +26,18 @@ const fieldConfig = {
     label: "Total Followers",
     format: "number",
   },
+  followers_prev_week: {
+    label: "Followers Previous Week",
+    format: "number",
+  },
+  follower_growth_abs: {
+    label: "Follower Growth",
+    format: "signedNumber",
+  },
+  follower_growth_pct: {
+    label: "Follower Growth (%)",
+    format: "signedPercent",
+  },
   total_posts_week: {
     label: "Total Posts (Weekly)",
     format: "number",
@@ -41,10 +53,21 @@ const fieldConfig = {
 };
 
 const formatters = {
-  number: (v) => new Intl.NumberFormat("id-ID").format(Number(v)),
-  percent: (v) =>
+  number: (value) =>
     new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 }).format(
-      Number(v),
+      Number(value),
+    ),
+  percent: (value) =>
+    new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 }).format(
+      Number(value),
     ) + "%",
-  text: (v) => v,
+  signedNumber: (value) => {
+    const number = Number(value);
+    return `${number > 0 ? "+" : ""}${new Intl.NumberFormat("id-ID").format(number)}`;
+  },
+  signedPercent: (value) => {
+    const number = Number(value);
+    return `${number > 0 ? "+" : ""}${new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 }).format(number)}%`;
+  },
+  text: (value) => value,
 };
