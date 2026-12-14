@@ -1,6 +1,6 @@
-# Inventory Iklan Suara
+# RateCard Suara.com
 
-Inventory Iklan Suara merupakan aplikasi berbasis web untuk menampilkan katalog/inventory iklan Suara.com. Project menggunakan HTML, CSS, dan JavaScript pada sisi frontend, Tailwind CSS v4 untuk utility styling, serta Node.js dan Express.js sebagai web server sekaligus API proxy untuk mengambil data performance dari AWS S3 Datalake.
+RateCard Suara merupakan aplikasi berbasis web untuk menampilkan katalog/inventory iklan, sosmed, dan creative Design (quiz, polling, game) Suara.com. Project menggunakan HTML, CSS, dan JavaScript pada sisi frontend, Tailwind CSS v4 untuk utility styling, serta Node.js dan Express.js sebagai web server sekaligus API proxy untuk mengambil data performance dari AWS S3 Datalake.
 
 _Aplikasi harus dijalankan melalui Node.js. **Jangan membuka `index.html` langsung melalui browser atau menggunakan Live Server** karena endpoint API (`/api/...`) disediakan oleh Express.js._
 
