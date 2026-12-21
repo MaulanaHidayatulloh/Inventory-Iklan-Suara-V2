@@ -1,18 +1,19 @@
 {
   "name": "inventori-iklan-suaradotcom",
   "version": "1.0.0",
-  "main": "index.js",
+  "private": true,
+  "description": "Inventory Iklan Suara dengan API proxy untuk data performance Datalake",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "npx @tailwindcss/cli -i ./css/input.css -o ./css/output.css --watch",
     "start": "node server.js"
   },
   "keywords": [],
-  "author": "",
   "license": "ISC",
-  "description": "",
   "dependencies": {
     "@tailwindcss/cli": "^4.3.3",
+    "dotenv": "^18.0.10",
+    "express": "^5.1.0",
     "tailwindcss": "^4.3.3"
   }
 }
