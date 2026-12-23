@@ -149,7 +149,11 @@ Kedua endpoint mengambil data JSON dari sumber AWS S3 Datalake. Jika berhasil, r
 | GET    | `/api/performance/ratecard` | Mengambil data performance ratecard dari Datalake. |
 | GET    | `/api/performance/social`   | Mengambil data social monitoring dari Datalake.    |
 
-Endpoint performance memiliki cache di sisi server selama **5 menit** untuk mengurangi permintaan berulang ke sumber data. Jika pengambilan data terbaru gagal tetapi cache sebelumnya tersedia, server dapat mengembalikan data dari cache tersebut.
+Caching data performance:
+
+- Browser menyimpan data di `localStorage` dan baru bertanya ke server setelah **30 menit**. Jika data belum berubah, server membalas `304` tanpa isi data.
+- Server menyimpan data di memori dan mengecek S3 paling cepat setiap **30 menit** memakai ETag, sehingga file hanya diunduh ulang jika sudah diperbarui.
+- Data baru dapat terlambat tampil hingga sekitar **60 menit**. Interval diatur lewat `CHECK_INTERVAL_MS` di `server.js` dan `js/performance/specs.js`.
 
 ## SOP Deployment / Hosting
 

@@ -122,11 +122,62 @@ function buildSocialSpecs(data) {
   return result;
 }
 
+// Data disimpan di localStorage agar tidak diunduh ulang setiap halaman dibuka.
+const STORAGE_PREFIX = "performance:v1:";
+const CHECK_INTERVAL_MS = 30 * 60 * 1000;
+
+function readStorage(key) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    return saved?.data ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (error) {
+    console.warn("Gagal menyimpan ke localStorage:", error);
+  }
+}
+
 async function fetchJson(url) {
-  const response = await fetch(url, { cache: "no-store" });
-  if (!response.ok)
-    throw new Error(`HTTP ${response.status} saat mengambil ${url}`);
-  return response.json();
+  const key = STORAGE_PREFIX + url;
+  const saved = readStorage(key);
+
+  // Baru saja dicek: pakai localStorage, tanpa request sama sekali.
+  if (saved && Date.now() - saved.checkedAt < CHECK_INTERVAL_MS) {
+    return saved.data;
+  }
+
+  try {
+    const response = await fetch(url, {
+      cache: "no-store",
+      headers: saved?.etag ? { "If-None-Match": saved.etag } : {},
+    });
+
+    // 304 = data belum update, cukup pakai yang tersimpan.
+    if (response.status === 304 && saved) {
+      writeStorage(key, { ...saved, checkedAt: Date.now() });
+      return saved.data;
+    }
+
+    if (!response.ok)
+      throw new Error(`HTTP ${response.status} saat mengambil ${url}`);
+
+    const data = await response.json();
+    writeStorage(key, {
+      data,
+      etag: response.headers.get("ETag"),
+      checkedAt: Date.now(),
+    });
+    return data;
+  } catch (error) {
+    if (saved) return saved.data;
+    throw error;
+  }
 }
 
 async function loadPerformanceData() {

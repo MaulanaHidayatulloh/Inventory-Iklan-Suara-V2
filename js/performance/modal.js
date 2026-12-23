@@ -15,7 +15,7 @@ function openModal(id) {
     const message = document.createElement("p");
     message.className = "py-3 text-[#6c6c6c]";
     message.textContent = window.performanceDataLoaded
-      ? "Data untuk posisi ini belum tersedia di sumber Datalake."
+      ? "Data untuk posisi ini belum tersedia."
       : "Data masih dimuat. Silakan coba beberapa saat lagi.";
     bodyEl.appendChild(message);
   } else {
