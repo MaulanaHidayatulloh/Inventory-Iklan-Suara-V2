@@ -146,6 +146,10 @@
     />
     <link
       rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&display=swap"
+    />
+    <link
+      rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
     />
     <style type="text/css">
@@ -817,31 +821,186 @@
       }
 
       .bannershow__inner {
-        width: 640px;
-        height: 480px;
+        width: min(640px, 92vw, 120vh);
+        aspect-ratio: 4 / 3;
         position: absolute;
-        margin: 0 auto;
         left: 50%;
-        bottom: 0;
-        transform: translateX(-50%);
+        top: 50%;
+        transform: translate(-50%, -50%);
+      }
+
+      .bannershow__inner img {
+        display: block;
+        width: 100%;
+        height: 100%;
       }
 
       .sound {
         display: none;
       }
+
       .tapshow {
         position: fixed;
-        left: 0;
-        bottom: 0;
-        width: 330px;
-        height: 155px;
-        z-index: 20;
+        left: 10px;
+        bottom: 10px;
+        width: 390px;
+        height: 230px;
+        zoom: 0.8;
+        z-index: 100;
+        cursor: pointer;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
       }
 
-      .tapshow__item {
+      .tapshow__pig {
         position: absolute;
-        bottom: 10px;
         left: 0;
+        bottom: 6px;
+        width: 210px;
+        height: 161px;
+      }
+
+      /* Batas bawah area ini = lubang celengan, jadi koin "masuk" ke dalamnya */
+      .tapshow__drop {
+        position: absolute;
+        left: 62px;
+        top: 0;
+        width: 54px;
+        height: 127px;
+        overflow: hidden;
+        perspective: 300px;
+        pointer-events: none;
+      }
+
+      .tapshow__coin {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 54px;
+        height: 54px;
+        filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.3));
+      }
+
+      .tapshow__coin--idle {
+        top: 16px;
+        animation: coinIdle 1.4s ease-in-out infinite alternate;
+      }
+
+      @keyframes coinIdle {
+        to {
+          transform: translateY(12px);
+        }
+      }
+
+      /* Latar: warna hangat senada dengan koin dan balon kata */
+      .tapshow::before {
+        content: "";
+        position: absolute;
+        inset: 6px;
+        border: 4px solid #fff8e8;
+        border-radius: 28px;
+        background:
+          radial-gradient(circle at 26% 66%, #fffbe9 0 16%, transparent 48%),
+          repeating-conic-gradient(
+            from 0deg at 26% 66%,
+            rgba(255, 255, 255, 0.28) 0 9deg,
+            transparent 9deg 22.5deg
+          ),
+          linear-gradient(160deg, #ffe39a, #ffb98a);
+        box-shadow:
+          0 0 0 3px #ffc43d,
+          0 8px 22px rgba(107, 52, 16, 0.3);
+      }
+
+      .tapshow__text {
+        position: absolute;
+        left: 207px;
+        top: 76px;
+        width: 172px;
+        box-sizing: border-box;
+        padding: 10px 6px 12px;
+        border: 4px solid #ffc43d;
+        border-radius: 30px;
+        background: #fff8e8;
+        color: #6b3410;
+        font-family: Fredoka, "Baloo 2", "Arial Rounded MT Bold", sans-serif;
+        font-weight: 700;
+        text-align: center;
+        white-space: nowrap;
+        box-shadow: 0 5px 0 rgba(107, 52, 16, 0.18);
+        transform: rotate(-3deg);
+        animation: bubblePop 2.4s ease-in-out infinite;
+      }
+
+      .tapshow__line,
+      .tapshow__sub {
+        display: block;
+      }
+
+      .tapshow__line {
+        font-size: 25px;
+        line-height: 40px;
+      }
+
+      .tapshow__line b {
+        display: inline-block;
+        color: #f59300;
+        font-size: 46px;
+        font-weight: 700;
+        vertical-align: -4px;
+        text-shadow: 0 3px 0 rgba(107, 52, 16, 0.2);
+      }
+
+      .tapshow__sub {
+        font-size: 15px;
+        line-height: 1.3;
+      }
+
+      /* ekor balon, mengarah ke celengan */
+      .tapshow__text::before {
+        content: "";
+        position: absolute;
+        left: 12px;
+        bottom: -13px;
+        width: 18px;
+        height: 18px;
+        background: #fff8e8;
+        border-left: 4px solid #ffc43d;
+        border-bottom: 4px solid #ffc43d;
+        border-bottom-left-radius: 6px;
+        transform: skewY(-28deg);
+      }
+
+      @keyframes bubblePop {
+        0%,
+        70%,
+        100% {
+          transform: rotate(-3deg) scale(1);
+        }
+        80% {
+          transform: rotate(-3deg) scale(1.06);
+        }
+      }
+
+      @media (max-width: 420px) {
+        .tapshow {
+          zoom: 0.62;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .tapshow__coin--idle,
+        .tapshow__text {
+          animation: none;
+        }
+      }
+
+      .tapshow .tapshow__close {
+        width: 32px;
+        height: 32px;
+        font-size: 20px;
+        right: 0;
+        top: 0;
       }
 
       .tapshow__close,
@@ -861,25 +1020,6 @@
         text-align: center;
         justify-content: center;
         cursor: pointer;
-      }
-
-      .item__2,
-      .item__3,
-      .item__4 {
-        -ms-transform: scale(0);
-        -webkit-transform: scale(0);
-        transform: scale(0);
-        -webkit-transition: all 0.2s ease-in;
-        -moz-transition: all 0.2s ease-in;
-        -ms-transition: all 0.2s ease-in;
-        -o-transition: all 0.2s ease-in;
-        transition: all 0.2s ease-in;
-      }
-
-      .setScale {
-        -ms-transform: scale(1);
-        -webkit-transform: scale(1);
-        transform: scale(1);
       }
 
       .setShow {
@@ -6757,64 +6897,143 @@
     <section>
       <div class="bannershow">
         <div class="bannershow__inner">
-          <img src="assets/show.png" alt="" />
+          <a href="https://www.suara.com/" target="_blank" rel="noopener">
+            <img src="assets/show.svg" alt="" />
+          </a>
           <span class="bannershow__close"> X </span>
         </div>
       </div>
-      <div class="tapshow" onclick="myFunction()">
-        <audio controls="" id="sound" class="sound">
-          <source src="assets/sound.mp3" type="audio/mpeg" />
-          Your browser does not support the audio element.
+      <div
+        class="tapshow"
+        role="button"
+        tabindex="0"
+        aria-label="Ketuk 3 kali untuk melihat iklan"
+      >
+        <audio id="sound" class="sound" preload="auto">
+          <source src="assets/koin.mp3" type="audio/mpeg" />
         </audio>
-        <img class="tapshow__item" src="assets/bg.png" alt="" />
-        <img class="tapshow__item item__1" src="assets/img1.png" alt="" />
-        <img class="tapshow__item item__2" src="assets/img2.png" alt="" />
-        <img class="tapshow__item item__3" src="assets/img3.png" alt="" />
+        <img class="tapshow__pig" src="assets/celengan.png" alt="" />
+        <div class="tapshow__drop">
+          <img
+            class="tapshow__coin tapshow__coin--idle"
+            src="assets/koin.png"
+            alt=""
+          />
+        </div>
+        <div class="tapshow__text">
+          <span class="tapshow__line">Ketuk <b>3</b> kali</span>
+          <span class="tapshow__sub">untuk melihat iklan</span>
+        </div>
         <span class="tapshow__close"> X </span>
       </div>
     </section>
 
     <!-- JS Tap Ads -->
     <script type="text/javascript">
-      var sound = document.querySelector(".sound");
-      var tapshow__close = document.querySelector(".tapshow__close");
-      var tapshow = document.querySelector(".tapshow");
-      var bannershow = document.querySelector(".bannershow");
-      var bannershow__close = document.querySelector(".bannershow__close");
-      var item__1 = document.querySelector(".item__1");
-      var item__2 = document.querySelector(".item__2");
-      var item__3 = document.querySelector(".item__3");
-      var item__4 = document.querySelector(".item__4");
+      (function () {
+        var sound = document.querySelector(".sound");
+        var tapshow = document.querySelector(".tapshow");
+        var tapClose = document.querySelector(".tapshow__close");
+        var bannershow = document.querySelector(".bannershow");
+        var bannerClose = document.querySelector(".bannershow__close");
+        var pig = document.querySelector(".tapshow__pig");
+        var drop = document.querySelector(".tapshow__drop");
+        var idleCoin = document.querySelector(".tapshow__coin--idle");
+        var count = 0;
+        var DURATION = 600; // lama animasi koin (ms)
 
-      count = 0;
+        function dropCoin() {
+          var coin = idleCoin.cloneNode();
+          coin.classList.remove("tapshow__coin--idle");
+          drop.appendChild(coin);
+          idleCoin.style.visibility = "hidden";
 
-      tapshow.onclick = function () {
-        count += 1;
-        if (count == 1) {
-          console.log("1");
-          sound.play();
-          item__1.classList.add("sethide");
-          item__2.classList.add("setScale");
-        } else if (count == 2) {
-          console.log("2");
-          sound.play();
-          item__2.classList.remove("setScale");
-          item__3.classList.add("setScale");
-        } else if (count == 3) {
-          console.log("3");
-          sound.play();
-          tapshow.style.display = "none";
-          bannershow.classList.add("active");
+          coin.animate(
+            [
+              { transform: "translateY(20px) rotateX(0deg)" },
+              { transform: "translateY(73px) rotateX(45deg)", offset: 0.6 },
+              { transform: "translateY(130px) rotateX(45deg)" },
+            ],
+            { duration: DURATION, easing: "ease-in", fill: "forwards" },
+          ).onfinish = function () {
+            coin.remove();
+            if (count < 3) idleCoin.style.visibility = "visible";
+          };
+
+          // celengan bergoyang saat koin masuk
+          pig.animate(
+            [
+              { transform: "scale(1)" },
+              { transform: "scale(1.05, 0.95)" },
+              { transform: "scale(1)" },
+            ],
+            { duration: 220, delay: DURATION * 0.75 },
+          );
         }
-      };
 
-      tapshow__close.onclick = function () {
-        tapshow.style.display = "none";
-        bannershow.style.display = "none";
-      };
-      bannershow__close.onclick = function () {
-        bannershow.classList.remove("active");
-      };
+        function playSound() {
+          sound.currentTime = 0;
+          var p = sound.play();
+          if (p) p.catch(function () {});
+        }
+
+        // angka di balon = sisa ketukan
+        function updateText() {
+          var line = document.querySelector(".tapshow__line");
+          var sub = document.querySelector(".tapshow__sub");
+          var left = 3 - count;
+
+          if (left > 0) {
+            var num = line.querySelector("b");
+            num.textContent = left;
+            num.animate(
+              [{ transform: "scale(1.6)" }, { transform: "scale(1)" }],
+              { duration: 300, easing: "ease-out" },
+            );
+            tapshow.setAttribute(
+              "aria-label",
+              "Ketuk " + left + " kali untuk melihat iklan",
+            );
+          } else {
+            line.textContent = "Yeay!";
+            sub.textContent = "membuka iklan...";
+            tapshow.setAttribute("aria-label", "Membuka iklan");
+          }
+        }
+
+        function tap() {
+          if (count >= 3) return;
+          count += 1;
+          updateText();
+          dropCoin();
+          // bunyi pas koin menyentuh lubang
+          playSound();
+
+          if (count === 3) {
+            setTimeout(function () {
+              if (tapshow.style.display === "none") return; // sudah ditutup
+              tapshow.style.display = "none";
+              bannershow.classList.add("active");
+            }, DURATION + 350);
+          }
+        }
+
+        tapshow.addEventListener("click", tap);
+        tapshow.addEventListener("keydown", function (e) {
+          if (e.target === tapshow && (e.key === "Enter" || e.key === " ")) {
+            e.preventDefault();
+            tap();
+          }
+        });
+
+        tapClose.addEventListener("click", function (e) {
+          e.stopPropagation();
+          tapshow.style.display = "none";
+        });
+        bannerClose.addEventListener("click", function () {
+          bannershow.classList.remove("active");
+        });
+      })();
     </script>
 
     <div class="wrap-ads-bottom-sticky">
